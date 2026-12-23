@@ -930,7 +930,8 @@
       apiKey: typeof saved.apiKey === 'string' ? saved.apiKey : '',
       refreshMode: saved.refreshMode || 'manual',
       aiCustomPrompt: typeof saved.aiCustomPrompt === 'string' ? saved.aiCustomPrompt : '',
-      soundOn: saved.soundOn !== false
+      soundOn: saved.soundOn !== false,
+      lastQuestionsSync: Number(saved.lastQuestionsSync) || 0
     };
 
     let activeRankingView = 'monthly'; // 'monthly' | 'annual'
@@ -948,7 +949,8 @@
         apiKey: state.apiKey,
         refreshMode: state.refreshMode,
         aiCustomPrompt: state.aiCustomPrompt,
-        soundOn: state.soundOn
+        soundOn: state.soundOn,
+        lastQuestionsSync: state.lastQuestionsSync
       });
     }
 
@@ -2270,18 +2272,25 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
         }
       };
 
-      async function loadQuestionsFromCloud() {
+      const QUESTIONS_SYNC_INTERVAL_MS = 24 * 60 * 60 * 1000; // 1 vez por día
+
+      async function loadQuestionsFromCloud(force = false) {
         try {
+          const now = Date.now();
+          if (!force && state.aiQuestions.length > 0 && state.lastQuestionsSync && (now - state.lastQuestionsSync < QUESTIONS_SYNC_INTERVAL_MS)) {
+            return; // Usa caché local durante 24 horas para ahorrar lecturas de Firestore
+          }
           const snap = await getDocs(collection(db, 'questions'));
-          const existingSet = new Set(getAllQuestions().map(q => q.q.trim().toLowerCase()));
-          let added = 0;
+          const baseSet = new Set(BASE_QUESTIONS.map(q => q.q.trim().toLowerCase()));
+          const seenNorm = new Set();
+          const cloudList = [];
           snap.forEach(d => {
             const data = d.data();
             if (!data || typeof data.q !== 'string' || !Array.isArray(data.options) || data.options.length !== 4) return;
             if (!data.options.includes(data.answer)) return;
             const norm = data.q.trim().toLowerCase();
-            if (existingSet.has(norm)) return;
-            state.aiQuestions.push({
+            if (baseSet.has(norm) || seenNorm.has(norm)) return;
+            cloudList.push({
               docId: d.id,
               id: String(data.id || `cloud_${d.id}`),
               cat: String(data.cat || 'mundiales'),
@@ -2291,19 +2300,22 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
               exp: typeof data.exp === 'string' ? data.exp.trim() : '',
               level: Number(data.level) === 2 ? 2 : 1,
               isAi: true,
-              createdAt: Number(data.createdAt || Date.now())
+              createdAt: Number(data.createdAt || now)
             });
-            existingSet.add(norm);
-            added++;
+            seenNorm.add(norm);
           });
-          if (added > 0) {
-            persist();
-            updateModalCounts();
+          if (cloudList.length > 0) {
+            state.aiQuestions = cloudList;
           }
+          state.lastQuestionsSync = now;
+          persist();
+          updateModalCounts();
         } catch (err) {
           // Fallback local si Firestore aún no tiene la colección o no está accesible
         }
       }
+
+      window.fbBridge.forceRefreshQuestions = () => loadQuestionsFromCloud(true);
 
       window.fbBridge.saveQuestionsBatch = async (questionsArr) => {
         if (!Array.isArray(questionsArr) || questionsArr.length === 0) return 0;
