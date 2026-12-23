@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fútbol de Mente — Supervivencia &amp; Juego de Mesa</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#009246" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Fútbol de Mente" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
@@ -172,23 +180,15 @@
       </div>
 
       <!-- Bold Retro '90s TV Scoreboard Title Banner -->
-      <button id="brandHomeBtn" type="button" class="w-full scoreboard-masthead rounded-2xl sm:rounded-3xl px-5 py-5 sm:px-8 sm:py-6 flex items-center justify-between gap-4 text-left group focus:outline-none">
+      <button id="brandHomeBtn" type="button" class="w-full scoreboard-masthead rounded-2xl sm:rounded-3xl px-6 py-5 sm:px-8 sm:py-6 flex items-center justify-center text-center group focus:outline-none">
         <!-- Left Green diagonal stripe -->
         <div class="absolute left-0 top-0 bottom-0 w-2.5 sm:w-3.5 bg-[#009246]"></div>
         <!-- Right Red diagonal stripe -->
         <div class="absolute right-0 top-0 bottom-0 w-2.5 sm:w-3.5 bg-[#ce2b37]"></div>
 
-        <div class="pl-2 sm:pl-4 space-y-1.5">
-          <h1 class="scoreboard-title text-3xl sm:text-5xl md:text-6xl text-white">
-            Fútbol de Mente
-          </h1>
-        </div>
-
-        <div class="hidden sm:flex flex-col items-center justify-center pr-3 shrink-0">
-          <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-black/35 border-2 border-amber-400/90 flex items-center justify-center shadow-xl group-hover:scale-105 transition">
-            <i data-lucide="trophy" class="w-9 h-9 md:w-11 md:h-11 text-amber-400"></i>
-          </div>
-        </div>
+        <h1 class="scoreboard-title text-3xl sm:text-5xl md:text-6xl text-white px-2">
+          Fútbol de Mente
+        </h1>
       </button>
     </header>
 
@@ -496,7 +496,7 @@
   </div>
 
   <!-- ================================================================ -->
-  <!-- ADMIN PIN MODAL                                                  -->
+  <!-- ADMIN GOOGLE AUTH GATE MODAL                                     -->
   <!-- ================================================================ -->
   <div id="adminPinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
     <div class="italia-card rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-pop">
@@ -507,7 +507,7 @@
           </div>
           <div>
             <h3 class="text-base font-black text-white uppercase">Acceso Admin</h3>
-            <p class="text-xs text-emerald-100/75">Solo para administradores</p>
+            <p class="text-xs text-emerald-100/75">Solo cuenta autorizada</p>
           </div>
         </div>
         <button id="closeAdminPinBtn" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
@@ -515,11 +515,15 @@
         </button>
       </div>
       <div class="space-y-3">
-        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Ingresá el PIN..."
-          class="w-full px-4 py-3 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-white text-center font-bold tracking-widest" />
-        <p id="adminPinError" class="hidden text-xs text-rose-300 text-center font-semibold">PIN incorrecto.</p>
-        <button id="submitAdminPinBtn" type="button" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#07120c] font-black uppercase text-sm transition">
-          Ingresar al panel
+        <p id="adminAuthStatusMsg" class="text-xs text-emerald-100/85 text-center leading-relaxed">
+          Para abrir el panel de administración tenés que iniciar sesión con la cuenta de Google autorizada.
+        </p>
+        <p id="adminPinError" class="hidden text-xs text-rose-300 text-center font-semibold bg-rose-500/10 border border-rose-400/30 rounded-xl px-3 py-2">
+          Esta cuenta no tiene permiso de administrador.
+        </p>
+        <button id="adminGoogleLoginBtn" type="button" class="w-full py-3 rounded-xl bg-white hover:bg-slate-100 text-[#07120c] font-black text-sm flex items-center justify-center gap-2 transition">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span id="adminGoogleLoginBtnText">Iniciar sesión con Google</span>
         </button>
       </div>
     </div>
@@ -552,16 +556,11 @@
             class="w-full px-3.5 py-2.5 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-sm text-white placeholder-slate-400" />
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="space-y-1.5">
-            <label for="refreshModeSelect" class="block text-xs font-bold text-slate-100">Renovación IA</label>
-            <select id="refreshModeSelect" class="w-full px-3 py-2.5 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-sm text-white">
-              <option value="manual">Manual</option>
-              <option value="q12">Cada 12 preg.</option>
-              <option value="t15">Cada 15 min</option>
-              <option value="t30">Cada 30 min</option>
-            </select>
-          </div>
+        <p class="text-[11px] text-emerald-100/70 bg-[#060f0a] border border-white/10 rounded-xl px-3 py-2">
+          La renovación automática en la nube corre por <strong>Vercel Schedules</strong>. Usá este panel para sumar tandas manuales puntuales.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1.5">
             <label for="generateCategorySelect" class="block text-xs font-bold text-slate-100">Alcance</label>
             <select id="generateCategorySelect" class="w-full px-3 py-2.5 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-sm text-white">
@@ -634,6 +633,24 @@
             Borrar año actual
           </button>
         </div>
+      </div>
+
+      <!-- Moderar Ranking Actual -->
+      <div class="pt-3 border-t border-white/10 space-y-2.5">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+          <i data-lucide="user-x" class="w-3.5 h-3.5"></i>
+          Moderar Ranking (Mes actual)
+        </div>
+        <div id="adminCurrentRankingList" class="bg-[#060f0a] border border-white/15 rounded-2xl p-3 space-y-2 max-h-44 overflow-y-auto text-xs"></div>
+      </div>
+
+      <!-- Últimas Preguntas de IA -->
+      <div class="pt-3 border-t border-white/10 space-y-2.5">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+          <i data-lucide="database" class="w-3.5 h-3.5"></i>
+          Últimas Preguntas de IA
+        </div>
+        <div id="adminRecentAiQuestions" class="bg-[#060f0a] border border-white/15 rounded-2xl p-3 space-y-2 max-h-48 overflow-y-auto text-xs"></div>
       </div>
 
       <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
@@ -725,8 +742,7 @@
     // Cuando completes FIREBASE_CONFIG y cargues Firebase SDK en tu hosting,
     // esta bandera habilita el flujo de Google Sign-In + Firestore Ranking.
     const isFirebaseConfigured = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
-    const ADMIN_PIN = '1990'; // Cambiá este PIN o vinculalo a ADMIN_EMAIL con Firebase Auth
-    const ADMIN_EMAIL = ''; // Ej: 'tu-correo@gmail.com'
+    const ADMIN_EMAIL = 'eluraschim@gmail.com';
 
     // =========================================================================
     // 1. CATEGORIES & VERIFIED QUESTION BANK (108: 72 NIVEL 1 + 36 NIVEL 2)
@@ -1558,7 +1574,7 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
 [{"cat":"${catObj.id}","level":1,"q":"¿...?","options":["a","b","c","d"],"answer":"a","exp":"..."}]`;
 
       const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1826,14 +1842,109 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       }).join('');
     }
 
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderAdminCurrentRanking() {
+      const container = document.getElementById('adminCurrentRankingList');
+      if (!container) return;
+      const curMonth = getMonthKey();
+      const entries = sortRankingEntries(
+        state.allScores.filter(e => (e.monthKey || getMonthKey(e.ts || Date.now())) === curMonth)
+      ).slice(0, 20);
+      if (entries.length === 0) {
+        container.innerHTML = `<div class="text-center text-emerald-100/60 py-2">No hay puntajes cargados en este mes.</div>`;
+        return;
+      }
+      container.innerHTML = entries.map((e, idx) => {
+        const t = e.correct > 0 ? `${Number(e.lastCorrectTime || 0).toFixed(1)}s` : '—';
+        const safeKey = e.docId || `ts_${e.ts}`;
+        return `
+          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10 last:border-0 last:pb-0">
+            <div class="min-w-0">
+              <div class="font-bold text-white truncate">${idx + 1}. ${escapeHtml(e.name)}</div>
+              <div class="text-[11px] text-emerald-100/70">${e.correct} ac. · ${t} · ${e.wrong} err.</div>
+            </div>
+            <button type="button" data-del-score="${escapeHtml(safeKey)}" data-del-score-ts="${e.ts}" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 transition shrink-0" title="Eliminar puntaje">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      container.querySelectorAll('[data-del-score]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const docId = btn.getAttribute('data-del-score');
+          const tsVal = Number(btn.getAttribute('data-del-score-ts'));
+          state.allScores = state.allScores.filter(item =>
+            (docId && !docId.startsWith('ts_') ? item.docId !== docId : item.ts !== tsVal)
+          );
+          if (docId && !docId.startsWith('ts_') && window.fbBridge && typeof window.fbBridge.deleteScoreById === 'function') {
+            await window.fbBridge.deleteScoreById(docId);
+          }
+          persist();
+          renderRanking();
+          renderAdminCurrentRanking();
+          showToast('Puntaje eliminado');
+        });
+      });
+    }
+
+    function renderAdminRecentAiQuestions() {
+      const container = document.getElementById('adminRecentAiQuestions');
+      if (!container) return;
+      const items = [...state.aiQuestions].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 12);
+      if (items.length === 0) {
+        container.innerHTML = `<div class="text-center text-emerald-100/60 py-2">Aún no hay preguntas de IA guardadas.</div>`;
+        return;
+      }
+      container.innerHTML = items.map(q => {
+        const catObj = CATEGORIES.find(c => c.id === q.cat);
+        const catLabel = catObj ? catObj.colorName : q.cat;
+        const safeKey = q.docId || q.id;
+        return `
+          <div class="flex items-start justify-between gap-2 pb-2 border-b border-white/10 last:border-0 last:pb-0">
+            <div class="min-w-0">
+              <div class="text-[11px] font-bold text-amber-300">${escapeHtml(catLabel)} · N${q.level || 1}</div>
+              <div class="text-[11px] text-white leading-snug">${escapeHtml(q.q)}</div>
+            </div>
+            <button type="button" data-del-q="${escapeHtml(safeKey)}" data-del-qid="${escapeHtml(q.id)}" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 transition shrink-0" title="Eliminar pregunta">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+      container.querySelectorAll('[data-del-q]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const docId = btn.getAttribute('data-del-q');
+          const qid = btn.getAttribute('data-del-qid');
+          const target = state.aiQuestions.find(item => item.id === qid || item.docId === docId);
+          state.aiQuestions = state.aiQuestions.filter(item => item.id !== qid && item.docId !== docId);
+          if (target && target.docId && window.fbBridge && typeof window.fbBridge.deleteQuestionById === 'function') {
+            await window.fbBridge.deleteQuestionById(target.docId);
+          }
+          persist();
+          updateModalCounts();
+          renderAdminRecentAiQuestions();
+          showToast('Pregunta eliminada');
+        });
+      });
+    }
+
     function openAdminPanel() {
       confirmWipeMonthly = false;
       confirmWipeAnnual = false;
       document.getElementById('resetMonthlyRankBtn').textContent = 'Borrar mes actual';
       document.getElementById('resetAnnualRankBtn').textContent = 'Borrar año actual';
       renderAdminWinnersHistory();
+      renderAdminCurrentRanking();
+      renderAdminRecentAiQuestions();
       document.getElementById('apiKeyInput').value = state.apiKey || '';
-      document.getElementById('refreshModeSelect').value = state.refreshMode || 'manual';
       document.getElementById('aiCustomPromptInput').value = state.aiCustomPrompt || '';
       document.getElementById('aiFeedbackMsg').classList.add('hidden');
       document.getElementById('aiProgressWrap').classList.add('hidden');
@@ -1842,28 +1953,63 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       refreshIcons();
     }
 
+    function isAuthorizedAdmin() {
+      return Boolean(window.fbBridge && typeof window.fbBridge.isAdmin === 'function' && window.fbBridge.isAdmin());
+    }
+
+    function openAdminGateModal() {
+      const errEl = document.getElementById('adminPinError');
+      const statusEl = document.getElementById('adminAuthStatusMsg');
+      const btnTextEl = document.getElementById('adminGoogleLoginBtnText');
+      const currentEmail = (window.fbBridge && typeof window.fbBridge.getUserEmail === 'function') ? window.fbBridge.getUserEmail() : '';
+      if (currentEmail) {
+        statusEl.textContent = `Sesión iniciada como ${currentEmail}.`;
+        errEl.textContent = 'Esta cuenta no tiene permiso para abrir el panel de administración.';
+        errEl.classList.remove('hidden');
+        btnTextEl.textContent = 'Cambiar de cuenta con Google';
+      } else {
+        statusEl.textContent = 'Para abrir el panel de administración tenés que iniciar sesión con la cuenta de Google autorizada.';
+        errEl.classList.add('hidden');
+        btnTextEl.textContent = 'Iniciar sesión con Google';
+      }
+      adminPinModal.classList.remove('hidden');
+      refreshIcons();
+    }
+
     document.getElementById('openAdminBtn').addEventListener('click', () => {
-      if (adminUnlocked) {
+      if (isAuthorizedAdmin()) {
+        adminUnlocked = true;
         openAdminPanel();
       } else {
-        document.getElementById('adminPinInput').value = '';
-        document.getElementById('adminPinError').classList.add('hidden');
-        adminPinModal.classList.remove('hidden');
-        refreshIcons();
+        adminUnlocked = false;
+        openAdminGateModal();
       }
     });
 
     document.getElementById('closeAdminPinBtn').addEventListener('click', () => adminPinModal.classList.add('hidden'));
     adminPinModal.addEventListener('click', (e) => { if (e.target === adminPinModal) adminPinModal.classList.add('hidden'); });
 
-    document.getElementById('submitAdminPinBtn').addEventListener('click', () => {
-      const val = document.getElementById('adminPinInput').value.trim();
-      if (val === ADMIN_PIN) {
+    document.getElementById('adminGoogleLoginBtn').addEventListener('click', async () => {
+      const errEl = document.getElementById('adminPinError');
+      errEl.classList.add('hidden');
+      if (!window.fbBridge || typeof window.fbBridge.signInGoogle !== 'function') {
+        errEl.textContent = 'No se pudo conectar con Google Sign-In en este entorno.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      const user = await window.fbBridge.signInGoogle();
+      if (!user) {
+        errEl.textContent = 'No se pudo iniciar sesión con Google. Probá desde tu dominio publicado en Vercel.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      if (isAuthorizedAdmin()) {
         adminUnlocked = true;
         adminPinModal.classList.add('hidden');
         openAdminPanel();
       } else {
-        document.getElementById('adminPinError').classList.remove('hidden');
+        adminUnlocked = false;
+        openAdminGateModal();
       }
     });
 
@@ -1911,10 +2057,9 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
 
     document.getElementById('saveAiSettingsBtn').addEventListener('click', () => {
       state.apiKey = document.getElementById('apiKeyInput').value.trim();
-      state.refreshMode = document.getElementById('refreshModeSelect').value;
+      state.refreshMode = 'manual';
       state.aiCustomPrompt = document.getElementById('aiCustomPromptInput').value.trim();
       persist();
-      setupTimerRefresh();
       syncHeaderUI();
       showAiFeedback('Configuración guardada en tu navegador.', false);
     });
@@ -2000,6 +2145,11 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       const provider = new GoogleAuthProvider();
       let currentUser = null;
 
+      function isEmailAdmin(user) {
+        if (!user || !user.email) return false;
+        return user.email.trim().toLowerCase() === ADMIN_EMAIL.trim().toLowerCase();
+      }
+
       function updateAuthUI(user) {
         currentUser = user;
         const loggedOut = document.getElementById('authLoggedOutBody');
@@ -2012,9 +2162,15 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
           document.getElementById('authUserEmail').textContent = user.email || '';
           document.getElementById('authUserInitial').textContent = displayName.charAt(0).toUpperCase();
           state.playerName = displayName;
+          adminUnlocked = isEmailAdmin(user);
+          if (!adminUnlocked) {
+            document.getElementById('aiModal').classList.add('hidden');
+          }
           persist();
           syncHeaderUI();
         } else {
+          adminUnlocked = false;
+          document.getElementById('aiModal').classList.add('hidden');
           loggedOut.classList.remove('hidden');
           loggedIn.classList.add('hidden');
         }
@@ -2028,6 +2184,7 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
             const data = d.data();
             if (data && typeof data.correct === 'number') {
               cloudScores.push({
+                docId: d.id,
                 name: String(data.name || 'Invitado'),
                 correct: Number(data.correct),
                 wrong: Number(data.wrong || 0),
@@ -2053,19 +2210,24 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       });
 
       window.fbBridge = {
+        isAdmin: () => isEmailAdmin(currentUser),
+        getUserEmail: () => (currentUser && currentUser.email ? currentUser.email : ''),
         signInGoogle: async () => {
           const msg = document.getElementById('authStatusMsg');
           try {
+            provider.setCustomParameters({ prompt: 'select_account' });
             const res = await signInWithPopup(auth, provider);
             updateAuthUI(res.user);
             msg.textContent = `¡Sesión iniciada como ${res.user.displayName || res.user.email}!`;
             msg.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-emerald-500/15 border-emerald-400/40 text-emerald-200';
             msg.classList.remove('hidden');
             loadScoresFromCloud();
+            return res.user;
           } catch (e) {
             msg.textContent = 'No se pudo abrir Google Sign-In en esta vista previa. Activá Google en Firebase Console y probalo en tu dominio.';
             msg.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-amber-500/15 border-amber-400/40 text-amber-200';
             msg.classList.remove('hidden');
+            return null;
           }
         },
         signOutGoogle: async () => {
@@ -2095,6 +2257,16 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
             snap.forEach(d => ops.push(deleteDoc(doc(db, 'scores', d.id))));
             await Promise.all(ops);
           } catch (e) {}
+        },
+        deleteScoreById: async (docId) => {
+          try {
+            if (docId) await deleteDoc(doc(db, 'scores', docId));
+          } catch (e) {}
+        },
+        deleteQuestionById: async (docId) => {
+          try {
+            if (docId) await deleteDoc(doc(db, 'questions', docId));
+          } catch (e) {}
         }
       };
 
@@ -2110,6 +2282,7 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
             const norm = data.q.trim().toLowerCase();
             if (existingSet.has(norm)) return;
             state.aiQuestions.push({
+              docId: d.id,
               id: String(data.id || `cloud_${d.id}`),
               cat: String(data.cat || 'mundiales'),
               q: data.q.trim(),
@@ -2150,6 +2323,13 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       loadQuestionsFromCloud();
     } catch (e) {
       // Fallback silencioso a modo local si Firebase SDK no está disponible
+    }
+  </script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
     }
   </script>
 </body>
