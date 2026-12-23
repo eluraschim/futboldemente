@@ -1,8 +1,11 @@
 {
-  "crons": [
-    {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "schedules": {
+    "renew-questions": {
+      "schedule": "0 9 * * *",
+      "timezone": "America/Argentina/Buenos_Aires",
       "path": "/api/renew-questions",
-      "schedule": "0 12 * * *"
+      "requestMethod": "GET"
     }
-  ]
+  }
 }
