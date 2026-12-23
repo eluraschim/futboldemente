@@ -153,7 +153,7 @@
       <!-- Top Controls Strip (Selector + Sound + Google on the same line) -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-none">
-          <nav class="flex items-center gap-1 p-1 rounded-2xl bg-[#040b07]/90 border border-white/15 flex-1 sm:flex-none">
+          <nav id="modeSelectorNav" class="flex items-center gap-1 p-1 rounded-2xl bg-[#040b07]/90 border border-white/15 flex-1 sm:flex-none">
             <button id="tabSpeedBtn" type="button" class="nav-tab nav-tab-active flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap">
               <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
               Supervivencia
@@ -367,7 +367,15 @@
             <p class="text-xs sm:text-sm text-emerald-100/75">Soporte para el tablero físico</p>
           </div>
 
-          <div class="flex items-center gap-2.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="openVirtualBoardBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#009246] hover:bg-emerald-500 border border-emerald-300/50 text-white font-extrabold text-xs sm:text-sm transition flex items-center gap-2 active:scale-95 shadow">
+              <i data-lucide="users" class="w-4 h-4"></i>
+              Jugar virtual
+            </button>
+            <a id="downloadBoardPdfBtn" href="tablero_futbol_de_mente.pdf" download="tablero_futbol_de_mente.pdf" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-emerald-100 font-bold text-xs sm:text-sm transition flex items-center gap-2 active:scale-95">
+              <i data-lucide="download" class="w-4 h-4 text-amber-400"></i>
+              Tablero PDF
+            </a>
             <button id="rollDiceBtn" type="button" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/50 text-amber-200 font-bold text-xs sm:text-sm transition active:scale-95">
               <span id="diceFace" class="w-6 h-6 rounded-md bg-[#ce2b37] text-white font-black text-sm flex items-center justify-center">?</span>
               <span id="diceCaption">Dado</span>
@@ -382,6 +390,89 @@
         <!-- 6 Color Categories Grid (Clean: no extra counters or bottom bar) -->
         <div id="categoriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 4B: TABLERO VIRTUAL MULTIJUGADOR                            -->
+      <!-- ================================================================ -->
+      <section id="virtualBoardView" class="hidden space-y-4 animate-pop">
+        <!-- SETUP PANEL -->
+        <div id="vbgSetupPanel" class="italia-card rounded-3xl p-5 sm:p-6 shadow-2xl space-y-5 max-w-2xl mx-auto">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black text-white uppercase tracking-tight">Tablero Virtual</h2>
+              <p class="text-xs sm:text-sm text-emerald-100/75">Elegí jugadores, nombres y color de peón. Gana quien llega al 42 y acierta el Comodín.</p>
+            </div>
+            <button id="vbgBackToBoardBtn" type="button" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-white transition shrink-0">
+              Volver
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="space-y-1.5">
+              <label for="vbgPlayerCountSelect" class="block text-xs font-bold text-slate-100">Cantidad de jugadores</label>
+              <select id="vbgPlayerCountSelect" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-sm text-white font-bold">
+                <option value="2">2 jugadores</option>
+                <option value="3">3 jugadores</option>
+                <option value="4" selected>4 jugadores</option>
+                <option value="5">5 jugadores</option>
+                <option value="6">6 jugadores</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label for="vbgDifficultySelect" class="block text-xs font-bold text-slate-100">Dificultad</label>
+              <select id="vbgDifficultySelect" class="w-full px-3.5 py-2.5 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-sm text-white font-bold">
+                <option value="mixed" selected>Mixto (N1 y N2)</option>
+                <option value="1">Nivel 1</option>
+                <option value="2">Nivel 2</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="vbgPlayersConfigList" class="space-y-2.5"></div>
+
+          <button id="vbgStartGameBtn" type="button" class="w-full py-3.5 rounded-2xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase tracking-wide text-sm sm:text-base shadow-lg transition active:scale-[0.99] flex items-center justify-center gap-2">
+            <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+            ¡Empezar partido!
+          </button>
+        </div>
+
+        <!-- LIVE PLAY PANEL -->
+        <div id="vbgPlayPanel" class="hidden space-y-4">
+          <div class="italia-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <svg id="vbgActivePawnSvg" viewBox="0 0 40 40" class="w-11 h-11 shrink-0 drop-shadow-lg">
+                <polygon id="vbgActivePawnPoly" points="20,3 37,35 3,35" fill="#009246" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" />
+                <text id="vbgActivePawnBadge" x="20" y="29" text-anchor="middle" fill="#ffffff" font-size="13" font-weight="900">1</text>
+              </svg>
+              <div class="min-w-0">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Turno actual</div>
+                <div id="vbgActivePlayerName" class="text-base sm:text-lg font-black text-white truncate">Jugador 1</div>
+                <div id="vbgActivePlayerPos" class="text-xs text-emerald-100/75">Casillero 0 / 42</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="vbgRollDiceBtn" type="button" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#07120c] font-black uppercase text-sm flex items-center gap-2 transition active:scale-95 shadow-lg">
+                <span id="vbgDiceFace" class="w-7 h-7 rounded-lg bg-[#ce2b37] text-white font-black text-base flex items-center justify-center">?</span>
+                <span id="vbgRollBtnLabel">Tirar dado</span>
+              </button>
+              <button id="vbgSetupResetBtn" type="button" class="px-3 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-bold text-slate-200 transition">
+                Salir
+              </button>
+            </div>
+          </div>
+
+          <div id="vbgStatusBanner" class="hidden text-xs sm:text-sm font-bold text-center rounded-xl px-4 py-2.5 border bg-[#060f0a] border-amber-400/50 text-amber-200"></div>
+
+          <!-- Players strip -->
+          <div id="vbgPlayersStrip" class="flex flex-wrap gap-2"></div>
+
+          <!-- Virtual Winding Board (0 -> 42, estilo PDF con recorrido continuo) -->
+          <div class="italia-card rounded-2xl p-3 sm:p-4 overflow-x-auto">
+            <div id="vbgBoardGrid" class="relative min-w-[680px] rounded-2xl p-3" style="background: radial-gradient(circle at 50% 45%, #11301f 0%, #07120c 100%); border: 1.5px solid rgba(134,199,156,0.28);"></div>
+          </div>
         </div>
       </section>
 
@@ -550,6 +641,17 @@
       </div>
 
       <div class="space-y-3.5">
+        <!-- Toggle Modo Juego de Mesa -->
+        <div class="flex items-center justify-between gap-3 bg-[#060f0a] border border-white/15 rounded-2xl p-3">
+          <div>
+            <div class="text-xs font-extrabold text-white uppercase">Modo Juego de Mesa</div>
+            <div id="adminBoardModeStatus" class="text-[11px] font-bold text-emerald-300">Habilitado (visible para todos)</div>
+          </div>
+          <button id="toggleBoardModeBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-black uppercase border transition shrink-0 bg-rose-500/20 hover:bg-rose-500/30 border-rose-400/50 text-rose-200">
+            Deshabilitar
+          </button>
+        </div>
+
         <div class="space-y-1.5">
           <label for="apiKeyInput" class="block text-xs font-bold text-slate-100">API Key de Gemini (se guarda solo en tu dispositivo)</label>
           <input id="apiKeyInput" type="password" placeholder="AIza... o AQ...." autocomplete="off"
@@ -720,6 +822,50 @@
   </div>
 
   <!-- Toast -->
+  <!-- ================================================================ -->
+  <!-- VIRTUAL BOARD QUESTION MODAL                                     -->
+  <!-- ================================================================ -->
+  <div id="vbgQuestionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
+    <div class="italia-card rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4 animate-pop">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0"><polygon id="vbgQPlayerDot" points="12,2 22,20 2,20" fill="#009246" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+          <span id="vbgQPlayerName" class="text-xs font-black text-white uppercase">Jugador</span>
+        </div>
+        <span id="vbgQCatBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full border">Categoría</span>
+      </div>
+      <div id="vbgQSpecialNote" class="hidden text-xs font-bold text-amber-300 bg-amber-400/15 border border-amber-400/40 rounded-xl px-3 py-2 text-center"></div>
+      <h3 id="vbgQText" class="text-base sm:text-lg font-extrabold text-white leading-snug">Pregunta...</h3>
+      <div id="vbgQOptions" class="space-y-2.5"></div>
+      <div id="vbgQFeedback" class="hidden text-xs rounded-xl px-3.5 py-2.5 border leading-relaxed"></div>
+      <button id="vbgQContinueBtn" type="button" class="hidden w-full py-3 rounded-xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase text-sm transition">
+        Continuar
+      </button>
+    </div>
+  </div>
+
+  <!-- VIRTUAL BOARD WINNER MODAL -->
+  <div id="vbgWinnerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
+    <div class="italia-card rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4 animate-pop border-2 border-amber-400">
+      <div class="w-16 h-16 mx-auto rounded-full bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center">
+        <i data-lucide="trophy" class="w-8 h-8 text-amber-300"></i>
+      </div>
+      <div>
+        <div class="text-xs font-black uppercase tracking-widest text-amber-300">¡Campeón!</div>
+        <h3 id="vbgWinnerName" class="text-2xl font-black text-white mt-1">Jugador</h3>
+        <p class="text-xs text-emerald-100/80 mt-1">Llegó al casillero 42 y acertó el Comodín.</p>
+      </div>
+      <div class="flex gap-2.5">
+        <button id="vbgPlayAgainBtn" type="button" class="flex-1 py-3 rounded-xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase text-xs transition">
+          Jugar otra vez
+        </button>
+        <button id="vbgWinnerExitBtn" type="button" class="flex-1 py-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold uppercase text-xs transition">
+          Salir
+        </button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#060f0a] border border-amber-400/50 text-white text-xs sm:text-sm font-bold shadow-2xl flex items-center gap-2 animate-pop">
     <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
     <span id="toastText">Mensaje</span>
@@ -931,7 +1077,8 @@
       refreshMode: saved.refreshMode || 'manual',
       aiCustomPrompt: typeof saved.aiCustomPrompt === 'string' ? saved.aiCustomPrompt : '',
       soundOn: saved.soundOn !== false,
-      lastQuestionsSync: Number(saved.lastQuestionsSync) || 0
+      lastQuestionsSync: Number(saved.lastQuestionsSync) || 0,
+      boardGameEnabled: saved.boardGameEnabled !== false
     };
 
     let activeRankingView = 'monthly'; // 'monthly' | 'annual'
@@ -950,7 +1097,8 @@
         refreshMode: state.refreshMode,
         aiCustomPrompt: state.aiCustomPrompt,
         soundOn: state.soundOn,
-        lastQuestionsSync: state.lastQuestionsSync
+        lastQuestionsSync: state.lastQuestionsSync,
+        boardGameEnabled: state.boardGameEnabled
       });
     }
 
@@ -1086,10 +1234,10 @@
     }
 
     function showView(viewId) {
-      const views = ['speedHomeView', 'speedPlayView', 'speedResultView', 'boardHomeView', 'questionView'];
+      const views = ['speedHomeView', 'speedPlayView', 'speedResultView', 'boardHomeView', 'virtualBoardView', 'questionView'];
       views.forEach(id => document.getElementById(id).classList.toggle('hidden', id !== viewId));
 
-      const isBoard = viewId === 'boardHomeView' || viewId === 'questionView';
+      const isBoard = viewId === 'boardHomeView' || viewId === 'virtualBoardView' || viewId === 'questionView';
       document.getElementById('tabSpeedBtn').className = `nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 ${!isBoard ? 'nav-tab-active' : 'text-slate-300 hover:text-white'}`;
       document.getElementById('tabBoardBtn').className = `nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 ${isBoard ? 'nav-tab-active' : 'text-slate-300 hover:text-white'}`;
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1938,7 +2086,41 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       });
     }
 
+    function applyBoardGameToggle() {
+      const enabled = state.boardGameEnabled !== false;
+      const nav = document.getElementById('modeSelectorNav');
+      if (nav) nav.classList.toggle('hidden', !enabled);
+
+      const statusEl = document.getElementById('adminBoardModeStatus');
+      const btn = document.getElementById('toggleBoardModeBtn');
+      if (statusEl && btn) {
+        if (enabled) {
+          statusEl.textContent = 'Habilitado (visible para todos)';
+          statusEl.className = 'text-[11px] font-bold text-emerald-300';
+          btn.textContent = 'Deshabilitar';
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-black uppercase border transition shrink-0 bg-rose-500/20 hover:bg-rose-500/30 border-rose-400/50 text-rose-200';
+        } else {
+          statusEl.textContent = 'Deshabilitado (solo Supervivencia)';
+          statusEl.className = 'text-[11px] font-bold text-rose-300';
+          btn.textContent = 'Habilitar';
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-black uppercase border transition shrink-0 bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-400/50 text-emerald-200';
+        }
+      }
+
+      if (!enabled) {
+        const boardViews = ['boardHomeView', 'virtualBoardView', 'questionView'];
+        const inBoard = boardViews.some(id => {
+          const el = document.getElementById(id);
+          return el && !el.classList.contains('hidden');
+        });
+        if (inBoard && typeof showView === 'function') {
+          showView('speedHomeView');
+        }
+      }
+    }
+
     function openAdminPanel() {
+      applyBoardGameToggle();
       confirmWipeMonthly = false;
       confirmWipeAnnual = false;
       document.getElementById('resetMonthlyRankBtn').textContent = 'Borrar mes actual';
@@ -2055,6 +2237,16 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       showToast('Año actual reiniciado');
     });
     document.getElementById('closeAiModalBtn').addEventListener('click', () => aiModal.classList.add('hidden'));
+    document.getElementById('toggleBoardModeBtn').addEventListener('click', async () => {
+      state.boardGameEnabled = !(state.boardGameEnabled !== false);
+      persist();
+      applyBoardGameToggle();
+      if (window.fbBridge && typeof window.fbBridge.saveBoardGameEnabled === 'function') {
+        await window.fbBridge.saveBoardGameEnabled(state.boardGameEnabled);
+      }
+      showToast(state.boardGameEnabled ? 'Juego de Mesa habilitado' : 'Juego de Mesa deshabilitado');
+    });
+    applyBoardGameToggle();
     aiModal.addEventListener('click', (e) => { if (e.target === aiModal) aiModal.classList.add('hidden'); });
 
     document.getElementById('saveAiSettingsBtn').addEventListener('click', () => {
@@ -2124,11 +2316,498 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
     setupTimerRefresh();
   </script>
 
+  <script>
+    // =========================================================================
+    // VIRTUAL BOARD GAME (MULTIJUGADOR 2-6, 42 CASILLEROS, COMODÍN EN 42)
+    // =========================================================================
+    (() => {
+      const PAWN_COLORS = [
+        { name: 'Verde', hex: '#009246' },
+        { name: 'Rojo', hex: '#ce2b37' },
+        { name: 'Celeste', hex: '#0ea5e9' },
+        { name: 'Amarillo', hex: '#f59e0b' },
+        { name: 'Violeta', hex: '#8b5cf6' },
+        { name: 'Naranja', hex: '#f97316' }
+      ];
+
+      // Exact match to printable PDF board (33 thematic + 4 rewards + 4 penalties + 42 META/Comodín)
+      const VBG_TILES = {
+        1:  { type: 'q', cat: 'mundiales', label: 'Mundiales', bg: '#e0f2fe', bd: '#38bdf8', tx: '#0369a1' },
+        2:  { type: 'q', cat: 'clubes',    label: 'Clubes',    bg: '#fef3c7', bd: '#fbbf24', tx: '#92400e' },
+        3:  { type: 'q', cat: 'reglas',    label: 'Reglas',    bg: '#d1fae5', bd: '#34d399', tx: '#065f46' },
+        4:  { type: 'q', cat: 'argentino', label: 'Arg/Sud',   bg: '#dbeafe', bd: '#60a5fa', tx: '#1e40af' },
+        5:  { type: 'premio', move: 2,     label: 'Contra +2', bg: '#009246', bd: '#4ade80', tx: '#ecfdf5' },
+        6:  { type: 'q', cat: 'historia',  label: 'Historia',  bg: '#fee2e2', bd: '#f87171', tx: '#b91c1c' },
+        7:  { type: 'q', cat: 'curiosidades', label: 'Récords', bg: '#ffedd5', bd: '#fb923c', tx: '#9a3412' },
+        8:  { type: 'q', cat: 'mundiales', label: 'Mundiales', bg: '#e0f2fe', bd: '#38bdf8', tx: '#0369a1' },
+        9:  { type: 'q', cat: 'reglas',    label: 'Reglas',    bg: '#d1fae5', bd: '#34d399', tx: '#065f46' },
+        10: { type: 'castigo', move: -2,   label: 'Offside -2', bg: '#ce2b37', bd: '#fca5a5', tx: '#fef2f2' },
+        11: { type: 'q', cat: 'clubes',    label: 'Clubes',    bg: '#fef3c7', bd: '#fbbf24', tx: '#92400e' },
+        12: { type: 'q', cat: 'argentino', label: 'Arg/Sud',   bg: '#dbeafe', bd: '#60a5fa', tx: '#1e40af' },
+        13: { type: 'q', cat: 'historia',  label: 'Historia',  bg: '#fee2e2', bd: '#f87171', tx: '#b91c1c' },
+        14: { type: 'q', cat: 'curiosidades', label: 'Récords', bg: '#ffedd5', bd: '#fb923c', tx: '#9a3412' },
+        15: { type: 'q', cat: 'mundiales', label: 'Mundiales', bg: '#e0f2fe', bd: '#38bdf8', tx: '#0369a1' },
+        16: { type: 'reroll',              label: 'Tiro Libre', bg: '#009246', bd: '#4ade80', tx: '#ecfdf5' },
+        17: { type: 'q', cat: 'reglas',    label: 'Reglas',    bg: '#d1fae5', bd: '#34d399', tx: '#065f46' },
+        18: { type: 'q', cat: 'clubes',    label: 'Clubes',    bg: '#fef3c7', bd: '#fbbf24', tx: '#92400e' },
+        19: { type: 'q', cat: 'argentino', label: 'Arg/Sud',   bg: '#dbeafe', bd: '#60a5fa', tx: '#1e40af' },
+        20: { type: 'skip',                label: 'Amarilla',  bg: '#ce2b37', bd: '#fca5a5', tx: '#fef2f2' },
+        21: { type: 'q', cat: 'historia',  label: 'Historia',  bg: '#fee2e2', bd: '#f87171', tx: '#b91c1c' },
+        22: { type: 'q', cat: 'curiosidades', label: 'Récords', bg: '#ffedd5', bd: '#fb923c', tx: '#9a3412' },
+        23: { type: 'q', cat: 'mundiales', label: 'Mundiales', bg: '#e0f2fe', bd: '#38bdf8', tx: '#0369a1' },
+        24: { type: 'q', cat: 'reglas',    label: 'Reglas',    bg: '#d1fae5', bd: '#34d399', tx: '#065f46' },
+        25: { type: 'penal',               label: 'Penal +3',  bg: '#009246', bd: '#4ade80', tx: '#ecfdf5' },
+        26: { type: 'q', cat: 'clubes',    label: 'Clubes',    bg: '#fef3c7', bd: '#fbbf24', tx: '#92400e' },
+        27: { type: 'q', cat: 'argentino', label: 'Arg/Sud',   bg: '#dbeafe', bd: '#60a5fa', tx: '#1e40af' },
+        28: { type: 'q', cat: 'historia',  label: 'Historia',  bg: '#fee2e2', bd: '#f87171', tx: '#b91c1c' },
+        29: { type: 'castigo', move: -3,   label: 'VAR -3',    bg: '#ce2b37', bd: '#fca5a5', tx: '#fef2f2' },
+        30: { type: 'q', cat: 'curiosidades', label: 'Récords', bg: '#ffedd5', bd: '#fb923c', tx: '#9a3412' },
+        31: { type: 'q', cat: 'mundiales', label: 'Mundiales', bg: '#e0f2fe', bd: '#38bdf8', tx: '#0369a1' },
+        32: { type: 'q', cat: 'reglas',    label: 'Reglas',    bg: '#d1fae5', bd: '#34d399', tx: '#065f46' },
+        33: { type: 'q', cat: 'clubes',    label: 'Clubes',    bg: '#fef3c7', bd: '#fbbf24', tx: '#92400e' },
+        34: { type: 'premio', move: 3,     label: 'Pase +3',   bg: '#009246', bd: '#4ade80', tx: '#ecfdf5' },
+        35: { type: 'q', cat: 'argentino', label: 'Arg/Sud',   bg: '#dbeafe', bd: '#60a5fa', tx: '#1e40af' },
+        36: { type: 'q', cat: 'historia',  label: 'Historia',  bg: '#fee2e2', bd: '#f87171', tx: '#b91c1c' },
+        37: { type: 'q', cat: 'curiosidades', label: 'Récords', bg: '#ffedd5', bd: '#fb923c', tx: '#9a3412' },
+        38: { type: 'castigo', move: -4,   label: 'Roja -4',   bg: '#ce2b37', bd: '#fca5a5', tx: '#fef2f2' },
+        39: { type: 'q', cat: 'reglas',    label: 'Reglas',    bg: '#d1fae5', bd: '#34d399', tx: '#065f46' },
+        40: { type: 'q', cat: 'mundiales', label: 'Mundiales', bg: '#e0f2fe', bd: '#38bdf8', tx: '#0369a1' },
+        41: { type: 'q', cat: 'clubes',    label: 'Clubes',    bg: '#fef3c7', bd: '#fbbf24', tx: '#92400e' },
+        42: { type: 'meta',                label: 'Comodín',   bg: '#1e1b4b', bd: '#fbbf24', tx: '#fef08a' }
+      };
+
+      let vbgPlayers = [];
+      let vbgTurnIdx = 0;
+      let vbgDifficulty = 'mixed';
+      let vbgBusy = false;
+      let vbgUsedIds = new Set();
+      let vbgPendingOutcome = null;
+
+      function renderSetupRows() {
+        const count = Number(document.getElementById('vbgPlayerCountSelect').value) || 4;
+        const container = document.getElementById('vbgPlayersConfigList');
+        container.innerHTML = '';
+        for (let i = 0; i < count; i++) {
+          const defColor = PAWN_COLORS[i % PAWN_COLORS.length].hex;
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2.5 bg-[#060f0a] border border-white/15 rounded-xl p-2.5';
+          row.innerHTML = `
+            <span class="w-8 h-8 shrink-0 flex items-center justify-center" data-pawn-preview-wrap="${i}">
+              <svg viewBox="0 0 36 36" class="w-8 h-8 drop-shadow">
+                <polygon points="18,3 33,31 3,31" fill="${defColor}" stroke="#ffffff" stroke-width="2.8" stroke-linejoin="round" data-pawn-preview="${i}" />
+                <text x="18" y="26" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="900">${i + 1}</text>
+              </svg>
+            </span>
+            <input type="text" maxlength="16" value="Jugador ${i + 1}" data-player-name="${i}" placeholder="Nombre..."
+              class="flex-1 min-w-0 px-3 py-1.5 rounded-lg bg-[#0d1d15] border border-white/15 focus:border-amber-400 focus:outline-none text-sm text-white font-semibold" />
+            <select data-player-color="${i}" class="px-2.5 py-1.5 rounded-lg bg-[#0d1d15] border border-white/15 text-xs text-white font-bold">
+              ${PAWN_COLORS.map((c, ci) => `<option value="${c.hex}" ${ci === i % PAWN_COLORS.length ? 'selected' : ''}>${c.name}</option>`).join('')}
+            </select>
+          `;
+          container.appendChild(row);
+        }
+        container.querySelectorAll('[data-player-color]').forEach(sel => {
+          sel.addEventListener('change', () => {
+            const idx = sel.getAttribute('data-player-color');
+            const dot = container.querySelector(`[data-pawn-preview="${idx}"]`);
+            if (dot) dot.setAttribute('fill', sel.value);
+          });
+        });
+      }
+
+      function showVbgBanner(msg) {
+        const el = document.getElementById('vbgStatusBanner');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      function renderVbgHeaderAndStrip() {
+        const active = vbgPlayers[vbgTurnIdx];
+        if (!active) return;
+        const poly = document.getElementById('vbgActivePawnPoly');
+        if (poly) poly.setAttribute('fill', active.color);
+        const badge = document.getElementById('vbgActivePawnBadge');
+        if (badge) badge.textContent = active.name.charAt(0).toUpperCase();
+        document.getElementById('vbgActivePlayerName').textContent = active.name;
+        document.getElementById('vbgActivePlayerPos').textContent = active.pos === 0 ? 'Salida (0 / 42)' : `Casillero ${active.pos} / 42`;
+
+        const strip = document.getElementById('vbgPlayersStrip');
+        strip.innerHTML = vbgPlayers.map((pl, idx) => `
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-bold ${idx === vbgTurnIdx ? 'bg-white/15 border-amber-400 text-white' : 'bg-[#060f0a] border-white/15 text-slate-300'}">
+            <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0"><polygon points="12,2 22,20 2,20" fill="${pl.color}" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/></svg>
+            <span>${escapeHtml(pl.name)}</span>
+            <span class="text-amber-300 tabular-nums">#${pl.pos}</span>
+            ${pl.skipNext ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-500/30 text-rose-200">Amarilla</span>' : ''}
+          </div>
+        `).join('');
+      }
+
+      function renderVbgBoard() {
+        const grid = document.getElementById('vbgBoardGrid');
+        const rowsY = [48, 128, 208, 288, 368, 448];
+        const colsXLR = [118, 246, 374, 502, 630, 758, 886];
+        const colsXRL = [...colsXLR].reverse();
+
+        const coords = [];
+        for (let r = 0; r < 6; r++) {
+          const xs = r % 2 === 0 ? colsXLR : colsXRL;
+          for (let c = 0; c < 7; c++) {
+            const num = r * 7 + c + 1;
+            const wave = Math.sin((c / 6) * Math.PI) * (r % 2 === 0 ? 7 : -7);
+            coords.push({ num, row: r, col: c, x: xs[c], y: rowsY[r] + wave });
+          }
+        }
+
+        // Smooth continuous winding track path
+        let d = `M 38 ${rowsY[0]}`;
+        coords.forEach((pt, i) => {
+          if (i === 0) {
+            d += ` L ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+          } else {
+            const prev = coords[i - 1];
+            if (pt.col === 0 && pt.row > 0) {
+              const offset = pt.row % 2 === 1 ? 82 : -82;
+              d += ` C ${(prev.x + offset).toFixed(1)} ${prev.y.toFixed(1)}, ${(pt.x + offset).toFixed(1)} ${pt.y.toFixed(1)}, ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+            } else {
+              const mx = (prev.x + pt.x) / 2;
+              d += ` C ${mx.toFixed(1)} ${prev.y.toFixed(1)}, ${mx.toFixed(1)} ${pt.y.toFixed(1)}, ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`;
+            }
+          }
+        });
+
+        // Directional chevron arrows along straight segments
+        let arrows = '';
+        for (let i = 0; i < coords.length - 1; i++) {
+          const a = coords[i];
+          const b = coords[i + 1];
+          if (a.row === b.row) {
+            const mx = (a.x + b.x) / 2;
+            const my = (a.y + b.y) / 2;
+            const ang = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI;
+            arrows += `<g transform="translate(${mx.toFixed(1)},${my.toFixed(1)}) rotate(${ang.toFixed(1)})"><path d="M -4 -5 L 4 0 L -4 5" fill="none" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+          }
+        }
+
+        function pawnTriangleSvg(pl, sizePx = 28) {
+          const initial = escapeHtml(pl.name.charAt(0).toUpperCase());
+          return `<svg title="${escapeHtml(pl.name)}" viewBox="0 0 36 36" style="width:${sizePx}px;height:${sizePx}px;filter:drop-shadow(0 2px 3px rgba(0,0,0,0.65));flex-shrink:0;">
+            <polygon points="18,3 33,31 3,31" fill="${pl.color}" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+            <text x="18" y="26" text-anchor="middle" fill="#ffffff" font-size="11.5" font-weight="900">${initial}</text>
+          </svg>`;
+        }
+
+        // Start circle (0)
+        const onStart = vbgPlayers.filter(pl => pl.pos === 0);
+        const startPawnsHtml = onStart.length > 0
+          ? `<div style="position:absolute;left:3.8%;top:${((rowsY[0] + 44) / 496) * 100}%;transform:translate(-50%,-10%);display:flex;flex-wrap:wrap;justify-content:center;gap:2px;max-width:74px;z-index:20;">${onStart.map(pl => pawnTriangleSvg(pl, 24)).join('')}</div>`
+          : '';
+
+        const nodesHtml = coords.map(pt => {
+          const tile = VBG_TILES[pt.num];
+          const isMeta = pt.num === 42;
+          const pawnsHere = vbgPlayers.filter(pl => pl.pos === pt.num);
+          const pawnsHtml = pawnsHere.length > 0
+            ? `<div style="position:absolute;inset:-8px -4px auto -4px;display:flex;justify-content:center;align-items:flex-end;gap:1px;z-index:30;pointer-events:none;">${pawnsHere.map(pl => pawnTriangleSvg(pl, pawnsHere.length > 2 ? 22 : 27)).join('')}</div>`
+            : '';
+
+          return `
+            <div style="position:absolute;left:${(pt.x / 1000) * 100}%;top:${(pt.y / 496) * 100}%;transform:translate(-50%,-50%);width:${isMeta ? '12.2%' : '10.6%'};height:${isMeta ? '64px' : '58px'};border-radius:${isMeta ? '16px' : '14px'};background:${tile.bg};border:${isMeta ? '3px' : '2.5px'} solid ${tile.bd};padding:4px 6px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:${isMeta ? '0 0 14px rgba(251,191,36,0.55)' : '0 3px 8px rgba(0,0,0,0.45)'};z-index:${pawnsHere.length > 0 ? 15 : 5};">
+              ${pawnsHtml}
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:2px;">
+                <span style="font-size:10.5px;font-weight:900;line-height:1;padding:2px 5px;border-radius:999px;background:${isMeta ? '#fbbf24' : 'rgba(255,255,255,0.92)'};color:${isMeta ? '#07120c' : tile.tx};">${pt.num}</span>
+                ${isMeta ? '<span style="font-size:8.5px;font-weight:900;color:#fef08a;letter-spacing:0.03em;">META</span>' : ''}
+              </div>
+              <div style="font-size:${isMeta ? '10px' : '9px'};font-weight:800;line-height:1.1;color:${tile.tx};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:${isMeta ? 'center' : 'left'};">${tile.label}</div>
+            </div>
+          `;
+        }).join('');
+
+        grid.innerHTML = `
+          <div style="position:relative;width:100%;height:496px;">
+            <svg viewBox="0 0 1000 496" preserveAspectRatio="none" style="position:absolute;inset:0;width:100%;height:100%;display:block;">
+              <line x1="500" y1="0" x2="500" y2="496" stroke="rgba(134,199,156,0.16)" stroke-width="2" />
+              <circle cx="500" cy="248" r="80" fill="none" stroke="rgba(134,199,156,0.16)" stroke-width="2" />
+              <rect x="0" y="146" width="68" height="204" fill="none" stroke="rgba(134,199,156,0.14)" stroke-width="2" />
+              <rect x="932" y="146" width="68" height="204" fill="none" stroke="rgba(134,199,156,0.14)" stroke-width="2" />
+              <path d="${d}" fill="none" stroke="rgba(0,0,0,0.45)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="${d}" fill="none" stroke="#163b26" stroke-width="28" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="${d}" fill="none" stroke="rgba(255,255,255,0.42)" stroke-width="2.2" stroke-dasharray="10 10" stroke-linecap="round" />
+              ${arrows}
+            </svg>
+            <div style="position:absolute;left:3.8%;top:${(rowsY[0] / 496) * 100}%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:999px;background:#07120c;border:3px solid #fbbf24;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#fbbf24;box-shadow:0 3px 10px rgba(0,0,0,0.55);z-index:10;">0</div>
+            ${startPawnsHtml}
+            ${nodesHtml}
+          </div>
+        `;
+      }
+
+            function pickVbgQuestion(catId) {
+        const lvl = vbgDifficulty === '1' ? 1 : vbgDifficulty === '2' ? 2 : null;
+        let pool = getAllQuestions().filter(q => (!catId || q.cat === catId) && (lvl === null || getQuestionLevel(q) === lvl));
+        if (pool.length === 0) pool = getAllQuestions().filter(q => !catId || q.cat === catId);
+        if (pool.length === 0) pool = getAllQuestions();
+        let fresh = pool.filter(q => !vbgUsedIds.has(q.id));
+        if (fresh.length === 0) {
+          pool.forEach(q => vbgUsedIds.delete(q.id));
+          fresh = pool;
+        }
+        const picked = fresh[Math.floor(Math.random() * fresh.length)];
+        vbgUsedIds.add(picked.id);
+        return picked;
+      }
+
+      function advanceTurn(keepSamePlayer = false) {
+        if (!keepSamePlayer) {
+          vbgTurnIdx = (vbgTurnIdx + 1) % vbgPlayers.length;
+        }
+        let guard = 0;
+        while (vbgPlayers[vbgTurnIdx].skipNext && guard < vbgPlayers.length) {
+          const skipped = vbgPlayers[vbgTurnIdx];
+          skipped.skipNext = false;
+          showVbgBanner(`${skipped.name} cumple la Tarjeta Amarilla y pierde este turno.`);
+          vbgTurnIdx = (vbgTurnIdx + 1) % vbgPlayers.length;
+          guard++;
+        }
+        vbgBusy = false;
+        document.getElementById('vbgRollDiceBtn').disabled = false;
+        renderVbgHeaderAndStrip();
+        renderVbgBoard();
+      }
+
+      function openVbgQuestion(mode, catId, specialNoteText) {
+        const player = vbgPlayers[vbgTurnIdx];
+        const qObj = pickVbgQuestion(catId);
+        const catObj = CATEGORIES.find(c => c.id === qObj.cat);
+
+        document.getElementById('vbgQPlayerDot').setAttribute('fill', player.color);
+        document.getElementById('vbgQPlayerName').textContent = player.name;
+
+        const badge = document.getElementById('vbgQCatBadge');
+        badge.textContent = mode === 'meta' ? 'META · Comodín' : mode === 'penal' ? 'Penal a favor' : (catObj ? catObj.colorName : qObj.cat);
+        badge.className = 'text-[11px] font-bold px-2.5 py-1 rounded-full border ' + (mode === 'meta' ? 'bg-amber-400/20 border-amber-400 text-amber-200' : (catObj ? catObj.badge : 'bg-white/10 border-white/20 text-white'));
+
+        const noteEl = document.getElementById('vbgQSpecialNote');
+        if (specialNoteText) {
+          noteEl.textContent = specialNoteText;
+          noteEl.classList.remove('hidden');
+        } else {
+          noteEl.classList.add('hidden');
+        }
+
+        document.getElementById('vbgQText').textContent = qObj.q;
+        const fb = document.getElementById('vbgQFeedback');
+        fb.classList.add('hidden');
+        const contBtn = document.getElementById('vbgQContinueBtn');
+        contBtn.classList.add('hidden');
+
+        const optsWrap = document.getElementById('vbgQOptions');
+        const shuffled = shuffleArray([...qObj.options]);
+        optsWrap.innerHTML = '';
+        let answered = false;
+        vbgPendingOutcome = null;
+
+        shuffled.forEach(opt => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'w-full text-left px-4 py-3 rounded-xl bg-[#060f0a] hover:bg-white/10 border border-white/20 text-sm font-semibold text-white transition';
+          btn.textContent = opt;
+          btn.addEventListener('click', () => {
+            if (answered) return;
+            answered = true;
+            const isOk = opt === qObj.answer;
+            optsWrap.querySelectorAll('button').forEach(b => {
+              b.disabled = true;
+              if (b.textContent === qObj.answer) {
+                b.className = 'w-full text-left px-4 py-3 rounded-xl bg-emerald-500/25 border-2 border-emerald-400 text-sm font-bold text-emerald-100';
+              } else if (b === btn && !isOk) {
+                b.className = 'w-full text-left px-4 py-3 rounded-xl bg-rose-500/25 border-2 border-rose-400 text-sm font-bold text-rose-100';
+              } else {
+                b.className = 'w-full text-left px-4 py-3 rounded-xl bg-[#060f0a]/60 border border-white/10 text-sm text-slate-400';
+              }
+            });
+
+            if (isOk) {
+              playTone('correct');
+              fb.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-emerald-500/15 border-emerald-400/50 text-emerald-100 leading-relaxed';
+              fb.textContent = mode === 'meta'
+                ? `¡Correcto! ${qObj.exp || ''}`
+                : mode === 'penal'
+                  ? `¡Gol de penal! Avanzás +3 casilleros. ${qObj.exp || ''}`
+                  : `¡Correcto! Mantenés el casillero ${player.pos}. ${qObj.exp || ''}`;
+            } else {
+              playTone('wrong');
+              fb.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-rose-500/15 border-rose-400/50 text-rose-100 leading-relaxed';
+              fb.textContent = mode === 'meta'
+                ? `¡Incorrecto! Seguís en el 42 y volvés a intentar en tu próximo turno. ${qObj.exp || ''}`
+                : mode === 'penal'
+                  ? `Erraste el penal: te quedás en el 25. ${qObj.exp || ''}`
+                  : `¡Incorrecto! Retrocedés 1 casillero. ${qObj.exp || ''}`;
+            }
+            fb.classList.remove('hidden');
+            contBtn.textContent = (mode === 'meta' && isOk) ? '¡Ver campeón!' : 'Continuar';
+            contBtn.classList.remove('hidden');
+            vbgPendingOutcome = { mode, playerIdx: vbgTurnIdx, correct: isOk };
+          });
+          optsWrap.appendChild(btn);
+        });
+
+        document.getElementById('vbgQuestionModal').classList.remove('hidden');
+        refreshIcons();
+      }
+
+      document.getElementById('vbgQContinueBtn').addEventListener('click', () => {
+        document.getElementById('vbgQuestionModal').classList.add('hidden');
+        if (!vbgPendingOutcome) { advanceTurn(); return; }
+        const { mode, playerIdx, correct } = vbgPendingOutcome;
+        const pl = vbgPlayers[playerIdx];
+        vbgPendingOutcome = null;
+
+        if (mode === 'meta' && correct) {
+          document.getElementById('vbgWinnerName').textContent = pl.name;
+          document.getElementById('vbgWinnerModal').classList.remove('hidden');
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 } });
+          }
+          refreshIcons();
+          return;
+        }
+        if (mode === 'penal' && correct) {
+          pl.pos = Math.min(42, pl.pos + 3);
+          showVbgBanner(`¡${pl.name} convirtió el penal y avanzó al casillero ${pl.pos}!`);
+        } else if (mode === 'normal' && !correct) {
+          pl.pos = Math.max(1, pl.pos - 1);
+          showVbgBanner(`${pl.name} erró y retrocedió al casillero ${pl.pos}.`);
+        }
+        advanceTurn(false);
+      });
+
+      function handleRoll() {
+        if (vbgBusy || vbgPlayers.length === 0) return;
+        vbgBusy = true;
+        document.getElementById('vbgRollDiceBtn').disabled = true;
+        const pl = vbgPlayers[vbgTurnIdx];
+
+        if (pl.pos >= 42) {
+          showVbgBanner(`${pl.name} ya está en la Meta (42): ¡responde un Comodín para ganar!`);
+          openVbgQuestion('meta', null, '¡Si acertás esta pregunta al azar ganás el partido!');
+          return;
+        }
+
+        const faceEl = document.getElementById('vbgDiceFace');
+        let ticks = 0;
+        const iv = setInterval(() => {
+          faceEl.textContent = String(1 + Math.floor(Math.random() * 6));
+          ticks++;
+          if (ticks >= 8) {
+            clearInterval(iv);
+            const roll = 1 + Math.floor(Math.random() * 6);
+            faceEl.textContent = String(roll);
+            const target = Math.min(42, pl.pos + roll);
+            pl.pos = target;
+            renderVbgHeaderAndStrip();
+            renderVbgBoard();
+
+            const tile = VBG_TILES[target];
+            setTimeout(() => {
+              if (target === 42) {
+                showVbgBanner(`${pl.name} sacó ${roll} y llegó al 42 (META · Comodín).`);
+                openVbgQuestion('meta', null, '¡Último paso! Si acertás esta pregunta al azar, ganás el partido.');
+              } else if (tile.type === 'premio') {
+                pl.pos = Math.min(42, pl.pos + tile.move);
+                showVbgBanner(`${pl.name} sacó ${roll} → ${tile.label}! Avanzó al casillero ${pl.pos}.`);
+                advanceTurn(false);
+              } else if (tile.type === 'castigo') {
+                pl.pos = Math.max(1, pl.pos + tile.move);
+                showVbgBanner(`${pl.name} sacó ${roll} → ${tile.label}. Retrocedió al casillero ${pl.pos}.`);
+                advanceTurn(false);
+              } else if (tile.type === 'reroll') {
+                showVbgBanner(`${pl.name} sacó ${roll} → ¡Tiro Libre! Vuelve a tirar.`);
+                advanceTurn(true);
+              } else if (tile.type === 'skip') {
+                pl.skipNext = true;
+                showVbgBanner(`${pl.name} sacó ${roll} → Tarjeta Amarilla. Pierde su próximo turno.`);
+                advanceTurn(false);
+              } else if (tile.type === 'penal') {
+                showVbgBanner(`${pl.name} sacó ${roll} → ¡Penal a favor!`);
+                openVbgQuestion('penal', null, 'Si acertás avanzás +3 casilleros. Si errás te quedás en el 25.');
+              } else {
+                showVbgBanner(`${pl.name} sacó ${roll} y cayó en el ${target} (${tile.label}).`);
+                openVbgQuestion('normal', tile.cat, null);
+              }
+            }, 350);
+          }
+        }, 70);
+      }
+
+      document.getElementById('openVirtualBoardBtn').addEventListener('click', () => {
+        document.getElementById('vbgSetupPanel').classList.remove('hidden');
+        document.getElementById('vbgPlayPanel').classList.add('hidden');
+        renderSetupRows();
+        showView('virtualBoardView');
+        refreshIcons();
+      });
+
+      document.getElementById('vbgBackToBoardBtn').addEventListener('click', () => showView('boardHomeView'));
+      document.getElementById('vbgPlayerCountSelect').addEventListener('change', renderSetupRows);
+
+      document.getElementById('vbgStartGameBtn').addEventListener('click', () => {
+        const count = Number(document.getElementById('vbgPlayerCountSelect').value) || 4;
+        vbgDifficulty = document.getElementById('vbgDifficultySelect').value || 'mixed';
+        vbgPlayers = [];
+        for (let i = 0; i < count; i++) {
+          const nameInput = document.querySelector(`[data-player-name="${i}"]`);
+          const colorSel = document.querySelector(`[data-player-color="${i}"]`);
+          vbgPlayers.push({
+            name: (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : `Jugador ${i + 1}`,
+            color: colorSel ? colorSel.value : PAWN_COLORS[i % PAWN_COLORS.length].hex,
+            pos: 0,
+            skipNext: false
+          });
+        }
+        vbgTurnIdx = 0;
+        vbgBusy = false;
+        vbgUsedIds.clear();
+        document.getElementById('vbgDiceFace').textContent = '?';
+        document.getElementById('vbgStatusBanner').classList.add('hidden');
+        document.getElementById('vbgRollDiceBtn').disabled = false;
+        document.getElementById('vbgSetupPanel').classList.add('hidden');
+        document.getElementById('vbgPlayPanel').classList.remove('hidden');
+        renderVbgHeaderAndStrip();
+        renderVbgBoard();
+        refreshIcons();
+      });
+
+      document.getElementById('vbgRollDiceBtn').addEventListener('click', handleRoll);
+      document.getElementById('vbgSetupResetBtn').addEventListener('click', () => {
+        document.getElementById('vbgPlayPanel').classList.add('hidden');
+        document.getElementById('vbgSetupPanel').classList.remove('hidden');
+      });
+
+      document.getElementById('vbgPlayAgainBtn').addEventListener('click', () => {
+        document.getElementById('vbgWinnerModal').classList.add('hidden');
+        vbgPlayers.forEach(pl => { pl.pos = 0; pl.skipNext = false; });
+        vbgTurnIdx = 0;
+        vbgBusy = false;
+        vbgUsedIds.clear();
+        document.getElementById('vbgDiceFace').textContent = '?';
+        document.getElementById('vbgStatusBanner').classList.add('hidden');
+        document.getElementById('vbgRollDiceBtn').disabled = false;
+        renderVbgHeaderAndStrip();
+        renderVbgBoard();
+      });
+
+      document.getElementById('vbgWinnerExitBtn').addEventListener('click', () => {
+        document.getElementById('vbgWinnerModal').classList.add('hidden');
+        showView('boardHomeView');
+      });
+    })();
+  </script>
+
   <!-- Firebase SDK (futbol-de-mente) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, query, where, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, getDocs, getDoc, setDoc, query, where, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBZplZVjhnQxBnDJKpEHoaRVN9oUqVmsE0",
@@ -2331,6 +3010,26 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
         return savedCount;
       };
 
+      async function loadAppConfigFromCloud() {
+        try {
+          const snap = await getDoc(doc(db, 'config', 'app'));
+          if (snap.exists() && typeof snap.data()?.boardGameEnabled === 'boolean') {
+            state.boardGameEnabled = snap.data().boardGameEnabled;
+            persist();
+            applyBoardGameToggle();
+          }
+        } catch (err) {
+          // Mantiene valor local si Firestore aún no tiene la colección config
+        }
+      }
+
+      window.fbBridge.saveBoardGameEnabled = async (enabled) => {
+        try {
+          await setDoc(doc(db, 'config', 'app'), { boardGameEnabled: Boolean(enabled), updatedAt: Date.now() }, { merge: true });
+        } catch (e) {}
+      };
+
+      loadAppConfigFromCloud();
       loadScoresFromCloud();
       loadQuestionsFromCloud();
     } catch (e) {
