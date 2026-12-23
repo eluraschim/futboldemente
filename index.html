@@ -1,0 +1,2156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fútbol de Mente — Supervivencia &amp; Juego de Mesa</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --stadium-dark: #07120c;
+      --panel-dark: #0d1d15;
+      --italia-green: #009246;
+      --italia-green-deep: #006631;
+      --italia-white: #f8fafc;
+      --italia-red: #ce2b37;
+      --italia-red-deep: #9b1c26;
+      --italia-gold: #eab308;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--stadium-dark);
+      background-image:
+        radial-gradient(ellipse at 18% 0%, rgba(0, 146, 70, 0.42), transparent 46%),
+        radial-gradient(ellipse at 82% 2%, rgba(206, 43, 55, 0.40), transparent 46%),
+        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+      min-height: 100vh;
+    }
+
+    /* Heavy Green + Red with minimal White hairline */
+    .tricolor-bar {
+      height: 6px;
+      width: 100%;
+      background: linear-gradient(90deg, #009246 0%, #009246 47%, #f8fafc 47%, #f8fafc 53%, #ce2b37 53%, #ce2b37 100%);
+    }
+
+    .tricolor-pill {
+      background: linear-gradient(90deg, #009246 0%, #009246 46%, #f8fafc 46%, #f8fafc 54%, #ce2b37 54%, #ce2b37 100%);
+    }
+
+    /* Retro '90s TV Broadcast Scoreboard Masthead */
+    .scoreboard-masthead {
+      background: linear-gradient(135deg, rgba(0, 110, 52, 0.92) 0%, rgba(10, 22, 16, 0.96) 46%, rgba(10, 22, 16, 0.96) 54%, rgba(168, 28, 39, 0.92) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .scoreboard-title {
+      font-weight: 900;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: -0.03em;
+      line-height: 0.95;
+      text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.55);
+    }
+
+    .skew-tag {
+      transform: skewX(-10deg);
+    }
+
+    .skew-tag > span {
+      display: inline-block;
+      transform: skewX(10deg);
+    }
+
+    .italia-card {
+      background: rgba(11, 26, 19, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+    }
+
+    .category-card {
+      transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .category-card:hover { transform: translateY(-3px); }
+    .category-card:active { transform: scale(0.98); }
+
+    .option-btn { transition: all 0.15s ease; }
+    .option-btn:not(:disabled):hover { transform: translateX(3px); }
+
+    .option-correct {
+      background-color: rgba(0, 146, 70, 0.34) !important;
+      border-color: #22c55e !important;
+      color: #f0fdf4 !important;
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.4), 0 8px 24px -8px rgba(0, 146, 70, 0.5) !important;
+    }
+
+    .option-wrong {
+      background-color: rgba(206, 43, 55, 0.34) !important;
+      border-color: #f43f5e !important;
+      color: #fff1f2 !important;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.4), 0 8px 24px -8px rgba(206, 43, 55, 0.5) !important;
+    }
+
+    .option-dim { opacity: 0.45; }
+
+    .nav-tab {
+      transition: all 0.18s ease;
+    }
+    .nav-tab-active {
+      background: #f8fafc;
+      color: #061733;
+      box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.45);
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.96) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .animate-pop { animation: popIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+    @keyframes diceRoll {
+      0% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(16deg) scale(1.1); }
+      50% { transform: rotate(-16deg) scale(0.95); }
+      75% { transform: rotate(10deg) scale(1.06); }
+      100% { transform: rotate(0deg) scale(1); }
+    }
+    .dice-rolling { animation: diceRoll 0.45s ease-in-out; }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .timer-urgent { animation: pulseUrgent 0.7s ease-in-out infinite; }
+  </style>
+</head>
+<body class="text-slate-100 antialiased selection:bg-amber-400/30">
+  <!-- Italia '90 Tricolor Top Ribbon -->
+  <div class="tricolor-bar sticky top-0 z-40"></div>
+
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 min-h-screen flex flex-col">
+
+    <!-- Header: Minimal Top Controls + Retro '90s TV Scoreboard Title Banner -->
+    <header class="space-y-4 pb-2">
+      <!-- Top Controls Strip (Selector + Sound + Google on the same line) -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-none">
+          <nav class="flex items-center gap-1 p-1 rounded-2xl bg-[#040b07]/90 border border-white/15 flex-1 sm:flex-none">
+            <button id="tabSpeedBtn" type="button" class="nav-tab nav-tab-active flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
+              Supervivencia
+            </button>
+            <button id="tabBoardBtn" type="button" class="nav-tab text-slate-300 hover:text-white flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <i data-lucide="layout-grid" class="w-4 h-4 shrink-0"></i>
+              Juego de Mesa
+            </button>
+          </nav>
+          <button id="soundToggleBtn" type="button" title="Activar/Silenciar sonido" class="p-2.5 rounded-xl bg-[#0d1d15] border border-white/15 hover:border-emerald-400/60 text-slate-200 hover:text-white transition shrink-0">
+            <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <button id="googleAuthBtn" type="button" class="px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-[#07120c] text-xs font-extrabold transition flex items-center gap-1.5 shadow shrink-0">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          <span id="authBtnLabel" class="hidden sm:inline">Entrar</span>
+        </button>
+      </div>
+
+      <!-- Bold Retro '90s TV Scoreboard Title Banner -->
+      <button id="brandHomeBtn" type="button" class="w-full scoreboard-masthead rounded-2xl sm:rounded-3xl px-5 py-5 sm:px-8 sm:py-6 flex items-center justify-between gap-4 text-left group focus:outline-none">
+        <!-- Left Green diagonal stripe -->
+        <div class="absolute left-0 top-0 bottom-0 w-2.5 sm:w-3.5 bg-[#009246]"></div>
+        <!-- Right Red diagonal stripe -->
+        <div class="absolute right-0 top-0 bottom-0 w-2.5 sm:w-3.5 bg-[#ce2b37]"></div>
+
+        <div class="pl-2 sm:pl-4 space-y-1.5">
+          <h1 class="scoreboard-title text-3xl sm:text-5xl md:text-6xl text-white">
+            Fútbol de Mente
+          </h1>
+        </div>
+
+        <div class="hidden sm:flex flex-col items-center justify-center pr-3 shrink-0">
+          <div class="w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-black/35 border-2 border-amber-400/90 flex items-center justify-center shadow-xl group-hover:scale-105 transition">
+            <i data-lucide="trophy" class="w-9 h-9 md:w-11 md:h-11 text-amber-400"></i>
+          </div>
+        </div>
+      </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 py-6 sm:py-8">
+
+      <!-- ================================================================ -->
+      <!-- VIEW 1: DESAFÍO 1 MINUTO (PRINCIPAL)                             -->
+      <!-- ================================================================ -->
+      <section id="speedHomeView" class="space-y-6 animate-pop">
+        <!-- Hero Challenge Card -->
+        <div class="italia-card rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-1.5 tricolor-pill"></div>
+          <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-center">
+            <div class="lg:col-span-3 space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ce2b37]/25 border border-[#ce2b37]/60 text-rose-200 text-xs font-extrabold uppercase tracking-wider">
+                <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
+                Modo Ranking · Supervivencia
+              </div>
+              <h2 class="text-2xl sm:text-4xl font-black text-white leading-tight uppercase tracking-tight">
+                30 segundos y seguí vivo
+              </h2>
+              <p class="text-sm sm:text-base text-slate-100/85 leading-relaxed">
+                Cada acierto suma tiempo hasta un tope de <strong class="text-white">60''</strong>:
+                <span class="inline-block ml-1 px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs">1-20: +3''</span>
+                <span class="inline-block ml-1 px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-300 font-bold text-xs">21-40: +2''</span>
+                <span class="inline-block ml-1 px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300 font-bold text-xs">41+: +1''</span>
+              </p>
+
+              <!-- Player Name & Start CTA -->
+              <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                <input id="playerNameInput" type="text" maxlength="22" placeholder="Tu nombre o apodo..."
+                  class="flex-1 px-4 py-3.5 rounded-2xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-white placeholder-slate-400 font-semibold text-sm sm:text-base" />
+                <button id="startSpeedBtn" type="button" class="px-7 py-3.5 rounded-2xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase tracking-wide text-sm sm:text-base shadow-lg shadow-emerald-950/60 transition active:scale-[0.98] flex items-center justify-center gap-2 shrink-0">
+                  <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+                  ¡Arrancar!
+                </button>
+              </div>
+            </div>
+
+            <!-- Graphic 30'' Survival Medallion -->
+            <div class="lg:col-span-2 flex justify-center">
+              <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gradient-to-br from-[#006631] via-[#0b1610] to-[#9b1c26] border-4 border-amber-400/90 shadow-2xl flex flex-col items-center justify-center relative overflow-hidden">
+                <div class="w-full h-2 tricolor-pill absolute top-8 opacity-90"></div>
+                <span class="text-5xl sm:text-6xl font-black text-white tracking-tighter leading-none">30''</span>
+                <span class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-300 mt-1">TOPE 60''</span>
+                <div class="w-full h-2 tricolor-pill absolute bottom-8 opacity-90"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ranking Leaderboard -->
+        <div class="italia-card rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+              <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center">
+                <i data-lucide="trophy" class="w-5 h-5 text-amber-400"></i>
+              </div>
+              <div>
+                <h3 class="text-base sm:text-lg font-black text-white uppercase tracking-tight">Top 10 · Tabla de Posiciones</h3>
+                <p id="rankingScopeLabel" class="text-xs text-emerald-100/75">Aciertos → Menor tiempo → Menos errores</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1 p-1 rounded-xl bg-[#060f0a] border border-white/15">
+              <button id="rankTabMonthlyBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#ce2b37] text-white transition">Mensual</button>
+              <button id="rankTabAnnualBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition">Anual</button>
+            </div>
+          </div>
+
+          <div id="rankingList" class="divide-y divide-white/10">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 2: DESAFÍO 1 MINUTO — EN JUEGO                              -->
+      <!-- ================================================================ -->
+      <section id="speedPlayView" class="hidden max-w-3xl mx-auto space-y-4 animate-pop">
+        <!-- Live HUD -->
+        <div class="italia-card rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div id="speedTimerBox" class="px-4 py-2 rounded-xl bg-[#060f0a] border-2 border-amber-400 text-amber-300 font-black text-2xl sm:text-3xl tabular-nums leading-none min-w-[78px] text-center">
+              60
+            </div>
+            <div class="w-24 sm:w-40 h-2.5 rounded-full bg-slate-800 overflow-hidden">
+              <div id="speedTimerBar" class="h-full tricolor-pill transition-all duration-1000 ease-linear" style="width:100%"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-4">
+            <div class="text-right">
+              <div id="speedScoreVal" class="text-2xl sm:text-3xl font-black text-white tabular-nums leading-none">0</div>
+              <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Aciertos</div>
+            </div>
+            <button id="abortSpeedBtn" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition" title="Salir">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="italia-card rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 relative overflow-hidden">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="speedCatBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border">
+              <span id="speedCatDot" class="w-2 h-2 rounded-full"></span>
+              <span id="speedCatName">Categoría</span>
+            </span>
+            <div class="flex items-center gap-2">
+              <span id="speedDeltaPill" class="hidden text-xs font-black px-2.5 py-1 rounded-full"></span>
+              <span id="speedLevelBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white">Nivel 1</span>
+            </div>
+          </div>
+
+          <h2 id="speedQuestionText" class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+            Cargando pregunta...
+          </h2>
+
+          <div id="speedOptionsList" class="space-y-2.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 3: DESAFÍO 1 MINUTO — RESULTADO                             -->
+      <!-- ================================================================ -->
+      <section id="speedResultView" class="hidden max-w-xl mx-auto animate-pop">
+        <div class="italia-card rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-6 relative overflow-hidden">
+          <div class="absolute top-0 left-0 right-0 h-2 tricolor-pill"></div>
+          <div class="w-16 h-16 mx-auto rounded-2xl bg-amber-400/20 border-2 border-amber-400 flex items-center justify-center">
+            <i data-lucide="trophy" class="w-8 h-8 text-amber-400"></i>
+          </div>
+          <div>
+            <p class="text-xs font-extrabold uppercase tracking-widest text-amber-300">¡Final del partido!</p>
+            <h2 id="resultPlayerName" class="text-2xl sm:text-3xl font-black text-white mt-1">Jugador</h2>
+          </div>
+
+          <div class="bg-[#060f0a] border border-white/15 rounded-2xl py-5 px-4">
+            <div id="resultScore" class="text-5xl sm:text-6xl font-black text-amber-400 tabular-nums leading-none">0</div>
+            <div class="text-xs font-bold uppercase tracking-widest text-emerald-100/80 mt-2">Respuestas correctas</div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="rounded-xl bg-sky-500/15 border border-sky-400/40 p-3">
+              <div id="resultTime" class="text-2xl font-black text-sky-300 tabular-nums">0.0s</div>
+              <div class="text-[11px] font-bold uppercase text-emerald-100/80">Tiempo (últ. acierto)</div>
+            </div>
+            <div class="rounded-xl bg-rose-500/15 border border-rose-400/40 p-3">
+              <div id="resultWrong" class="text-2xl font-black text-rose-300 tabular-nums">0</div>
+              <div class="text-[11px] font-bold uppercase text-rose-200/80">Errores</div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-3 pt-1">
+            <button id="playAgainSpeedBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Jugar de nuevo
+            </button>
+            <button id="goRankingBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+              Ver ranking
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 4: JUEGO DE MESA (SUBDIVISIÓN)                              -->
+      <!-- ================================================================ -->
+      <section id="boardHomeView" class="hidden space-y-5 animate-pop">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-white uppercase tracking-tight">¿En qué color caíste?</h2>
+            <p class="text-xs sm:text-sm text-emerald-100/75">Soporte para el tablero físico</p>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <button id="rollDiceBtn" type="button" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/50 text-amber-200 font-bold text-xs sm:text-sm transition active:scale-95">
+              <span id="diceFace" class="w-6 h-6 rounded-md bg-[#ce2b37] text-white font-black text-sm flex items-center justify-center">?</span>
+              <span id="diceCaption">Dado</span>
+            </button>
+            <button id="randomThemeBtn" type="button" class="px-3.5 py-2 rounded-xl bg-[#0a244d] hover:bg-white/15 border border-white/20 text-xs sm:text-sm font-bold text-white transition flex items-center gap-2">
+              <i data-lucide="shuffle" class="w-4 h-4 text-amber-400"></i>
+              Tema al azar
+            </button>
+          </div>
+        </div>
+
+        <!-- 6 Color Categories Grid (Clean: no extra counters or bottom bar) -->
+        <div id="categoriesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- VIEW 5: JUEGO DE MESA — PREGUNTA                                 -->
+      <!-- ================================================================ -->
+      <section id="questionView" class="hidden max-w-3xl mx-auto space-y-5 animate-pop">
+        <div class="flex items-center justify-between gap-3">
+          <div id="activeCategoryBadge" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border">
+            <span id="activeCategoryDot" class="w-2.5 h-2.5 rounded-full"></span>
+            <span id="activeCategoryName">Categoría</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="questionLevelBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white">Nivel 1</span>
+            <span id="questionSourceBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#060f0a] border border-white/15 text-slate-300">Banco base</span>
+            <button id="cancelQuestionBtn" type="button" class="text-xs font-semibold text-emerald-100 hover:text-white px-2.5 py-1 rounded-lg hover:bg-white/10 transition">
+              Cambiar tema
+            </button>
+          </div>
+        </div>
+
+        <div class="italia-card rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
+          <div class="space-y-2">
+            <div id="questionMeta" class="text-xs font-bold uppercase tracking-wider text-emerald-100/75">Nivel 1</div>
+            <h2 id="questionText" class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+              Cargando pregunta...
+            </h2>
+          </div>
+
+          <div id="optionsList" class="space-y-3">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div id="feedbackBox" class="hidden rounded-2xl p-4 sm:p-5 border space-y-2 animate-pop">
+            <div class="flex items-center gap-2.5">
+              <div id="feedbackIconWrap" class="w-8 h-8 rounded-full flex items-center justify-center shrink-0">
+                <i id="feedbackIcon" data-lucide="check" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 id="feedbackTitle" class="font-extrabold text-base sm:text-lg leading-tight">¡Correcto!</h3>
+                <p id="feedbackAction" class="text-xs sm:text-sm font-medium opacity-90">Mantenés tu posición en el tablero.</p>
+              </div>
+            </div>
+            <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-100/90 pl-10 leading-relaxed hidden"></p>
+          </div>
+
+          <div id="postAnswerActions" class="hidden pt-2 flex flex-col sm:flex-row gap-3">
+            <button id="backHomeBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase text-sm sm:text-base transition shadow-lg flex items-center justify-center gap-2">
+              <i data-lucide="home" class="w-5 h-5"></i>
+              Volver al inicio
+            </button>
+            <button id="nextSameCategoryBtn" type="button" class="py-3.5 px-5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+              Otra de este tema
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer with Centered Admin Lock -->
+    <footer class="pt-5 pb-2 border-t border-white/10 flex flex-col items-center gap-3 text-[11px] text-emerald-100/55">
+      <div class="w-full flex items-center justify-between gap-2">
+        <span>Fútbol de Mente</span>
+        <span>Hecho para jugar solo o en mesa</span>
+      </div>
+      <button id="openAdminBtn" type="button" title="Panel de administrador" class="p-2.5 rounded-full bg-[#0d1d15] border border-white/15 hover:border-amber-400/60 text-slate-400 hover:text-amber-300 transition relative">
+        <i data-lucide="lock" class="w-4 h-4"></i>
+        <span id="aiActiveDot" class="hidden w-2 h-2 rounded-full bg-emerald-400 absolute top-1 right-1"></span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- LEVEL SELECTION MODAL (BOARD GAME)                               -->
+  <!-- ================================================================ -->
+  <div id="levelModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/80 backdrop-blur-sm">
+    <div class="italia-card rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-5 animate-pop">
+      <div class="flex items-start justify-between gap-3">
+        <div class="space-y-1">
+          <div id="levelModalBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border">
+            <span id="levelModalDot" class="w-2 h-2 rounded-full"></span>
+            <span id="levelModalColor">Color</span>
+          </div>
+          <h3 class="text-lg font-black text-white uppercase pt-1">Elegí la dificultad</h3>
+        </div>
+        <button id="closeLevelModalBtn" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <button id="pickLevel1Btn" type="button" class="text-left rounded-2xl p-4 bg-[#009246]/20 hover:bg-[#009246]/35 border border-emerald-400/50 transition active:scale-[0.98] space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-black text-emerald-300 uppercase">Nivel 1</span>
+            <i data-lucide="zap" class="w-4 h-4 text-emerald-300"></i>
+          </div>
+          <p class="text-xs text-slate-200 leading-snug">Clásico y ágil para toda la mesa.</p>
+          <div id="level1CountText" class="text-[11px] font-semibold text-emerald-300/90">12 disponibles</div>
+        </button>
+
+        <button id="pickLevel2Btn" type="button" class="text-left rounded-2xl p-4 bg-amber-400/15 hover:bg-amber-400/30 border border-amber-400/50 transition active:scale-[0.98] space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-black text-amber-300 uppercase">Nivel 2</span>
+            <i data-lucide="flame" class="w-4 h-4 text-amber-300"></i>
+          </div>
+          <p class="text-xs text-slate-200 leading-snug">Más exigente, para futboleros de ley.</p>
+          <div id="level2CountText" class="text-[11px] font-semibold text-amber-300/90">6 disponibles</div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- ADMIN PIN MODAL                                                  -->
+  <!-- ================================================================ -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
+    <div class="italia-card rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-pop">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center">
+            <i data-lucide="shield" class="w-5 h-5 text-amber-300"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-black text-white uppercase">Acceso Admin</h3>
+            <p class="text-xs text-emerald-100/75">Solo para administradores</p>
+          </div>
+        </div>
+        <button id="closeAdminPinBtn" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="space-y-3">
+        <input id="adminPinInput" type="password" inputmode="numeric" placeholder="Ingresá el PIN..."
+          class="w-full px-4 py-3 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-white text-center font-bold tracking-widest" />
+        <p id="adminPinError" class="hidden text-xs text-rose-300 text-center font-semibold">PIN incorrecto.</p>
+        <button id="submitAdminPinBtn" type="button" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#07120c] font-black uppercase text-sm transition">
+          Ingresar al panel
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- AI & BANK MODAL (60 NEW QUESTIONS = 10 PER CATEGORY)             -->
+  <!-- ================================================================ -->
+  <div id="aiModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/80 backdrop-blur-sm">
+    <div class="italia-card rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-2xl space-y-4 animate-pop">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5 text-emerald-300"></i>
+          </div>
+          <div>
+            <h3 class="text-base sm:text-lg font-black text-white uppercase">IA y Banco de Preguntas</h3>
+            <p class="text-xs text-emerald-100/75">Genera 60 preguntas nuevas (10 por cada categoría)</p>
+          </div>
+        </div>
+        <button id="closeAiModalBtn" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3.5">
+        <div class="space-y-1.5">
+          <label for="apiKeyInput" class="block text-xs font-bold text-slate-100">API Key de Gemini (se guarda solo en tu dispositivo)</label>
+          <input id="apiKeyInput" type="password" placeholder="AIza... o AQ...." autocomplete="off"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-sm text-white placeholder-slate-400" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="space-y-1.5">
+            <label for="refreshModeSelect" class="block text-xs font-bold text-slate-100">Renovación IA</label>
+            <select id="refreshModeSelect" class="w-full px-3 py-2.5 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-sm text-white">
+              <option value="manual">Manual</option>
+              <option value="q12">Cada 12 preg.</option>
+              <option value="t15">Cada 15 min</option>
+              <option value="t30">Cada 30 min</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label for="generateCategorySelect" class="block text-xs font-bold text-slate-100">Alcance</label>
+            <select id="generateCategorySelect" class="w-full px-3 py-2.5 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-sm text-white">
+              <option value="all">Todas (60 nuevas)</option>
+              <option value="mundiales">Mundiales (10)</option>
+              <option value="historia">Historia (10)</option>
+              <option value="clubes">Clubes (10)</option>
+              <option value="reglas">Reglas (10)</option>
+              <option value="argentino">Arg/Sud (10)</option>
+              <option value="curiosidades">Récords (10)</option>
+            </select>
+          </div>
+          <div class="space-y-1.5">
+            <label for="generateLevelSelect" class="block text-xs font-bold text-slate-100">Nivel destino</label>
+            <select id="generateLevelSelect" class="w-full px-3 py-2.5 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-sm text-white">
+              <option value="mixed">Mixto (N1 y N2)</option>
+              <option value="1">Nivel 1</option>
+              <option value="2">Nivel 2 (Exigente)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="aiCustomPromptInput" class="block text-xs font-bold text-slate-100">Instrucciones para la IA (opcional)</label>
+          <textarea id="aiCustomPromptInput" rows="3" placeholder="Ej: Enfocá las preguntas en Italia 90, Mundiales 1986-2026 o Libertadores. Evitá preguntas demasiado obvias."
+            class="w-full px-3.5 py-2.5 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-sm text-white placeholder-slate-400 resize-y"></textarea>
+        </div>
+
+        <!-- Progress bar while generating all 6 categories -->
+        <div id="aiProgressWrap" class="hidden space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold text-amber-300">
+            <span id="aiProgressLabel">Generando...</span>
+            <span id="aiProgressPct">0%</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+            <div id="aiProgressBar" class="h-full tricolor-pill transition-all duration-300" style="width:0%"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5 pt-1">
+          <button id="saveAiSettingsBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white text-sm font-bold transition">
+            Guardar ajustes
+          </button>
+          <button id="generateNowBtn" type="button" class="flex-1 py-2.5 px-4 rounded-xl bg-[#009246] hover:bg-emerald-500 text-white text-sm font-black uppercase transition flex items-center justify-center gap-2">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            Generar ahora
+          </button>
+        </div>
+
+        <div id="aiFeedbackMsg" class="hidden text-xs rounded-xl px-3.5 py-2.5 border"></div>
+      </div>
+
+      <!-- Admin Automatic Monthly Winners History & Emergency Reset -->
+      <div class="pt-3 border-t border-white/10 space-y-3">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+          <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
+          Historial de Ganadores (Corte automático)
+        </div>
+        <p class="text-[11px] text-emerald-100/75 leading-relaxed">
+          Cada mes nuevo arranca solo sin borrar datos. Acá quedan archivados los ganadores de los meses cerrados.
+        </p>
+        <div id="adminWinnersHistory" class="bg-[#060f0a] border border-white/15 rounded-2xl p-3 space-y-2 max-h-44 overflow-y-auto text-xs">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button id="resetMonthlyRankBtn" type="button" class="py-2 px-3 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/50 text-amber-200 text-[11px] font-extrabold transition">
+            Borrar mes actual
+          </button>
+          <button id="resetAnnualRankBtn" type="button" class="py-2 px-3 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/50 text-rose-200 text-[11px] font-extrabold transition">
+            Borrar año actual
+          </button>
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+        <div class="text-xs text-emerald-100/80">
+          Banco total: <strong id="modalTotalQuestions" class="text-white">108</strong> (<strong id="modalAiQuestions" class="text-emerald-300">0</strong> de IA)
+        </div>
+        <button id="resetSeenBtn" type="button" class="text-xs font-semibold text-rose-300 hover:text-rose-200 underline decoration-rose-400/40 transition">
+          Reiniciar repetidas
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- GOOGLE SIGN-IN / FIREBASE READY MODAL                            -->
+  <!-- ================================================================ -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/80 backdrop-blur-sm">
+    <div class="italia-card rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-pop">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-black text-white uppercase">Acceso con Google</h3>
+          <p class="text-xs text-emerald-100/75 mt-0.5">Preparado para Firebase Auth + Ranking en la nube</p>
+        </div>
+        <button id="closeAuthModalBtn" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div id="authLoggedOutBody" class="space-y-4">
+        <button id="realGoogleSignInBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-100 text-[#07120c] font-extrabold text-sm transition flex items-center justify-center gap-2.5 shadow">
+          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+          </svg>
+          <span>Continuar con Google</span>
+        </button>
+
+        <div class="pt-3 border-t border-white/10 space-y-2">
+          <label for="localUserNameInput" class="block text-xs font-bold text-slate-100">O jugar con apodo rápido</label>
+          <div class="flex gap-2">
+            <input id="localUserNameInput" type="text" maxlength="22" placeholder="Ej: Juan, Diegote, Capitán..."
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-sm text-white" />
+            <button id="saveLocalUserBtn" type="button" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-xs transition shrink-0">
+              Guardar
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="authLoggedInBody" class="hidden space-y-4">
+        <div class="bg-[#060f0a] border border-emerald-400/40 rounded-2xl p-4 flex items-center gap-3">
+          <div class="w-10 h-10 rounded-full bg-emerald-500/20 text-emerald-300 font-black flex items-center justify-center shrink-0" id="authUserInitial">G</div>
+          <div class="min-w-0">
+            <div id="authUserName" class="font-bold text-white text-sm truncate">Usuario</div>
+            <div id="authUserEmail" class="text-xs text-emerald-200/80 truncate">correo@gmail.com</div>
+          </div>
+        </div>
+        <button id="realGoogleSignOutBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-400/50 text-rose-200 font-bold text-sm transition">
+          Cerrar sesión
+        </button>
+      </div>
+
+      <div id="authStatusMsg" class="hidden text-xs rounded-xl px-3.5 py-2.5 border bg-emerald-500/15 border-emerald-400/40 text-emerald-200"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#060f0a] border border-amber-400/50 text-white text-xs sm:text-sm font-bold shadow-2xl flex items-center gap-2 animate-pop">
+    <i data-lucide="info" class="w-4 h-4 text-amber-400 shrink-0"></i>
+    <span id="toastText">Mensaje</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 0. FIREBASE / GOOGLE AUTH HOOK (COMPLETAR AL PUBLICAR EN HOSTING)
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "AIzaSyBZplZVjhnQxBnDJKpEHoaRVN9oUqVmsE0",
+      authDomain: "futbol-de-mente.firebaseapp.com",
+      projectId: "futbol-de-mente",
+      storageBucket: "futbol-de-mente.firebasestorage.app",
+      messagingSenderId: "964537340160",
+      appId: "1:964537340160:web:97b60ae7cb9d6141ed63e5",
+      measurementId: "G-0EE7FBXRG4"
+    };
+
+    // Cuando completes FIREBASE_CONFIG y cargues Firebase SDK en tu hosting,
+    // esta bandera habilita el flujo de Google Sign-In + Firestore Ranking.
+    const isFirebaseConfigured = Boolean(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
+    const ADMIN_PIN = '1990'; // Cambiá este PIN o vinculalo a ADMIN_EMAIL con Firebase Auth
+    const ADMIN_EMAIL = ''; // Ej: 'tu-correo@gmail.com'
+
+    // =========================================================================
+    // 1. CATEGORIES & VERIFIED QUESTION BANK (108: 72 NIVEL 1 + 36 NIVEL 2)
+    // =========================================================================
+    const CATEGORIES = [
+      { id: 'mundiales', name: 'Mundiales y Selecciones', desc: 'Copas del Mundo, finales, campeones y sedes históricas', icon: 'globe', colorName: 'Celeste', cardBg: 'bg-sky-500/15 hover:bg-sky-500/25', border: 'border-sky-400/45 hover:border-sky-300', dot: 'bg-sky-400', badge: 'bg-sky-500/20 text-emerald-100 border-sky-400/50', iconBg: 'bg-sky-500/25 text-emerald-100' },
+      { id: 'historia', name: 'Historia y Leyendas', desc: 'Ídolos eternos, Balones de Oro y momentos inolvidables', icon: 'crown', colorName: 'Rojo', cardBg: 'bg-rose-500/15 hover:bg-rose-500/25', border: 'border-rose-400/45 hover:border-rose-300', dot: 'bg-rose-400', badge: 'bg-rose-500/20 text-rose-200 border-rose-400/50', iconBg: 'bg-rose-500/25 text-rose-200' },
+      { id: 'clubes', name: 'Clubes y Estadios', desc: 'Champions League, templos del fútbol y camisetas míticas', icon: 'building-2', colorName: 'Amarillo', cardBg: 'bg-amber-500/15 hover:bg-amber-500/25', border: 'border-amber-400/45 hover:border-amber-300', dot: 'bg-amber-400', badge: 'bg-amber-500/20 text-amber-200 border-amber-400/50', iconBg: 'bg-amber-500/25 text-amber-200' },
+      { id: 'reglas', name: 'Reglas y Táctica', desc: 'Reglamento oficial, sistemas de juego, VAR y arbitraje', icon: 'clipboard-list', colorName: 'Verde', cardBg: 'bg-emerald-500/15 hover:bg-emerald-500/25', border: 'border-emerald-400/45 hover:border-emerald-300', dot: 'bg-emerald-400', badge: 'bg-emerald-500/20 text-emerald-200 border-emerald-400/50', iconBg: 'bg-emerald-500/25 text-emerald-200' },
+      { id: 'argentino', name: 'Fútbol Argentino y Sudam.', desc: 'Libertadores, clásicos, Copa América y estadios del sur', icon: 'flame', colorName: 'Azul', cardBg: 'bg-blue-500/15 hover:bg-blue-500/25', border: 'border-blue-400/45 hover:border-blue-300', dot: 'bg-blue-400', badge: 'bg-blue-500/20 text-blue-200 border-blue-400/50', iconBg: 'bg-blue-500/25 text-blue-200' },
+      { id: 'curiosidades', name: 'Récords y Curiosidades', desc: 'Goleadas, apodos, marcas históricas y datos insólitos', icon: 'zap', colorName: 'Naranja', cardBg: 'bg-orange-500/15 hover:bg-orange-500/25', border: 'border-orange-400/45 hover:border-orange-300', dot: 'bg-orange-400', badge: 'bg-orange-500/20 text-orange-200 border-orange-400/50', iconBg: 'bg-orange-500/25 text-orange-200' }
+    ];
+
+    const BASE_QUESTIONS = [
+      // MUNDIALES N1
+      { id: 'm1', cat: 'mundiales', level: 1, q: '¿Qué selección se consagró campeona del Mundial 2026 al vencer 1-0 a Argentina en la final?', options: ['España', 'Francia', 'Inglaterra', 'Brasil'], answer: 'España', exp: 'España ganó su segundo título mundial en tiempo suplementario con gol de Ferran Torres en el minuto 106.' },
+      { id: 'm2', cat: 'mundiales', level: 1, q: '¿Dónde se jugó la final del Mundial de 1930, el primero de la historia?', options: ['Montevideo, Uruguay', 'Río de Janeiro, Brasil', 'Buenos Aires, Argentina', 'Roma, Italia'], answer: 'Montevideo, Uruguay', exp: 'Se disputó en el Estadio Centenario de Montevideo y Uruguay venció 4-2 a Argentina.' },
+      { id: 'm3', cat: 'mundiales', level: 1, q: '¿Qué selección tiene el récord de más Copas del Mundo ganadas?', options: ['Brasil', 'Alemania', 'Italia', 'Argentina'], answer: 'Brasil', exp: 'Brasil conquistó 5 títulos mundiales: 1958, 1962, 1970, 1994 y 2002.' },
+      { id: 'm4', cat: 'mundiales', level: 1, q: '¿Quién anotó el gol decisivo para Argentina en los penales finales de Qatar 2022?', options: ['Gonzalo Montiel', 'Lionel Messi', 'Paulo Dybala', 'Leandro Paredes'], answer: 'Gonzalo Montiel', exp: 'Gonzalo Montiel convirtió el cuarto penal de la serie ante Francia en Lusail.' },
+      { id: 'm5', cat: 'mundiales', level: 1, q: '¿Qué país organizó y ganó el Mundial de 1966?', options: ['Inglaterra', 'Alemania Occidental', 'Francia', 'Suecia'], answer: 'Inglaterra', exp: 'Inglaterra levantó su única Copa del Mundo venciendo 4-2 a Alemania Occidental en Wembley.' },
+      { id: 'm6', cat: 'mundiales', level: 1, q: '¿Cuál fue el único país africano en llegar a semifinales de un Mundial hasta 2022?', options: ['Marruecos', 'Senegal', 'Ghana', 'Camerún'], answer: 'Marruecos', exp: 'Marruecos alcanzó las semifinales en Qatar 2022 tras eliminar a España y Portugal.' },
+      { id: 'm7', cat: 'mundiales', level: 1, q: '¿Qué delantero alemán es el máximo goleador histórico de los Mundiales masculinos?', options: ['Miroslav Klose', 'Gerd Müller', 'Ronaldo Nazário', 'Thomas Müller'], answer: 'Miroslav Klose', exp: 'Klose convirtió 16 goles en 4 Mundiales (2002, 2006, 2010 y 2014).' },
+      { id: 'm8', cat: 'mundiales', level: 1, q: '¿Qué selección ganó las dos primeras ediciones del Mundial (1930 y 1934)?', options: ['Uruguay en 1930 e Italia en 1934', 'Uruguay ambas', 'Italia ambas', 'Brasil en 1930 y Argentina en 1934'], answer: 'Uruguay en 1930 e Italia en 1934', exp: 'Uruguay ganó la inaugural de 1930 e Italia se coronó en 1934 y repitió en 1938.' },
+      { id: 'm9', cat: 'mundiales', level: 1, q: '¿Contra qué rival anotó Andrés Iniesta el gol del título de España en 2010?', options: ['Países Bajos', 'Alemania', 'Portugal', 'Paraguay'], answer: 'Países Bajos', exp: 'Iniesta marcó en el minuto 116 del tiempo extra en Johannesburgo.' },
+      { id: 'm10', cat: 'mundiales', level: 1, q: '¿Qué entrenador ganó la Copa del Mundo en 1978 con la Selección Argentina?', options: ['César Luis Menotti', 'Carlos Bilardo', 'Lionel Scaloni', 'Alfio Basile'], answer: 'César Luis Menotti', exp: 'El "Flaco" Menotti condujo a Argentina a su primera estrella en 1978.' },
+      { id: 'm11', cat: 'mundiales', level: 1, q: '¿En qué estadio se disputó la final del Mundial 2026?', options: ['MetLife Stadium', 'Estadio Azteca', 'Rose Bowl', 'SoFi Stadium'], answer: 'MetLife Stadium', exp: 'La final de 2026 se jugó en el MetLife Stadium de East Rutherford, Nueva Jersey.' },
+      { id: 'm12', cat: 'mundiales', level: 1, q: '¿Qué selección ganó la Eurocopa 2024 en Alemania?', options: ['España', 'Inglaterra', 'Francia', 'Países Bajos'], answer: 'España', exp: 'España venció 2-1 a Inglaterra en Berlín para conquistar su cuarta Eurocopa.' },
+      // HISTORIA N1
+      { id: 'h1', cat: 'historia', level: 1, q: '¿Cuántos Balones de Oro ganó Lionel Messi a lo largo de su carrera?', options: ['8', '7', '6', '5'], answer: '8', exp: 'Messi es el máximo ganador histórico con 8 Balones de Oro (2009 a 2023).' },
+      { id: 'h2', cat: 'historia', level: 1, q: '¿En qué club italiano es Diego Maradona el máximo ídolo histórico?', options: ['Napoli', 'Juventus', 'Milan', 'Inter de Milán'], answer: 'Napoli', exp: 'En el Napoli ganó 2 ligas italianas y una Copa UEFA; hoy el estadio lleva su nombre.' },
+      { id: 'h3', cat: 'historia', level: 1, q: '¿A qué edad ganó Pelé su primer Mundial con Brasil en Suecia 1958?', options: ['17 años', '19 años', '21 años', '16 años'], answer: '17 años', exp: 'Pelé sigue siendo el campeón mundial más joven de la historia.' },
+      { id: 'h4', cat: 'historia', level: 1, q: '¿Qué arquero soviético es el único guardameta en ganar el Balón de Oro?', options: ['Lev Yashin', 'Rinat Dasayev', 'Dino Zoff', 'Gianluigi Buffon'], answer: 'Lev Yashin', exp: 'La "Araña Negra" lo ganó en 1963 y da nombre al premio al mejor arquero.' },
+      { id: 'h5', cat: 'historia', level: 1, q: '¿De qué país era la leyenda Johan Cruyff?', options: ['Países Bajos', 'Bélgica', 'Alemania', 'Dinamarca'], answer: 'Países Bajos', exp: 'Cruyff fue el símbolo del "fútbol total" del Ajax, Barcelona y la Naranja Mecánica.' },
+      { id: 'h6', cat: 'historia', level: 1, q: '¿Con qué apodo se conoce al histórico delantero brasileño Ronaldo Nazário?', options: ['El Fenómeno', 'El Emperador', 'O Rei', 'El Pibe de Oro'], answer: 'El Fenómeno', exp: 'Ganador de dos Balones de Oro y campeón del mundo en 1994 y 2002.' },
+      { id: 'h7', cat: 'historia', level: 1, q: '¿Quién fue el autor de los dos goles de Francia en la final del Mundial 1998 contra Brasil?', options: ['Zinedine Zidane', 'Thierry Henry', 'Youri Djorkaeff', 'Emmanuel Petit'], answer: 'Zinedine Zidane', exp: 'Zidane marcó dos goles de cabeza en la victoria 3-0 en el Stade de France.' },
+      { id: 'h8', cat: 'historia', level: 1, q: '¿En qué equipo de Inglaterra brilló Cristiano Ronaldo antes de pasar al Real Madrid en 2009?', options: ['Manchester United', 'Liverpool', 'Chelsea', 'Arsenal'], answer: 'Manchester United', exp: 'En su primera etapa en el United ganó su primer Balón de Oro y la Champions 2008.' },
+      { id: 'h9', cat: 'historia', level: 1, q: '¿Qué futbolista ganó tres Copas del Mundo como jugador?', options: ['Pelé', 'Diego Maradona', 'Franz Beckenbauer', 'Cafú'], answer: 'Pelé', exp: 'Es el único jugador en levantar la copa en 3 ocasiones: 1958, 1962 y 1970.' },
+      { id: 'h10', cat: 'historia', level: 1, q: '¿Quién fue el DT del "Milagro de Estambul" de Liverpool en 2005?', options: ['Rafael Benítez', 'Jürgen Klopp', 'Alex Ferguson', 'José Mourinho'], answer: 'Rafael Benítez', exp: 'Liverpool remontó un 0-3 ante el Milan y ganó por penales bajo la dirección de Benítez.' },
+      { id: 'h11', cat: 'historia', level: 1, q: '¿Qué defensor alemán es conocido históricamente como "El Káiser"?', options: ['Franz Beckenbauer', 'Lothar Matthäus', 'Philipp Lahm', 'Berti Vogts'], answer: 'Franz Beckenbauer', exp: 'Beckenbauer ganó el Mundial como capitán (1974) y como entrenador (1990).' },
+      { id: 'h12', cat: 'historia', level: 1, q: '¿En qué año se retiró del fútbol profesional Gabriel Batistuta?', options: ['2005', '2002', '2007', '2000'], answer: '2005', exp: '"Batigol" cerró su carrera en el Al-Arabi de Qatar en marzo de 2005.' },
+      // CLUBES N1
+      { id: 'c1', cat: 'clubes', level: 1, q: '¿Qué club ganó la UEFA Champions League 2025-26 en Budapest?', options: ['Paris Saint-Germain', 'Arsenal', 'Real Madrid', 'Bayern Múnich'], answer: 'Paris Saint-Germain', exp: 'El PSG empató 1-1 con el Arsenal y se impuso 4-3 en los penales, logrando el bicampeonato.' },
+      { id: 'c2', cat: 'clubes', level: 1, q: '¿Cuál es el estadio donde hace de local el Real Madrid?', options: ['Santiago Bernabéu', 'Camp Nou', 'Metropolitano', 'Mestalla'], answer: 'Santiago Bernabéu', exp: 'Inaugurado en 1947 en Madrid y recientemente remodelado con techo retráctil.' },
+      { id: 'c3', cat: 'clubes', level: 1, q: '¿Qué club es el máximo ganador histórico de la UEFA Champions League?', options: ['Real Madrid', 'AC Milan', 'Bayern Múnich', 'Liverpool'], answer: 'Real Madrid', exp: 'El club español ostenta el récord absoluto con 15 títulos europeos.' },
+      { id: 'c4', cat: 'clubes', level: 1, q: '¿Cómo se llama el mítico estadio del Borussia Dortmund famoso por su "Muro Amarillo"?', options: ['Signal Iduna Park', 'Allianz Arena', 'Veltins-Arena', 'Estadio Olímpico'], answer: 'Signal Iduna Park', exp: 'Conocido también como Westfalenstadion, alberga a más de 81.000 hinchas.' },
+      { id: 'c5', cat: 'clubes', level: 1, q: '¿Qué dos clubes comparten el estadio San Siro / Giuseppe Meazza?', options: ['AC Milan e Inter de Milán', 'Juventus y Torino', 'Roma y Lazio', 'Napoli y Salernitana'], answer: 'AC Milan e Inter de Milán', exp: 'En los partidos del Milan se llama San Siro y en los del Inter, Giuseppe Meazza.' },
+      { id: 'c6', cat: 'clubes', level: 1, q: '¿Qué estadio es conocido mundialmente como "El Teatro de los Sueños"?', options: ['Old Trafford', 'Anfield', 'Stamford Bridge', 'Emirates Stadium'], answer: 'Old Trafford', exp: 'Es la casa histórica del Manchester United desde 1910.' },
+      { id: 'c7', cat: 'clubes', level: 1, q: '¿Qué club ganó la Premier League 2015-16 en una de las mayores sorpresas de la historia?', options: ['Leicester City', 'Tottenham Hotspur', 'Arsenal', 'West Ham United'], answer: 'Leicester City', exp: 'Dirigido por Claudio Ranieri, Leicester se consagró campeón contra todo pronóstico.' },
+      { id: 'c8', cat: 'clubes', level: 1, q: '¿Qué club italiano tiene como apodo "La Vecchia Signora"?', options: ['Juventus', 'AS Roma', 'Fiorentina', 'Lazio'], answer: 'Juventus', exp: 'El club de Turín es el máximo ganador histórico de la Serie A.' },
+      { id: 'c9', cat: 'clubes', level: 1, q: '¿De qué color son las camisetas tradicionales del Ajax de Ámsterdam?', options: ['Blanco con franja vertical roja', 'Azul y amarillo', 'Verde y blanco', 'Negro y azul'], answer: 'Blanco con franja vertical roja', exp: 'Un diseño icónico reconocido en todo el mundo desde hace más de un siglo.' },
+      { id: 'c10', cat: 'clubes', level: 1, q: '¿Cuál es el nombre del himno que cantan los hinchas del Liverpool en Anfield?', options: ["You'll Never Walk Alone", 'Blue Moon', 'Glory Glory Man United', 'Forever Blowing Bubbles'], answer: "You'll Never Walk Alone", exp: 'Adoptado en la década de 1960, es uno de los cantos más famosos del fútbol.' },
+      { id: 'c11', cat: 'clubes', level: 1, q: '¿Qué ciudad alberga el estadio Camp Nou?', options: ['Barcelona', 'Madrid', 'Valencia', 'Sevilla'], answer: 'Barcelona', exp: 'Es el estadio con mayor capacidad de Europa.' },
+      { id: 'c12', cat: 'clubes', level: 1, q: '¿En qué país juega el club Celtic FC?', options: ['Escocia', 'Irlanda', 'Inglaterra', 'Gales'], answer: 'Escocia', exp: 'Celtic es de Glasgow, Escocia, y protagoniza el clásico "Old Firm" contra Rangers.' },
+      // REGLAS N1
+      { id: 'r1', cat: 'reglas', level: 1, q: '¿Cuántos jugadores por equipo pueden estar en cancha al inicio de un partido oficial?', options: ['11', '10', '12', '9'], answer: '11', exp: 'Incluyendo al arquero; un equipo no puede continuar con menos de 7 jugadores.' },
+      { id: 'r2', cat: 'reglas', level: 1, q: '¿A qué distancia de la línea de gol se patea un tiro penal?', options: ['11 metros', '9,15 metros', '12,5 metros', '16,5 metros'], answer: '11 metros', exp: 'El punto penal está exactamente a 11 metros (12 yardas) del centro del arco.' },
+      { id: 'r3', cat: 'reglas', level: 1, q: '¿En qué situación NO existe posición adelantada (offside)?', options: ['Directamente de un saque lateral', 'En un tiro libre indirecto', 'En un pase filtrado', 'En un rebote del arquero'], answer: 'Directamente de un saque lateral', exp: 'Tampoco hay offside directamente en un saque de meta ni en un tiro de esquina.' },
+      { id: 'r4', cat: 'reglas', level: 1, q: '¿Qué significa la sigla VAR en el fútbol moderno?', options: ['Video Assistant Referee', 'Virtual Area Review', 'Verified Action Rule', 'Video Attack Report'], answer: 'Video Assistant Referee', exp: 'Se usa para goles, penales, rojas directas y confusión de identidad.' },
+      { id: 'r5', cat: 'reglas', level: 1, q: '¿Cuál es el mínimo de tiempo reglamentario de un partido profesional adulto sin alargue?', options: ['90 minutos', '80 minutos', '100 minutos', '60 minutos'], answer: '90 minutos', exp: 'Dos tiempos de 45 minutos más el tiempo adicionado que decida el árbitro.' },
+      { id: 'r6', cat: 'reglas', level: 1, q: '¿Cuánto mide la distancia mínima a la que debe colocarse la barrera en un tiro libre?', options: ['9,15 metros', '11 metros', '7,5 metros', '10,5 metros'], answer: '9,15 metros', exp: 'Equivale a las 10 yardas reglamentarias desde donde se ejecuta la falta.' },
+      { id: 'r7', cat: 'reglas', level: 1, q: '¿En un esquema táctico 4-3-3, cuántos mediocampistas suele haber?', options: ['3', '4', '2', '5'], answer: '3', exp: 'Los números indican: defensores - mediocampistas - delanteros (sin contar al arquero).' },
+      { id: 'r8', cat: 'reglas', level: 1, q: '¿Qué tarjeta implica la expulsión inmediata del campo de juego?', options: ['Tarjeta roja', 'Tarjeta amarilla', 'Tarjeta azul', 'Tarjeta blanca'], answer: 'Tarjeta roja', exp: 'También equivale a expulsión acumular dos tarjetas amarillas en el mismo partido.' },
+      { id: 'r9', cat: 'reglas', level: 1, q: '¿Puede un jugador anotar un gol directamente desde un tiro de esquina (gol olímpico)?', options: ['Sí, es válido', 'No, es indirecto', 'Solo si toca un rival', 'Solo en tiempo extra'], answer: 'Sí, es válido', exp: 'Un córner es un tiro directo; el primer gol olímpico se recuerda de Cesáreo Onzari en 1924.' },
+      { id: 'r10', cat: 'reglas', level: 1, q: '¿Qué organismo internacional dicta y actualiza las Reglas de Juego del fútbol?', options: ['IFAB', 'CONMEBOL', 'UEFA', 'TAS'], answer: 'IFAB', exp: 'La International Football Association Board es la única autoridad sobre las reglas.' },
+      { id: 'r11', cat: 'reglas', level: 1, q: '¿Cómo se denomina presionar al rival cerca de su área tras perder la pelota?', options: ['Presión alta', 'Catenaccio', 'Líbero', 'Marca en zona baja'], answer: 'Presión alta', exp: 'Busca recuperar rápido el balón cerca del arco contrario.' },
+      { id: 'r12', cat: 'reglas', level: 1, q: '¿Qué ocurre si un jugador convierte un gol y el árbitro ve que lo hizo con la mano de forma intencional?', options: ['Se anula y se amonesta', 'Se cobra córner', 'Se repite la jugada', 'Vale medio gol'], answer: 'Se anula y se amonesta', exp: 'Es infracción sancionada con tiro libre directo y tarjeta amarilla por conducta antideportiva.' },
+      // ARGENTINO N1
+      { id: 'a1', cat: 'argentino', level: 1, q: '¿Qué club argentino es el máximo ganador histórico de la Copa Libertadores?', options: ['Independiente', 'Boca Juniors', 'River Plate', 'Estudiantes'], answer: 'Independiente', exp: 'El "Rey de Copas" levantó 7 veces la Copa Libertadores y no perdió ninguna final.' },
+      { id: 'a2', cat: 'argentino', level: 1, q: '¿Cómo se apoda popularmente al estadio Alberto J. Armando?', options: ['La Bombonera', 'El Monumental', 'El Cilindro', 'El Nuevo Gasómetro'], answer: 'La Bombonera', exp: 'Ubicado en el barrio de La Boca, es uno de los estadios más icónicos del mundo.' },
+      { id: 'a3', cat: 'argentino', level: 1, q: '¿Qué selección lidera históricamente el palmarés de la Copa América?', options: ['Argentina', 'Uruguay', 'Brasil', 'Chile'], answer: 'Argentina', exp: 'Argentina lidera con 16 títulos tras consagrarse bicampeona en 2024.' },
+      { id: 'a4', cat: 'argentino', level: 1, q: '¿En qué barrio porteño se encuentra el estadio de Ferro Carril Oeste?', options: ['Caballito', 'Boedo', 'Flores', 'Almagro'], answer: 'Caballito', exp: 'El estadio Arquitecto Ricardo Etcheverri es el templo verde de Caballito.' },
+      { id: 'a5', cat: 'argentino', level: 1, q: '¿En qué año ganó River Plate la final de la Copa Libertadores en Madrid ante Boca?', options: ['2018', '2017', '2019', '2015'], answer: '2018', exp: 'El partido de vuelta se disputó en el Santiago Bernabéu el 9 de diciembre de 2018.' },
+      { id: 'a6', cat: 'argentino', level: 1, q: '¿Qué clásico de la ciudad de Rosario enfrenta a Newell’s y a...?', options: ['Rosario Central', 'Unión', 'Colón', 'Talleres'], answer: 'Rosario Central', exp: 'Es uno de los clásicos más apasionantes del fútbol argentino.' },
+      { id: 'a7', cat: 'argentino', level: 1, q: '¿Cuál es el club brasileño donde jugó Pelé casi toda su carrera?', options: ['Santos FC', 'Flamengo', 'Palmeiras', 'São Paulo'], answer: 'Santos FC', exp: 'En el Santos ganó 2 Copas Libertadores y 2 Intercontinentales.' },
+      { id: 'a8', cat: 'argentino', level: 1, q: '¿Qué club argentino ganó tres Copas Libertadores consecutivas entre 1968 y 1970?', options: ['Estudiantes de La Plata', 'Boca Juniors', 'Independiente', 'Racing Club'], answer: 'Estudiantes de La Plata', exp: 'Conducido por Osvaldo Zubeldía, fue el primer tricampeón seguido del torneo.' },
+      { id: 'a9', cat: 'argentino', level: 1, q: '¿Cómo se llama el estadio de Racing Club en Avellaneda?', options: ['Presidente Perón (El Cilindro)', 'Libertadores de América', 'Tomás Adolfo Ducó', 'José Amalfitani'], answer: 'Presidente Perón (El Cilindro)', exp: 'Se ubica a muy pocos metros del estadio de su clásico rival, Independiente.' },
+      { id: 'a10', cat: 'argentino', level: 1, q: '¿Qué delantero uruguayo se convirtió en el máximo goleador histórico de su selección?', options: ['Luis Suárez', 'Edinson Cavani', 'Diego Forlán', 'Enzo Francescoli'], answer: 'Luis Suárez', exp: 'El "Pistolero" superó los 65 goles con la camiseta celeste.' },
+      { id: 'a11', cat: 'argentino', level: 1, q: '¿En qué estadio de Río de Janeiro se jugó la final de la Copa América 2021 que ganó Argentina?', options: ['Maracaná', 'Nilton Santos', 'São Januário', 'Mineirão'], answer: 'Maracaná', exp: 'Argentina derrotó 1-0 a Brasil con gol de Ángel Di María.' },
+      { id: 'a12', cat: 'argentino', level: 1, q: '¿Qué club argentino es conocido como "El Fortín"?', options: ['Vélez Sarsfield', 'San Lorenzo', 'Huracán', 'Lanús'], answer: 'Vélez Sarsfield', exp: 'Su estadio José Amalfitani está ubicado en el barrio porteño de Liniers.' },
+      // CURIOSIDADES N1
+      { id: 'u1', cat: 'curiosidades', level: 1, q: '¿Cuál es la mayor goleada en una final de Copa del Mundo masculina?', options: ['Brasil 5-2 Suecia (1958)', 'Francia 4-2 Croacia (2018)', 'Italia 4-2 Hungría (1938)', 'Alemania 7-1 Brasil (2014)'], answer: 'Brasil 5-2 Suecia (1958)', exp: 'El 7-1 de Alemania a Brasil fue en semifinales; en finales el récord es 5-2 (1958).' },
+      { id: 'u2', cat: 'curiosidades', level: 1, q: '¿En qué año se implementaron oficialmente las tarjetas amarillas y rojas en un Mundial?', options: ['México 1970', 'Inglaterra 1966', 'Alemania 1974', 'Argentina 1978'], answer: 'México 1970', exp: 'Fueron ideadas por el árbitro inglés Ken Aston tras los problemas de idioma en 1966.' },
+      { id: 'u3', cat: 'curiosidades', level: 1, q: '¿Qué futbolista tiene el récord de más goles oficiales en la historia del fútbol profesional?', options: ['Cristiano Ronaldo', 'Lionel Messi', 'Pelé', 'Romário'], answer: 'Cristiano Ronaldo', exp: 'Cristiano Ronaldo superó la barrera histórica de los 900 goles oficiales en su carrera.' },
+      { id: 'u4', cat: 'curiosidades', level: 1, q: '¿Qué curioso récord logró el arquero paraguayo José Luis Chilavert?', options: ['Fue el único arquero en hacer un hat-trick', 'Atajó 5 penales en una final', 'Jugó hasta los 50 años', 'Ganó un Balón de Oro'], answer: 'Fue el único arquero en hacer un hat-trick', exp: 'Anotó tres goles de penal con Vélez frente a Ferro en noviembre de 1999.' },
+      { id: 'u5', cat: 'curiosidades', level: 1, q: '¿Qué jugador metió 91 goles en un solo año calendario (2012)?', options: ['Lionel Messi', 'Gerd Müller', 'Cristiano Ronaldo', 'Robert Lewandowski'], answer: 'Lionel Messi', exp: 'Superó el histórico récord de 85 goles de Gerd Müller en un año.' },
+      { id: 'u6', cat: 'curiosidades', level: 1, q: '¿Por qué motivo el gol de córner se llama "gol olímpico"?', options: ['Se lo convirtió Argentina a Uruguay, campeón olímpico', 'Lo inventaron en Grecia', 'Se anotó en los Juegos de 1900', 'Lo bautizó la FIFA en Lausana'], answer: 'Se lo convirtió Argentina a Uruguay, campeón olímpico', exp: 'Cesáreo Onzari lo anotó en 1924 frente al flamante campeón olímpico.' },
+      { id: 'u7', cat: 'curiosidades', level: 1, q: '¿Qué país ganó la Copa del Mundo en un continente ajeno siendo Brasil en 1958?', options: ['Brasil fue el primero en lograrlo', 'Alemania ya lo había hecho', 'Uruguay lo hizo en 1950', 'Italia lo hizo en 1938'], answer: 'Brasil fue el primero en lograrlo', exp: 'Brasil 1958 en Suecia fue la primera selección en campeonar fuera de su continente.' },
+      { id: 'u8', cat: 'curiosidades', level: 1, q: '¿Cómo se llama el trofeo que recibe el campeón de la UEFA Champions League?', options: ['La Orejona', 'La Jules Rimet', 'La Copa de Plata', 'El Escudo de Oro'], answer: 'La Orejona', exp: 'Recibe ese apodo popular por el gran tamaño de sus asas laterales.' },
+      { id: 'u9', cat: 'curiosidades', level: 1, q: '¿Qué futbolista ganó la Champions League con tres clubes distintos (Ajax, Real Madrid y Milan)?', options: ['Clarence Seedorf', 'Zlatan Ibrahimović', 'Samuel Eto’o', 'Arjen Robben'], answer: 'Clarence Seedorf', exp: 'Es un récord único en la historia de la competencia europea.' },
+      { id: 'u10', cat: 'curiosidades', level: 1, q: '¿Qué selección tiene el apodo "La Furia Roja"?', options: ['España', 'Chile', 'Bélgica', 'Dinamarca'], answer: 'España', exp: 'Mientras que a Chile se la conoce como "La Roja" y a Bélgica como "Los Diablos Rojos".' },
+      { id: 'u11', cat: 'curiosidades', level: 1, q: '¿En qué Mundial se jugó sin que se expulsara a ningún jugador en todo el torneo?', options: ['México 1970', 'Qatar 2022', 'Rusia 2018', 'Brasil 2014'], answer: 'México 1970', exp: 'Aunque se estrenaron las tarjetas en ese torneo, ningún árbitro llegó a mostrar una roja.' },
+      { id: 'u12', cat: 'curiosidades', level: 1, q: '¿Quién es el entrenador con más títulos oficiales de la historia del fútbol?', options: ['Alex Ferguson', 'Pep Guardiola', 'Carlo Ancelotti', 'Mircea Lucescu'], answer: 'Alex Ferguson', exp: 'Sir Alex Ferguson acumuló 49 trofeos entre Aberdeen y Manchester United.' },
+      // NIVEL 2 (36 MÁS EXIGENTES)
+      { id: 'm2_1', cat: 'mundiales', level: 2, q: '¿Qué selección eliminó a Brasil en la segunda fase decisiva del Mundial 1974 ganándole 2-0 en Dortmund?', options: ['Países Bajos', 'Polonia', 'Alemania Occidental', 'Suecia'], answer: 'Países Bajos', exp: 'La Naranja Mecánica venció 2-0 con goles de Johan Neeskens y Johan Cruyff para pasar a la final.' },
+      { id: 'm2_2', cat: 'mundiales', level: 2, q: '¿Quién convirtió de penal el gol con el que Alemania Occidental venció 1-0 a Argentina en la final de Italia 1990?', options: ['Andreas Brehme', 'Lothar Matthäus', 'Rudi Völler', 'Jürgen Klinsmann'], answer: 'Andreas Brehme', exp: 'Brehme pateó con derecha al minuto 85 para darle la tercera estrella a Alemania.' },
+      { id: 'm2_3', cat: 'mundiales', level: 2, q: '¿Quién fue el entrenador de Italia cuando ganó el Mundial de España 1982?', options: ['Enzo Bearzot', 'Giovanni Trapattoni', 'Arrigo Sacchi', 'Marcello Lippi'], answer: 'Enzo Bearzot', exp: 'Bearzot dirigió a la Azzurra liderada por Paolo Rossi y Dino Zoff.' },
+      { id: 'm2_4', cat: 'mundiales', level: 2, q: '¿Qué futbolista marcó el segundo gol de Uruguay en el histórico Maracanazo de 1950 ante Brasil?', options: ['Alcides Ghiggia', 'Juan Alberto Schiaffino', 'Obdulio Varela', 'Julio Pérez'], answer: 'Alcides Ghiggia', exp: 'Schiaffino empató 1-1 y Ghiggia anotó el 2-1 definitivo al minuto 79.' },
+      { id: 'm2_5', cat: 'mundiales', level: 2, q: '¿Cuál fue la primera selección africana en disputar una Copa del Mundo?', options: ['Egipto (1934)', 'Marruecos (1970)', 'Túnez (1978)', 'Zaire (1974)'], answer: 'Egipto (1934)', exp: 'Egipto jugó un partido en Italia 1934 y cayó 4-2 frente a Hungría.' },
+      { id: 'm2_6', cat: 'mundiales', level: 2, q: '¿Cuántos goles marcó el francés Just Fontaine en Suecia 1958, récord en un solo Mundial?', options: ['13 goles', '11 goles', '10 goles', '14 goles'], answer: '13 goles', exp: 'Logró esa marca jugando apenas 6 partidos en el certamen.' },
+      { id: 'h2_1', cat: 'historia', level: 2, q: '¿En qué año ganó Alfredo Di Stéfano su primer Balón de Oro con el Real Madrid?', options: ['1957', '1956', '1959', '1960'], answer: '1957', exp: 'Di Stéfano ganó el galardón en 1957 y volvió a ganarlo en 1959.' },
+      { id: 'h2_2', cat: 'historia', level: 2, q: '¿Qué delantero neerlandés ganó tres veces el Balón de Oro (1988, 1989 y 1992)?', options: ['Marco van Basten', 'Ruud Gullit', 'Dennis Bergkamp', 'Frank Rijkaard'], answer: 'Marco van Basten', exp: 'Ganó los tres premios durante su etapa dorada en el AC Milan.' },
+      { id: 'h2_3', cat: 'historia', level: 2, q: '¿Contra qué selección debutó Lionel Messi con la Selección Argentina mayor en 2005?', options: ['Hungría', 'Paraguay', 'Perú', 'Alemania'], answer: 'Hungría', exp: 'Ingresó en el segundo tiempo y fue expulsado a los 47 segundos de haber entrado.' },
+      { id: 'h2_4', cat: 'historia', level: 2, q: '¿Quién es el entrenador con más UEFA Champions League ganadas en la historia (5 títulos)?', options: ['Carlo Ancelotti', 'Pep Guardiola', 'Bob Paisley', 'Zinedine Zidane'], answer: 'Carlo Ancelotti', exp: 'Ganó 2 con el AC Milan y 3 con el Real Madrid.' },
+      { id: 'h2_5', cat: 'historia', level: 2, q: '¿Qué delantero inglés ganó la Bota de Oro en el Mundial de México 1986 con 6 goles?', options: ['Gary Lineker', 'Alan Shearer', 'Glenn Hoddle', 'Peter Beardsley'], answer: 'Gary Lineker', exp: 'Superó en la tabla de goleadores a Diego Maradona, Careca y Emilio Butragueño.' },
+      { id: 'h2_6', cat: 'historia', level: 2, q: '¿En qué club brasileño debutó profesionalmente Ronaldinho Gaúcho?', options: ['Grêmio', 'Internacional', 'Atlético Mineiro', 'Flamengo'], answer: 'Grêmio', exp: 'Debutó en Grêmio de Porto Alegre en 1998 antes de pasar al PSG.' },
+      { id: 'c2_1', cat: 'clubes', level: 2, q: '¿Qué club se convirtió en 1967 en el primer equipo británico en ganar la Copa de Europa?', options: ['Celtic FC', 'Manchester United', 'Liverpool', 'Rangers'], answer: 'Celtic FC', exp: 'Los "Leones de Lisboa" vencieron 2-1 al Inter de Milán en la final.' },
+      { id: 'c2_2', cat: 'clubes', level: 2, q: '¿Qué club inglés ganó dos Copas de Europa consecutivas (1979 y 1980) dirigido por Brian Clough?', options: ['Nottingham Forest', 'Aston Villa', 'Leeds United', 'Everton'], answer: 'Nottingham Forest', exp: 'Una de las mayores hazañas de la historia del fútbol europeo de clubes.' },
+      { id: 'c2_3', cat: 'clubes', level: 2, q: '¿Cómo se llama el estadio donde hace de local el Benfica en Lisboa?', options: ['Estádio da Luz', 'Estádio do Dragão', 'José Alvalade', 'Estádio Nacional'], answer: 'Estádio da Luz', exp: 'Inaugurado en 2003, albergó las finales de la Euro 2004 y Champions 2014 y 2020.' },
+      { id: 'c2_4', cat: 'clubes', level: 2, q: '¿A qué equipo alemán derrotó el Real Madrid en la final de la Champions League 2002 en Glasgow?', options: ['Bayer Leverkusen', 'Borussia Dortmund', 'Bayern Múnich', 'Schalke 04'], answer: 'Bayer Leverkusen', exp: 'Aquella final quedó marcada por el recordado gol de volea de Zinedine Zidane.' },
+      { id: 'c2_5', cat: 'clubes', level: 2, q: '¿En qué estadio se disputó la final de la Champions League 1999 entre Manchester United y Bayern Múnich?', options: ['Camp Nou', 'Wembley', 'San Siro', 'Allianz Arena'], answer: 'Camp Nou', exp: 'En Barcelona, el United dio vuelta el partido en el descuento.' },
+      { id: 'c2_6', cat: 'clubes', level: 2, q: '¿Qué club italiano sorprendió ganando el Scudetto 1984-85 con Preben Elkjær como figura?', options: ['Hellas Verona', 'Sampdoria', 'Torino', 'Udinese'], answer: 'Hellas Verona', exp: 'Es el único título de Serie A en la historia del club de Verona.' },
+      { id: 'r2_1', cat: 'reglas', level: 2, q: '¿En qué año prohibió la IFAB que los arqueros tomen con la mano un pase atrás intencional con el pie?', options: ['1992', '1986', '1998', '1990'], answer: '1992', exp: 'La regla del pase atrás revolucionó la velocidad y dinámica del juego moderno.' },
+      { id: 'r2_2', cat: 'reglas', level: 2, q: '¿Qué entrenador neerlandés es considerado el padre táctico del "fútbol total" de los años 70?', options: ['Rinus Michels', 'Louis van Gaal', 'Ernst Happel', 'Guus Hiddink'], answer: 'Rinus Michels', exp: 'Lo desarrolló con el Ajax y lo llevó a la selección de Países Bajos en 1974.' },
+      { id: 'r2_3', cat: 'reglas', level: 2, q: 'Si un jugador patea un tiro libre indirecto y la pelota entra directo al arco rival sin tocar a nadie, ¿qué se cobra?', options: ['Saque de meta', 'Gol válido', 'Se repite el tiro', 'Tiro de esquina'], answer: 'Saque de meta', exp: 'Para que sea válido, la pelota debe ser tocada por otro jugador antes de cruzar la línea.' },
+      { id: 'r2_4', cat: 'reglas', level: 2, q: '¿Cuántas ventanas de sustitución tiene cada equipo durante los 90 minutos (sin contar el entretiempo)?', options: ['3 ventanas', '5 ventanas', '2 ventanas', '4 ventanas'], answer: '3 ventanas', exp: 'Se pueden hacer hasta 5 cambios repartidos en un máximo de 3 interrupciones.' },
+      { id: 'r2_5', cat: 'reglas', level: 2, q: '¿Cómo se llama el puesto defensivo clásico que juega libre detrás de la línea de marcadores?', options: ['Líbero', 'Carrilero', 'Enganche', 'Interior mixto'], answer: 'Líbero', exp: 'Popularizado en el catenaccio y elevado por figuras como Franz Beckenbauer.' },
+      { id: 'r2_6', cat: 'reglas', level: 2, q: '¿Cuántos metros mide el área chica (área de meta) desde la parte interior de cada poste hacia afuera?', options: ['5,5 metros', '9,15 metros', '7,32 metros', '11 metros'], answer: '5,5 metros', exp: 'Equivale a 6 yardas reglamentarias y es donde se ejecuta el saque de meta.' },
+      { id: 'a2_1', cat: 'argentino', level: 2, q: '¿Qué club colombiano ganó la Copa Libertadores 1989 venciendo a Olimpia en los penales?', options: ['Atlético Nacional', 'América de Cali', 'Millonarios', 'Once Caldas'], answer: 'Atlético Nacional', exp: 'Fue el primer título continental para un equipo de Colombia.' },
+      { id: 'a2_2', cat: 'argentino', level: 2, q: '¿En qué año se disputó el primer superclásico oficial entre Boca y River en la era profesional?', options: ['1931', '1928', '1934', '1930'], answer: '1931', exp: 'Se jugó en septiembre de 1931 en la primera temporada del profesionalismo argentino.' },
+      { id: 'a2_3', cat: 'argentino', level: 2, q: '¿Qué club fue el primer campeón del fútbol profesional argentino en 1931?', options: ['Boca Juniors', 'River Plate', 'San Lorenzo', 'Independiente'], answer: 'Boca Juniors', exp: 'Se consagró con 50 puntos en 34 fechas del torneo.' },
+      { id: 'a2_4', cat: 'argentino', level: 2, q: '¿Qué técnico dirigió a Vélez Sarsfield en las conquistas de la Libertadores e Intercontinental de 1994?', options: ['Carlos Bianchi', 'Marcelo Bielsa', 'Héctor Veira', 'Ricardo Gareca'], answer: 'Carlos Bianchi', exp: 'El "Virrey" llevó a Vélez a vencer al São Paulo y al AC Milan en Tokio.' },
+      { id: 'a2_5', cat: 'argentino', level: 2, q: '¿Qué club ecuatoriano ganó la Copa Libertadores 2008 tras derrotar a Fluminense en el Maracaná?', options: ['Liga de Quito (LDU)', 'Barcelona SC', 'Emelec', 'Independiente del Valle'], answer: 'Liga de Quito (LDU)', exp: 'Se consagró por penales con gran actuación de José Francisco Cevallos.' },
+      { id: 'a2_6', cat: 'argentino', level: 2, q: '¿Con qué nombre popular se conoce al histórico estadio de Talleres en Barrio Jardín (Córdoba)?', options: ['La Boutique', 'El Gigante de Alberdi', 'La Fortaleza', 'El Cementerio de los Elefantes'], answer: 'La Boutique', exp: 'Su nombre oficial es Estadio Francisco Cabasés, inaugurado en 1931.' },
+      { id: 'u2_1', cat: 'curiosidades', level: 2, q: '¿Quién convirtió el gol más rápido en la historia de los Mundiales masculinos (10,8 segundos en 2002)?', options: ['Hakan Şükür', 'Václav Mašek', 'Clint Dempsey', 'Bryan Robson'], answer: 'Hakan Şükür', exp: 'El delantero turco le anotó a Corea del Sur en el partido por el tercer puesto.' },
+      { id: 'u2_2', cat: 'curiosidades', level: 2, q: '¿Qué selección sorprendió al mundo en 1954 ganando el "Milagro de Berna" 3-2 ante Hungría?', options: ['Alemania Occidental', 'Uruguay', 'Austria', 'Inglaterra'], answer: 'Alemania Occidental', exp: 'Hungría llegaba invicta desde hacía cuatro años y ganaba 2-0 a los 8 minutos.' },
+      { id: 'u2_3', cat: 'curiosidades', level: 2, q: '¿Qué defensor italiano anotó el gol más rápido en una final de Champions League (51 segundos, en 2005)?', options: ['Paolo Maldini', 'Alessandro Nesta', 'Franco Baresi', 'Fabio Cannavaro'], answer: 'Paolo Maldini', exp: 'Abrió el marcador para el Milan ante el Liverpool en la recordada final de Estambul.' },
+      { id: 'u2_4', cat: 'curiosidades', level: 2, q: '¿Qué selección llegó a tres finales de Copa del Mundo sin haber ganado ninguna hasta 2026?', options: ['Países Bajos', 'Hungría', 'Checoslovaquia', 'Croacia'], answer: 'Países Bajos', exp: 'Disputó las finales de 1974, 1978 y 2010.' },
+      { id: 'u2_5', cat: 'curiosidades', level: 2, q: '¿En qué Mundial masculino se resolvió por primera vez un partido por definición desde el punto penal?', options: ['España 1982', 'Argentina 1978', 'México 1986', 'Alemania 1974'], answer: 'España 1982', exp: 'Fue en la semifinal donde Alemania Federal eliminó a Francia en Sevilla.' },
+      { id: 'u2_6', cat: 'curiosidades', level: 2, q: '¿Qué arquero brasileño anotó más de 130 goles oficiales entre tiros libres y penales?', options: ['Rogério Ceni', 'Dida', 'Marcos', 'Cláudio Taffarel'], answer: 'Rogério Ceni', exp: 'Es el arquero más goleador de la historia, ídolo absoluto del São Paulo.' }
+    ];
+
+    // =========================================================================
+    // 2. SAFE STORAGE & STATE
+    // =========================================================================
+    const STORAGE_KEY = 'carrera_futbol_italia90_v3';
+
+    function safeLoad() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function safeSave(data) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function getMonthKey(ts = Date.now()) {
+      const d = new Date(ts);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function getYearKey(ts = Date.now()) {
+      return String(new Date(ts).getFullYear());
+    }
+
+    function formatMonthLabel(monthKey) {
+      const parts = String(monthKey).split('-');
+      const months = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+      const mIdx = Math.max(0, Math.min(11, Number(parts[1] || 1) - 1));
+      return `${months[mIdx]} ${parts[0] || ''}`.trim();
+    }
+
+    const saved = safeLoad() || {};
+    const migratedScores = Array.isArray(saved.allScores)
+      ? saved.allScores
+      : (Array.isArray(saved.rankingAnnual) ? saved.rankingAnnual.map(e => ({
+          ...e,
+          monthKey: e.monthKey || getMonthKey(e.ts || Date.now()),
+          yearKey: e.yearKey || getYearKey(e.ts || Date.now())
+        })) : []);
+
+    const state = {
+      aiQuestions: Array.isArray(saved.aiQuestions) ? saved.aiQuestions : [],
+      seenIds: Array.isArray(saved.seenIds) ? saved.seenIds : [],
+      allScores: migratedScores,
+      playerName: typeof saved.playerName === 'string' ? saved.playerName : '',
+      answeredSinceAi: Number(saved.answeredSinceAi) || 0,
+      apiKey: typeof saved.apiKey === 'string' ? saved.apiKey : '',
+      refreshMode: saved.refreshMode || 'manual',
+      aiCustomPrompt: typeof saved.aiCustomPrompt === 'string' ? saved.aiCustomPrompt : '',
+      soundOn: saved.soundOn !== false
+    };
+
+    let activeRankingView = 'monthly'; // 'monthly' | 'annual'
+    let adminUnlocked = false;
+    let confirmWipeMonthly = false;
+    let confirmWipeAnnual = false;
+
+    function persist() {
+      safeSave({
+        aiQuestions: state.aiQuestions,
+        seenIds: state.seenIds,
+        allScores: state.allScores,
+        playerName: state.playerName,
+        answeredSinceAi: state.answeredSinceAi,
+        apiKey: state.apiKey,
+        refreshMode: state.refreshMode,
+        aiCustomPrompt: state.aiCustomPrompt,
+        soundOn: state.soundOn
+      });
+    }
+
+    // Active runtime vars
+    let currentCategory = null;
+    let currentLevel = 1;
+    let pendingCategoryId = null;
+    let currentQuestion = null;
+    let currentOptions = [];
+    let isAnswered = false;
+    let refreshTimerId = null;
+
+    // Survival Mode vars (30s start, 60s cap, +3/+2/+1 bonus)
+    let speedTimerId = null;
+    let speedTimeLeft = 30;
+    let speedStartMs = 0;
+    let speedLastCorrectSec = 0;
+    let speedCorrect = 0;
+    let speedWrong = 0;
+    let speedTotalAnswered = 0;
+    let speedPool = [];
+    let speedQuestion = null;
+    let speedOptions = [];
+    let speedLocked = false;
+    let speedActivePlayer = '';
+
+    // =========================================================================
+    // 3. SOUND EFFECTS
+    // =========================================================================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playTone(type) {
+      if (!state.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === 'correct') {
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.08);
+        osc.frequency.setValueAtTime(783.99, now + 0.16);
+        gain.gain.setValueAtTime(0.17, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.start(now);
+        osc.stop(now + 0.37);
+      } else if (type === 'wrong') {
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(210, now);
+        osc.frequency.exponentialRampToValueAtTime(130, now + 0.22);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+        osc.start(now);
+        osc.stop(now + 0.27);
+      } else if (type === 'click') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(500, now);
+        gain.gain.setValueAtTime(0.07, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+        osc.start(now);
+        osc.stop(now + 0.07);
+      } else if (type === 'whistle') {
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(2100, now);
+        osc.frequency.exponentialRampToValueAtTime(2400, now + 0.15);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      }
+    }
+
+    // =========================================================================
+    // 4. HELPERS & NAVIGATION
+    // =========================================================================
+    function getAllQuestions() {
+      return [...BASE_QUESTIONS, ...state.aiQuestions];
+    }
+
+    function getQuestionLevel(q) {
+      return Number(q.level) === 2 ? 2 : 1;
+    }
+
+    function getCategoryQuestions(catId, level = null) {
+      return getAllQuestions().filter(q => q.cat === catId && (level === null || getQuestionLevel(q) === level));
+    }
+
+    function getUnseenQuestions(catId, level = null) {
+      return getCategoryQuestions(catId, level).filter(q => !state.seenIds.includes(q.id));
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      el.classList.remove('hidden');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function stopSpeedTimer() {
+      if (speedTimerId) {
+        clearInterval(speedTimerId);
+        speedTimerId = null;
+      }
+    }
+
+    function showView(viewId) {
+      const views = ['speedHomeView', 'speedPlayView', 'speedResultView', 'boardHomeView', 'questionView'];
+      views.forEach(id => document.getElementById(id).classList.toggle('hidden', id !== viewId));
+
+      const isBoard = viewId === 'boardHomeView' || viewId === 'questionView';
+      document.getElementById('tabSpeedBtn').className = `nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 ${!isBoard ? 'nav-tab-active' : 'text-slate-300 hover:text-white'}`;
+      document.getElementById('tabBoardBtn').className = `nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 ${isBoard ? 'nav-tab-active' : 'text-slate-300 hover:text-white'}`;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      refreshIcons();
+    }
+
+    function syncHeaderUI() {
+      document.getElementById('aiActiveDot').classList.toggle('hidden', !state.apiKey);
+      document.getElementById('soundIcon').setAttribute('data-lucide', state.soundOn ? 'volume-2' : 'volume-x');
+      document.getElementById('authBtnLabel').textContent = state.playerName ? state.playerName.split(' ')[0] : 'Entrar';
+      document.getElementById('playerNameInput').value = state.playerName || '';
+      document.getElementById('rankingScopeLabel').textContent = isFirebaseConfigured
+        ? 'Ranking global · Aciertos → Menor tiempo → Menos errores'
+        : 'Aciertos → Menor tiempo → Menos errores';
+    }
+
+    // =========================================================================
+    // 5. RANKING & 1-MINUTE CHALLENGE (MAIN MODE)
+    // =========================================================================
+    function sortRankingEntries(arr) {
+      return [...arr].sort((a, b) => {
+        if (b.correct !== a.correct) return b.correct - a.correct; // 1° más aciertos
+        const ta = typeof a.lastCorrectTime === 'number' ? a.lastCorrectTime : 9999;
+        const tb = typeof b.lastCorrectTime === 'number' ? b.lastCorrectTime : 9999;
+        if (ta !== tb) return ta - tb; // 2° menor tiempo al último acierto
+        return a.wrong - b.wrong; // 3° menos errores
+      });
+    }
+
+    function renderRanking() {
+      const list = document.getElementById('rankingList');
+      const mBtn = document.getElementById('rankTabMonthlyBtn');
+      const aBtn = document.getElementById('rankTabAnnualBtn');
+      const isMonthly = activeRankingView === 'monthly';
+
+      mBtn.className = `px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${isMonthly ? 'bg-[#ce2b37] text-white' : 'text-slate-300 hover:text-white'}`;
+      aBtn.className = `px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${!isMonthly ? 'bg-[#ce2b37] text-white' : 'text-slate-300 hover:text-white'}`;
+
+      const curMonth = getMonthKey();
+      const curYear = getYearKey();
+      mBtn.textContent = `Mensual (${formatMonthLabel(curMonth)})`;
+      aBtn.textContent = `Anual (${curYear})`;
+
+      const source = isMonthly
+        ? state.allScores.filter(e => e.monthKey === curMonth)
+        : state.allScores.filter(e => e.yearKey === curYear);
+      const top10 = sortRankingEntries(source).slice(0, 10);
+
+      if (top10.length === 0) {
+        const label = isMonthly ? formatMonthLabel(curMonth) : curYear;
+        list.innerHTML = `<div class="py-8 text-center text-sm text-emerald-100/70">Todavía no hay registros para ${label}. ¡Jugá una partida para inaugurar la tabla!</div>`;
+        return;
+      }
+
+      list.innerHTML = top10.map((entry, idx) => {
+        const medal = idx === 0
+          ? 'bg-[#ce2b37] text-white'
+          : idx === 1
+            ? 'bg-slate-200 text-[#07120c]'
+            : idx === 2
+              ? 'bg-orange-400 text-[#07120c]'
+              : 'bg-white/10 text-slate-200';
+        const timeText = entry.correct > 0 ? `${Number(entry.lastCorrectTime || 0).toFixed(1)}s` : '—';
+        return `
+          <div class="py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 h-7 rounded-lg font-black text-xs flex items-center justify-center shrink-0 ${medal}">${idx + 1}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-white text-sm sm:text-base truncate">${entry.name}</div>
+                <div class="text-[11px] text-emerald-100/70">${timeText} · ${entry.wrong} ${entry.wrong === 1 ? 'error' : 'errores'}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-lg sm:text-xl font-black text-amber-400 tabular-nums leading-none">${entry.correct}</div>
+              <div class="text-[10px] uppercase tracking-wider text-emerald-100/60 font-bold">aciertos</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function getSurvivalBonusSeconds(totalAnsweredCount) {
+      if (totalAnsweredCount <= 20) return 3;
+      if (totalAnsweredCount <= 40) return 2;
+      return 1;
+    }
+
+    function startSpeedChallenge() {
+      const nameInput = document.getElementById('playerNameInput').value.trim();
+      speedActivePlayer = nameInput || state.playerName || 'Invitado';
+      state.playerName = speedActivePlayer;
+      persist();
+      syncHeaderUI();
+
+      stopSpeedTimer();
+      speedTimeLeft = 30;
+      speedStartMs = Date.now();
+      speedLastCorrectSec = 0;
+      speedCorrect = 0;
+      speedWrong = 0;
+      speedTotalAnswered = 0;
+      speedLocked = false;
+      speedPool = shuffleArray(getAllQuestions());
+
+      document.getElementById('speedScoreVal').textContent = '0';
+      updateTimerUI();
+      showView('speedPlayView');
+      playTone('whistle');
+      loadNextSpeedQuestion();
+
+      speedTimerId = setInterval(() => {
+        speedTimeLeft -= 1;
+        updateTimerUI();
+        if (speedTimeLeft <= 0) {
+          finishSpeedChallenge();
+        }
+      }, 1000);
+    }
+
+    function updateTimerUI() {
+      const box = document.getElementById('speedTimerBox');
+      const bar = document.getElementById('speedTimerBar');
+      box.textContent = String(Math.max(0, speedTimeLeft));
+      bar.style.width = `${Math.max(0, Math.min(100, (speedTimeLeft / 60) * 100))}%`;
+
+      if (speedTimeLeft <= 8) {
+        box.className = 'px-4 py-2 rounded-xl bg-rose-950/90 border-2 border-rose-400 text-rose-300 font-black text-2xl sm:text-3xl tabular-nums leading-none min-w-[78px] text-center timer-urgent';
+      } else {
+        box.className = 'px-4 py-2 rounded-xl bg-[#060f0a] border-2 border-amber-400 text-amber-300 font-black text-2xl sm:text-3xl tabular-nums leading-none min-w-[78px] text-center';
+      }
+    }
+
+    function loadNextSpeedQuestion() {
+      if (speedPool.length === 0) {
+        speedPool = shuffleArray(getAllQuestions());
+      }
+      speedQuestion = speedPool.pop();
+      speedOptions = shuffleArray(speedQuestion.options);
+      speedLocked = false;
+
+      const cat = CATEGORIES.find(c => c.id === speedQuestion.cat) || CATEGORIES[0];
+      const badge = document.getElementById('speedCatBadge');
+      badge.className = `inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border ${cat.badge}`;
+      document.getElementById('speedCatDot').className = `w-2 h-2 rounded-full ${cat.dot}`;
+      document.getElementById('speedCatName').textContent = cat.name;
+
+      const lvl = getQuestionLevel(speedQuestion);
+      const lvlBadge = document.getElementById('speedLevelBadge');
+      lvlBadge.textContent = `Nivel ${lvl}`;
+      lvlBadge.className = lvl === 2
+        ? 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300'
+        : 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300';
+
+      document.getElementById('speedDeltaPill').classList.add('hidden');
+      document.getElementById('speedQuestionText').textContent = speedQuestion.q;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const list = document.getElementById('speedOptionsList');
+      list.innerHTML = speedOptions.map((opt, idx) => `
+        <button type="button" data-sidx="${idx}"
+          class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-[#060f0a]/90 hover:bg-[#143323] border border-white/15 hover:border-amber-400/60 text-white font-semibold text-sm sm:text-base flex items-center gap-3 focus:outline-none">
+          <span class="w-8 h-8 rounded-xl bg-white/10 text-amber-300 font-black text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span class="flex-1 leading-snug">${opt}</span>
+        </button>
+      `).join('');
+
+      list.querySelectorAll('button[data-sidx]').forEach(btn => {
+        btn.addEventListener('click', () => handleSpeedAnswer(Number(btn.getAttribute('data-sidx'))));
+      });
+    }
+
+    function handleSpeedAnswer(selectedIdx) {
+      if (speedLocked || !speedQuestion) return;
+      speedLocked = true;
+
+      const selectedText = speedOptions[selectedIdx];
+      const isCorrect = selectedText === speedQuestion.answer;
+
+      speedTotalAnswered += 1;
+      const deltaPill = document.getElementById('speedDeltaPill');
+      if (isCorrect) {
+        const bonus = getSurvivalBonusSeconds(speedTotalAnswered);
+        speedTimeLeft = Math.min(60, speedTimeLeft + bonus);
+        speedCorrect += 1;
+        speedLastCorrectSec = Number(((Date.now() - speedStartMs) / 1000).toFixed(1));
+        updateTimerUI();
+        playTone('correct');
+        deltaPill.textContent = `+${bonus}''`;
+        deltaPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/30 border border-emerald-400 text-emerald-200';
+      } else {
+        speedWrong += 1;
+        playTone('wrong');
+        deltaPill.textContent = `0''`;
+        deltaPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-500/30 border border-rose-400 text-rose-200';
+      }
+      deltaPill.classList.remove('hidden');
+      document.getElementById('speedScoreVal').textContent = String(speedCorrect);
+
+      const buttons = document.querySelectorAll('#speedOptionsList button[data-sidx]');
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (speedOptions[idx] === speedQuestion.answer) {
+          btn.classList.add('option-correct');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add('option-wrong');
+        } else {
+          btn.classList.add('option-dim');
+        }
+      });
+
+      state.answeredSinceAi += 1;
+      setTimeout(() => {
+        if (speedTimeLeft > 0) loadNextSpeedQuestion();
+      }, 520);
+    }
+
+    function finishSpeedChallenge() {
+      stopSpeedTimer();
+      playTone('whistle');
+
+      const nowTs = Date.now();
+      const record = {
+        name: speedActivePlayer,
+        correct: speedCorrect,
+        wrong: speedWrong,
+        lastCorrectTime: speedLastCorrectSec,
+        monthKey: getMonthKey(nowTs),
+        yearKey: getYearKey(nowTs),
+        ts: nowTs
+      };
+
+      state.allScores.push(record);
+      persist();
+      renderRanking();
+      if (window.fbBridge && typeof window.fbBridge.saveScore === 'function') {
+        window.fbBridge.saveScore(record);
+      }
+
+      document.getElementById('resultPlayerName').textContent = speedActivePlayer;
+      document.getElementById('resultScore').textContent = String(speedCorrect);
+      document.getElementById('resultTime').textContent = speedCorrect > 0 ? `${speedLastCorrectSec.toFixed(1)}s` : '—';
+      document.getElementById('resultWrong').textContent = String(speedWrong);
+      showView('speedResultView');
+
+      if (speedCorrect >= 8 && typeof window.confetti === 'function') {
+        window.confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
+      }
+    }
+
+    // =========================================================================
+    // 6. BOARD GAME SUBDIVISION (CLEAN, LEVEL 1 & 2)
+    // =========================================================================
+    function renderBoardCategories() {
+      const grid = document.getElementById('categoriesGrid');
+      grid.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" data-cat="${cat.id}"
+          class="category-card text-left rounded-2xl p-5 border ${cat.cardBg} ${cat.border} flex flex-col justify-between gap-4 min-h-[144px] focus:outline-none shadow-lg">
+          <div class="flex items-start justify-between gap-3 w-full">
+            <div class="w-11 h-11 rounded-xl ${cat.iconBg} flex items-center justify-center shrink-0">
+              <i data-lucide="${cat.icon}" class="w-5 h-5"></i>
+            </div>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ${cat.badge}">
+              ${cat.colorName}
+            </span>
+          </div>
+          <div class="space-y-1">
+            <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">${cat.name}</h3>
+            <p class="text-xs text-slate-200/80 leading-relaxed">${cat.desc}</p>
+          </div>
+          <div class="flex items-center justify-end text-xs font-extrabold text-white pt-2 border-t border-white/15 w-full">
+            <span class="flex items-center gap-1">Jugar <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></span>
+          </div>
+        </button>
+      `).join('');
+
+      grid.querySelectorAll('button[data-cat]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          playTone('click');
+          openLevelSelector(btn.getAttribute('data-cat'));
+        });
+      });
+
+      refreshIcons();
+    }
+
+    function openLevelSelector(catId) {
+      const cat = CATEGORIES.find(c => c.id === catId);
+      if (!cat) return;
+      pendingCategoryId = catId;
+
+      const badge = document.getElementById('levelModalBadge');
+      badge.className = `inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-full border ${cat.badge}`;
+      document.getElementById('levelModalDot').className = `w-2 h-2 rounded-full ${cat.dot}`;
+      document.getElementById('levelModalColor').textContent = `${cat.colorName} · ${cat.name}`;
+
+      const l1Total = getCategoryQuestions(catId, 1).length;
+      const l2Total = getCategoryQuestions(catId, 2).length;
+      const l1Unseen = getUnseenQuestions(catId, 1).length;
+      const l2Unseen = getUnseenQuestions(catId, 2).length;
+
+      document.getElementById('level1CountText').textContent = `${l1Unseen}/${l1Total} disponibles`;
+      document.getElementById('level2CountText').textContent = `${l2Unseen}/${l2Total} disponibles`;
+
+      document.getElementById('levelModal').classList.remove('hidden');
+      refreshIcons();
+    }
+
+    function openCategory(catId, level = 1) {
+      const cat = CATEGORIES.find(c => c.id === catId);
+      if (!cat) return;
+      currentCategory = cat;
+      currentLevel = Number(level) === 2 ? 2 : 1;
+
+      let pool = getUnseenQuestions(catId, currentLevel);
+      if (pool.length === 0) {
+        const catLvlIds = new Set(getCategoryQuestions(catId, currentLevel).map(q => q.id));
+        state.seenIds = state.seenIds.filter(id => !catLvlIds.has(id));
+        persist();
+        pool = getCategoryQuestions(catId, currentLevel);
+        showToast(`Se completó el Nivel ${currentLevel} de ${cat.name}: ¡mezclamos de nuevo!`);
+      }
+
+      const chosen = pool[Math.floor(Math.random() * pool.length)];
+      currentQuestion = chosen;
+      currentOptions = shuffleArray(chosen.options);
+      isAnswered = false;
+
+      if (!state.seenIds.includes(chosen.id)) {
+        state.seenIds.push(chosen.id);
+        persist();
+      }
+
+      const badge = document.getElementById('activeCategoryBadge');
+      badge.className = `inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold border ${cat.badge}`;
+      document.getElementById('activeCategoryDot').className = `w-2.5 h-2.5 rounded-full ${cat.dot}`;
+      document.getElementById('activeCategoryName').textContent = `${cat.colorName} · ${cat.name}`;
+
+      const lvlBadge = document.getElementById('questionLevelBadge');
+      lvlBadge.textContent = `Nivel ${currentLevel}`;
+      lvlBadge.className = currentLevel === 2
+        ? 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-300'
+        : 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300';
+
+      const srcBadge = document.getElementById('questionSourceBadge');
+      if (chosen.isAi) {
+        srcBadge.textContent = 'Generada por IA';
+        srcBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300';
+      } else {
+        srcBadge.textContent = 'Banco base';
+        srcBadge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#060f0a] border border-white/15 text-slate-300';
+      }
+
+      const total = getCategoryQuestions(catId, currentLevel).length;
+      const seenCount = total - getUnseenQuestions(catId, currentLevel).length;
+      document.getElementById('questionMeta').textContent = `Nivel ${currentLevel} · Pregunta ${seenCount} de ${total} sin repetir`;
+      document.getElementById('questionText').textContent = chosen.q;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const optionsList = document.getElementById('optionsList');
+      optionsList.innerHTML = currentOptions.map((opt, idx) => `
+        <button type="button" data-idx="${idx}"
+          class="option-btn w-full text-left p-4 rounded-2xl bg-[#060f0a]/90 hover:bg-[#143323] border border-white/15 hover:border-amber-400/60 text-white font-semibold text-sm sm:text-base flex items-center gap-3.5 focus:outline-none">
+          <span class="w-8 h-8 rounded-xl bg-white/10 text-amber-300 font-black text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
+          <span class="flex-1 leading-snug">${opt}</span>
+          <span class="status-icon hidden shrink-0"></span>
+        </button>
+      `).join('');
+
+      optionsList.querySelectorAll('button.option-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleBoardAnswer(Number(btn.getAttribute('data-idx'))));
+      });
+
+      document.getElementById('feedbackBox').classList.add('hidden');
+      document.getElementById('postAnswerActions').classList.add('hidden');
+      showView('questionView');
+    }
+
+    function handleBoardAnswer(selectedIdx) {
+      if (isAnswered || !currentQuestion) return;
+      isAnswered = true;
+
+      const isCorrect = currentOptions[selectedIdx] === currentQuestion.answer;
+      document.querySelectorAll('#optionsList button.option-btn').forEach((btn, idx) => {
+        btn.disabled = true;
+        const iconSlot = btn.querySelector('.status-icon');
+        if (currentOptions[idx] === currentQuestion.answer) {
+          btn.classList.add('option-correct');
+          iconSlot.classList.remove('hidden');
+          iconSlot.innerHTML = '<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-300"></i>';
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.add('option-wrong');
+          iconSlot.classList.remove('hidden');
+          iconSlot.innerHTML = '<i data-lucide="x-circle" class="w-5 h-5 text-rose-300"></i>';
+        } else {
+          btn.classList.add('option-dim');
+        }
+      });
+
+      if (isCorrect) {
+        playTone('correct');
+        if (typeof window.confetti === 'function') {
+          window.confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+        }
+      } else {
+        playTone('wrong');
+      }
+      state.answeredSinceAi += 1;
+      persist();
+
+      const fb = document.getElementById('feedbackBox');
+      const iconWrap = document.getElementById('feedbackIconWrap');
+      const icon = document.getElementById('feedbackIcon');
+      const title = document.getElementById('feedbackTitle');
+      const action = document.getElementById('feedbackAction');
+      const exp = document.getElementById('feedbackExplanation');
+
+      if (isCorrect) {
+        fb.className = 'rounded-2xl p-4 sm:p-5 border bg-[#009246]/25 border-emerald-400/60 space-y-2 animate-pop';
+        iconWrap.className = 'w-8 h-8 rounded-full bg-emerald-500/30 text-emerald-200 flex items-center justify-center shrink-0';
+        icon.setAttribute('data-lucide', 'check');
+        title.className = 'font-extrabold text-base sm:text-lg leading-tight text-emerald-200';
+        title.textContent = '¡Respuesta correcta!';
+        action.textContent = 'Mantenés tu posición en el tablero.';
+      } else {
+        fb.className = 'rounded-2xl p-4 sm:p-5 border bg-[#ce2b37]/25 border-rose-400/60 space-y-2 animate-pop';
+        iconWrap.className = 'w-8 h-8 rounded-full bg-rose-500/30 text-rose-200 flex items-center justify-center shrink-0';
+        icon.setAttribute('data-lucide', 'x');
+        title.className = 'font-extrabold text-base sm:text-lg leading-tight text-rose-200';
+        title.textContent = 'Respuesta incorrecta';
+        action.textContent = 'Retrocedés 1 casillero en el tablero.';
+      }
+
+      if (currentQuestion.exp) {
+        exp.textContent = currentQuestion.exp;
+        exp.classList.remove('hidden');
+      } else {
+        exp.classList.add('hidden');
+      }
+
+      fb.classList.remove('hidden');
+      document.getElementById('postAnswerActions').classList.remove('hidden');
+      refreshIcons();
+
+      if (state.apiKey && state.refreshMode === 'q12' && state.answeredSinceAi % 12 === 0) {
+        generateFullBatchWithAI('all', true);
+      }
+    }
+
+    // =========================================================================
+    // 7. GEMINI AI GENERATOR — 10 PER CATEGORY (60 NEW TOTAL!)
+    // =========================================================================
+    function showAiFeedback(msg, isError = false) {
+      const el = document.getElementById('aiFeedbackMsg');
+      el.textContent = msg;
+      el.className = isError
+        ? 'text-xs rounded-xl px-3.5 py-2.5 border bg-rose-500/20 border-rose-400/50 text-rose-200'
+        : 'text-xs rounded-xl px-3.5 py-2.5 border bg-emerald-500/20 border-emerald-400/50 text-emerald-200';
+      el.classList.remove('hidden');
+    }
+
+    function updateModalCounts() {
+      document.getElementById('modalTotalQuestions').textContent = String(getAllQuestions().length);
+      document.getElementById('modalAiQuestions').textContent = String(state.aiQuestions.length);
+    }
+
+    async function fetchBatchForCategory(key, catObj, targetLevel, customNote, existingSet) {
+      const levelDesc = targetLevel === '2'
+        ? 'Todas las 10 preguntas deben ser NIVEL 2 (EXIGENTE / EXPERTO).'
+        : targetLevel === '1'
+          ? 'Todas las 10 preguntas deben ser NIVEL 1 (CLÁSICO / ACCESIBLE).'
+          : 'Mezclá 5 preguntas de NIVEL 1 (clásico) y 5 preguntas de NIVEL 2 (exigente/experto), indicando "level": 1 o 2.';
+      const customBlock = customNote ? `\nInstrucciones adicionales del usuario (respetalas): ${customNote}` : '';
+      const avoidSample = [...existingSet].slice(-25).join(' | ');
+
+      const prompt = `Sos un experto en trivia de fútbol para un juego en español rioplatense (Argentina).
+Generá exactamente 10 preguntas NUEVAS y distintas para la categoría "${catObj.name}" (${catObj.desc}).
+${levelDesc}${customBlock}
+Reglas:
+- Datos objetivos y verificables. No repitas estas: ${avoidSample}
+- Exactamente 4 opciones distintas y 1 sola correcta.
+- "answer" debe coincidir exactamente texto por texto con una opción en "options".
+- Incluí "exp" (1 oración breve) y "level" (1 o 2).
+Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
+[{"cat":"${catObj.id}","level":1,"q":"¿...?","options":["a","b","c","d"],"answer":"a","exp":"..."}]`;
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.9, responseMimeType: 'application/json' }
+          })
+        }
+      );
+
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+      const parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim());
+      if (!Array.isArray(parsed)) return 0;
+
+      const newItems = [];
+      parsed.forEach((item, i) => {
+        if (!item || typeof item.q !== 'string' || !Array.isArray(item.options) || item.options.length !== 4) return;
+        if (!item.options.includes(item.answer)) return;
+        const norm = item.q.trim().toLowerCase();
+        if (existingSet.has(norm)) return;
+
+        const lvl = targetLevel === '2' ? 2 : targetLevel === '1' ? 1 : (Number(item.level) === 2 ? 2 : 1);
+        const qObj = {
+          id: `ai_${catObj.id}_${Date.now()}_${i}_${Math.floor(Math.random() * 1000)}`,
+          cat: catObj.id,
+          q: item.q.trim(),
+          options: item.options.map(String),
+          answer: String(item.answer),
+          exp: typeof item.exp === 'string' ? item.exp.trim() : '',
+          level: lvl,
+          isAi: true,
+          createdAt: Date.now()
+        };
+        state.aiQuestions.push(qObj);
+        newItems.push(qObj);
+        existingSet.add(norm);
+      });
+      return newItems;
+    }
+
+    async function generateFullBatchWithAI(scope = 'all', silent = false) {
+      const key = (document.getElementById('apiKeyInput').value || state.apiKey || '').trim();
+      if (!key) {
+        if (!silent) showAiFeedback('Ingresá tu API Key de Gemini para generar preguntas nuevas.', true);
+        return;
+      }
+
+      const targetLevel = document.getElementById('generateLevelSelect').value || 'mixed';
+      const customNote = (document.getElementById('aiCustomPromptInput').value ?? state.aiCustomPrompt ?? '').trim();
+      const catsToRun = scope === 'all' ? CATEGORIES : CATEGORIES.filter(c => c.id === scope);
+
+      const btn = document.getElementById('generateNowBtn');
+      const wrap = document.getElementById('aiProgressWrap');
+      const bar = document.getElementById('aiProgressBar');
+      const label = document.getElementById('aiProgressLabel');
+      const pct = document.getElementById('aiProgressPct');
+
+      if (!silent) {
+        btn.disabled = true;
+        wrap.classList.remove('hidden');
+        document.getElementById('aiFeedbackMsg').classList.add('hidden');
+      }
+
+      const existingSet = new Set(getAllQuestions().map(q => q.q.trim().toLowerCase()));
+      const allNewItems = [];
+      let errors = 0;
+
+      for (let i = 0; i < catsToRun.length; i++) {
+        const catObj = catsToRun[i];
+        if (!silent) {
+          const p = Math.round((i / catsToRun.length) * 100);
+          label.textContent = `Generando ${catObj.name} (${i + 1}/${catsToRun.length})...`;
+          pct.textContent = `${p}%`;
+          bar.style.width = `${p}%`;
+        }
+        try {
+          const items = await fetchBatchForCategory(key, catObj, targetLevel, customNote, existingSet);
+          allNewItems.push(...items);
+        } catch (e) {
+          errors++;
+        }
+      }
+
+      const totalAdded = allNewItems.length;
+      let syncedCloud = 0;
+      if (totalAdded > 0 && window.fbBridge && typeof window.fbBridge.saveQuestionsBatch === 'function') {
+        if (!silent) label.textContent = 'Publicando en la nube para todos...';
+        syncedCloud = await window.fbBridge.saveQuestionsBatch(allNewItems);
+      }
+
+      persist();
+      updateModalCounts();
+
+      if (!silent) {
+        pct.textContent = '100%';
+        bar.style.width = '100%';
+        label.textContent = 'Completado';
+        btn.disabled = false;
+        if (totalAdded > 0) {
+          const cloudNote = syncedCloud > 0 ? ` (${syncedCloud} publicadas en la nube para todos)` : ' (guardadas localmente; activá Firestore para compartirlas)';
+          showAiFeedback(`¡Listo! Se agregaron ${totalAdded} preguntas nuevas${cloudNote}${errors ? ` · ${errors} categorías fallaron` : ''}.`);
+          showToast(`+${totalAdded} preguntas nuevas disponibles`);
+        } else {
+          showAiFeedback('No se pudieron generar preguntas nuevas. Revisá tu API Key o conexión.', true);
+        }
+      } else if (totalAdded > 0) {
+        showToast(`IA renovó el banco: +${totalAdded} preguntas nuevas`);
+      }
+    }
+
+    function setupTimerRefresh() {
+      if (refreshTimerId) {
+        clearInterval(refreshTimerId);
+        refreshTimerId = null;
+      }
+      if (!state.apiKey) return;
+      const mins = state.refreshMode === 't15' ? 15 : state.refreshMode === 't30' ? 30 : 0;
+      if (mins > 0) {
+        refreshTimerId = setInterval(() => generateFullBatchWithAI('all', true), mins * 60 * 1000);
+      }
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS & BOOT
+    // =========================================================================
+    document.getElementById('brandHomeBtn').addEventListener('click', () => {
+      stopSpeedTimer();
+      renderRanking();
+      showView('speedHomeView');
+    });
+
+    document.getElementById('tabSpeedBtn').addEventListener('click', () => {
+      stopSpeedTimer();
+      renderRanking();
+      showView('speedHomeView');
+    });
+
+    document.getElementById('tabBoardBtn').addEventListener('click', () => {
+      stopSpeedTimer();
+      renderBoardCategories();
+      showView('boardHomeView');
+    });
+
+    document.getElementById('startSpeedBtn').addEventListener('click', startSpeedChallenge);
+    document.getElementById('abortSpeedBtn').addEventListener('click', () => {
+      stopSpeedTimer();
+      renderRanking();
+      showView('speedHomeView');
+    });
+    document.getElementById('playAgainSpeedBtn').addEventListener('click', startSpeedChallenge);
+    document.getElementById('goRankingBtn').addEventListener('click', () => {
+      renderRanking();
+      showView('speedHomeView');
+    });
+
+    document.getElementById('rankTabMonthlyBtn').addEventListener('click', () => {
+      activeRankingView = 'monthly';
+      renderRanking();
+    });
+    document.getElementById('rankTabAnnualBtn').addEventListener('click', () => {
+      activeRankingView = 'annual';
+      renderRanking();
+    });
+
+    // Board game listeners
+    document.getElementById('cancelQuestionBtn').addEventListener('click', () => {
+      renderBoardCategories();
+      showView('boardHomeView');
+    });
+    document.getElementById('backHomeBtn').addEventListener('click', () => {
+      playTone('click');
+      renderBoardCategories();
+      showView('boardHomeView');
+    });
+    document.getElementById('nextSameCategoryBtn').addEventListener('click', () => {
+      playTone('click');
+      if (currentCategory) openCategory(currentCategory.id, currentLevel);
+    });
+    document.getElementById('randomThemeBtn').addEventListener('click', () => {
+      playTone('click');
+      const randCat = CATEGORIES[Math.floor(Math.random() * CATEGORIES.length)];
+      openLevelSelector(randCat.id);
+    });
+
+    document.getElementById('rollDiceBtn').addEventListener('click', () => {
+      playTone('click');
+      const face = document.getElementById('diceFace');
+      const cap = document.getElementById('diceCaption');
+      face.classList.remove('dice-rolling');
+      void face.offsetWidth;
+      face.classList.add('dice-rolling');
+      let ticks = 0;
+      const interval = setInterval(() => {
+        face.textContent = String(Math.floor(Math.random() * 6) + 1);
+        ticks++;
+        if (ticks >= 6) {
+          clearInterval(interval);
+          const result = Math.floor(Math.random() * 6) + 1;
+          face.textContent = String(result);
+          cap.textContent = `Sacaste ${result}`;
+        }
+      }, 60);
+    });
+
+    // Level modal
+    const levelModal = document.getElementById('levelModal');
+    document.getElementById('closeLevelModalBtn').addEventListener('click', () => levelModal.classList.add('hidden'));
+    levelModal.addEventListener('click', (e) => { if (e.target === levelModal) levelModal.classList.add('hidden'); });
+    document.getElementById('pickLevel1Btn').addEventListener('click', () => {
+      playTone('click');
+      levelModal.classList.add('hidden');
+      if (pendingCategoryId) openCategory(pendingCategoryId, 1);
+    });
+    document.getElementById('pickLevel2Btn').addEventListener('click', () => {
+      playTone('click');
+      levelModal.classList.add('hidden');
+      if (pendingCategoryId) openCategory(pendingCategoryId, 2);
+    });
+
+    // Sound toggle
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      persist();
+      syncHeaderUI();
+      refreshIcons();
+      showToast(state.soundOn ? 'Sonido activado' : 'Sonido silenciado');
+    });
+
+    // Admin Gate & AI Modal
+    const aiModal = document.getElementById('aiModal');
+    const adminPinModal = document.getElementById('adminPinModal');
+
+    function renderAdminWinnersHistory() {
+      const container = document.getElementById('adminWinnersHistory');
+      const curMonth = getMonthKey();
+      const grouped = {};
+      state.allScores.forEach(entry => {
+        const mk = entry.monthKey || getMonthKey(entry.ts || Date.now());
+        if (mk === curMonth) return; // Solo meses cerrados
+        if (!grouped[mk]) grouped[mk] = [];
+        grouped[mk].push(entry);
+      });
+
+      const closedMonths = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
+      if (closedMonths.length === 0) {
+        container.innerHTML = `<div class="text-center text-emerald-100/65 py-2">Aún no hay meses cerrados. Cuando cambie el mes, el ganador aparecerá acá automáticamente.</div>`;
+        return;
+      }
+
+      container.innerHTML = closedMonths.map(mk => {
+        const sorted = sortRankingEntries(grouped[mk]);
+        const champ = sorted[0];
+        const t = champ.correct > 0 ? `${Number(champ.lastCorrectTime || 0).toFixed(1)}s` : '—';
+        return `
+          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10 last:border-0 last:pb-0">
+            <div>
+              <div class="font-bold text-amber-300">${formatMonthLabel(mk)}</div>
+              <div class="text-[11px] text-white">${champ.name} · ${t} · ${champ.wrong} err.</div>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black tabular-nums">${champ.correct}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openAdminPanel() {
+      confirmWipeMonthly = false;
+      confirmWipeAnnual = false;
+      document.getElementById('resetMonthlyRankBtn').textContent = 'Borrar mes actual';
+      document.getElementById('resetAnnualRankBtn').textContent = 'Borrar año actual';
+      renderAdminWinnersHistory();
+      document.getElementById('apiKeyInput').value = state.apiKey || '';
+      document.getElementById('refreshModeSelect').value = state.refreshMode || 'manual';
+      document.getElementById('aiCustomPromptInput').value = state.aiCustomPrompt || '';
+      document.getElementById('aiFeedbackMsg').classList.add('hidden');
+      document.getElementById('aiProgressWrap').classList.add('hidden');
+      updateModalCounts();
+      aiModal.classList.remove('hidden');
+      refreshIcons();
+    }
+
+    document.getElementById('openAdminBtn').addEventListener('click', () => {
+      if (adminUnlocked) {
+        openAdminPanel();
+      } else {
+        document.getElementById('adminPinInput').value = '';
+        document.getElementById('adminPinError').classList.add('hidden');
+        adminPinModal.classList.remove('hidden');
+        refreshIcons();
+      }
+    });
+
+    document.getElementById('closeAdminPinBtn').addEventListener('click', () => adminPinModal.classList.add('hidden'));
+    adminPinModal.addEventListener('click', (e) => { if (e.target === adminPinModal) adminPinModal.classList.add('hidden'); });
+
+    document.getElementById('submitAdminPinBtn').addEventListener('click', () => {
+      const val = document.getElementById('adminPinInput').value.trim();
+      if (val === ADMIN_PIN) {
+        adminUnlocked = true;
+        adminPinModal.classList.add('hidden');
+        openAdminPanel();
+      } else {
+        document.getElementById('adminPinError').classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('resetMonthlyRankBtn').addEventListener('click', (e) => {
+      if (!confirmWipeMonthly) {
+        confirmWipeMonthly = true;
+        e.currentTarget.textContent = '¿Seguro? Tocá de nuevo';
+        return;
+      }
+      const curMonth = getMonthKey();
+      state.allScores = state.allScores.filter(entry => entry.monthKey !== curMonth);
+      confirmWipeMonthly = false;
+      e.currentTarget.textContent = 'Borrar mes actual';
+      persist();
+      renderRanking();
+      renderAdminWinnersHistory();
+      if (window.fbBridge && typeof window.fbBridge.deleteByPeriod === 'function') {
+        window.fbBridge.deleteByPeriod('monthKey', curMonth);
+      }
+      showAiFeedback(`Puntajes de ${formatMonthLabel(curMonth)} borrados. Los meses cerrados siguen archivados.`);
+      showToast('Mes actual reiniciado');
+    });
+
+    document.getElementById('resetAnnualRankBtn').addEventListener('click', (e) => {
+      if (!confirmWipeAnnual) {
+        confirmWipeAnnual = true;
+        e.currentTarget.textContent = '¿Seguro? Tocá de nuevo';
+        return;
+      }
+      const curYear = getYearKey();
+      state.allScores = state.allScores.filter(entry => entry.yearKey !== curYear);
+      confirmWipeAnnual = false;
+      e.currentTarget.textContent = 'Borrar año actual';
+      persist();
+      renderRanking();
+      renderAdminWinnersHistory();
+      if (window.fbBridge && typeof window.fbBridge.deleteByPeriod === 'function') {
+        window.fbBridge.deleteByPeriod('yearKey', curYear);
+      }
+      showAiFeedback(`Puntajes de ${curYear} borrados.`);
+      showToast('Año actual reiniciado');
+    });
+    document.getElementById('closeAiModalBtn').addEventListener('click', () => aiModal.classList.add('hidden'));
+    aiModal.addEventListener('click', (e) => { if (e.target === aiModal) aiModal.classList.add('hidden'); });
+
+    document.getElementById('saveAiSettingsBtn').addEventListener('click', () => {
+      state.apiKey = document.getElementById('apiKeyInput').value.trim();
+      state.refreshMode = document.getElementById('refreshModeSelect').value;
+      state.aiCustomPrompt = document.getElementById('aiCustomPromptInput').value.trim();
+      persist();
+      setupTimerRefresh();
+      syncHeaderUI();
+      showAiFeedback('Configuración guardada en tu navegador.', false);
+    });
+
+    document.getElementById('generateNowBtn').addEventListener('click', () => {
+      state.aiCustomPrompt = document.getElementById('aiCustomPromptInput').value.trim();
+      persist();
+      generateFullBatchWithAI(document.getElementById('generateCategorySelect').value, false);
+    });
+
+    document.getElementById('resetSeenBtn').addEventListener('click', () => {
+      state.seenIds = [];
+      persist();
+      showAiFeedback('Historial reiniciado: todas las preguntas vuelven a estar disponibles.', false);
+    });
+
+    // Auth Modal (prepared for Google / Firebase)
+    const authModal = document.getElementById('authModal');
+    document.getElementById('googleAuthBtn').addEventListener('click', () => {
+      document.getElementById('localUserNameInput').value = state.playerName || '';
+      document.getElementById('authStatusMsg').classList.add('hidden');
+      authModal.classList.remove('hidden');
+      refreshIcons();
+    });
+    document.getElementById('closeAuthModalBtn').addEventListener('click', () => authModal.classList.add('hidden'));
+    authModal.addEventListener('click', (e) => { if (e.target === authModal) authModal.classList.add('hidden'); });
+
+    document.getElementById('saveLocalUserBtn').addEventListener('click', () => {
+      const name = document.getElementById('localUserNameInput').value.trim();
+      if (!name) return;
+      state.playerName = name;
+      persist();
+      syncHeaderUI();
+      const msg = document.getElementById('authStatusMsg');
+      msg.textContent = `Perfil local guardado como "${name}".`;
+      msg.classList.remove('hidden');
+    });
+
+    document.getElementById('realGoogleSignInBtn').addEventListener('click', () => {
+      if (window.fbBridge && typeof window.fbBridge.signInGoogle === 'function') {
+        window.fbBridge.signInGoogle();
+      } else {
+        const msg = document.getElementById('authStatusMsg');
+        msg.textContent = 'Conectando con Firebase...';
+        msg.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('realGoogleSignOutBtn').addEventListener('click', () => {
+      if (window.fbBridge && typeof window.fbBridge.signOutGoogle === 'function') {
+        window.fbBridge.signOutGoogle();
+      }
+    });
+
+    // Boot
+    syncHeaderUI();
+    renderRanking();
+    renderBoardCategories();
+    showView('speedHomeView');
+    setupTimerRefresh();
+  </script>
+
+  <!-- Firebase SDK (futbol-de-mente) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, query, where, deleteDoc, doc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBZplZVjhnQxBnDJKpEHoaRVN9oUqVmsE0",
+      authDomain: "futbol-de-mente.firebaseapp.com",
+      projectId: "futbol-de-mente",
+      storageBucket: "futbol-de-mente.firebasestorage.app",
+      messagingSenderId: "964537340160",
+      appId: "1:964537340160:web:97b60ae7cb9d6141ed63e5",
+      measurementId: "G-0EE7FBXRG4"
+    };
+
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const db = getFirestore(app);
+      const provider = new GoogleAuthProvider();
+      let currentUser = null;
+
+      function updateAuthUI(user) {
+        currentUser = user;
+        const loggedOut = document.getElementById('authLoggedOutBody');
+        const loggedIn = document.getElementById('authLoggedInBody');
+        if (user) {
+          const displayName = user.displayName || user.email || 'Jugador';
+          loggedOut.classList.add('hidden');
+          loggedIn.classList.remove('hidden');
+          document.getElementById('authUserName').textContent = displayName;
+          document.getElementById('authUserEmail').textContent = user.email || '';
+          document.getElementById('authUserInitial').textContent = displayName.charAt(0).toUpperCase();
+          state.playerName = displayName;
+          persist();
+          syncHeaderUI();
+        } else {
+          loggedOut.classList.remove('hidden');
+          loggedIn.classList.add('hidden');
+        }
+      }
+
+      async function loadScoresFromCloud() {
+        try {
+          const snap = await getDocs(collection(db, 'scores'));
+          const cloudScores = [];
+          snap.forEach(d => {
+            const data = d.data();
+            if (data && typeof data.correct === 'number') {
+              cloudScores.push({
+                name: String(data.name || 'Invitado'),
+                correct: Number(data.correct),
+                wrong: Number(data.wrong || 0),
+                lastCorrectTime: Number(data.lastCorrectTime || 0),
+                monthKey: String(data.monthKey || getMonthKey(data.ts || Date.now())),
+                yearKey: String(data.yearKey || getYearKey(data.ts || Date.now())),
+                ts: Number(data.ts || Date.now())
+              });
+            }
+          });
+          if (cloudScores.length > 0) {
+            state.allScores = cloudScores;
+            persist();
+            renderRanking();
+          }
+        } catch (err) {
+          // Mantiene ranking local si Firestore aún no está habilitado o no hay conexión
+        }
+      }
+
+      onAuthStateChanged(auth, (user) => {
+        updateAuthUI(user);
+      });
+
+      window.fbBridge = {
+        signInGoogle: async () => {
+          const msg = document.getElementById('authStatusMsg');
+          try {
+            const res = await signInWithPopup(auth, provider);
+            updateAuthUI(res.user);
+            msg.textContent = `¡Sesión iniciada como ${res.user.displayName || res.user.email}!`;
+            msg.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-emerald-500/15 border-emerald-400/40 text-emerald-200';
+            msg.classList.remove('hidden');
+            loadScoresFromCloud();
+          } catch (e) {
+            msg.textContent = 'No se pudo abrir Google Sign-In en esta vista previa. Activá Google en Firebase Console y probalo en tu dominio.';
+            msg.className = 'text-xs rounded-xl px-3.5 py-2.5 border bg-amber-500/15 border-amber-400/40 text-amber-200';
+            msg.classList.remove('hidden');
+          }
+        },
+        signOutGoogle: async () => {
+          try {
+            await signOut(auth);
+            updateAuthUI(null);
+            showToast('Sesión cerrada');
+          } catch (e) {}
+        },
+        saveScore: async (record) => {
+          try {
+            await addDoc(collection(db, 'scores'), {
+              ...record,
+              uid: currentUser ? currentUser.uid : null,
+              email: currentUser ? (currentUser.email || null) : null
+            });
+            loadScoresFromCloud();
+          } catch (e) {
+            // Fallback local automático si Firestore no responde
+          }
+        },
+        deleteByPeriod: async (field, value) => {
+          try {
+            const q = query(collection(db, 'scores'), where(field, '==', value));
+            const snap = await getDocs(q);
+            const ops = [];
+            snap.forEach(d => ops.push(deleteDoc(doc(db, 'scores', d.id))));
+            await Promise.all(ops);
+          } catch (e) {}
+        }
+      };
+
+      async function loadQuestionsFromCloud() {
+        try {
+          const snap = await getDocs(collection(db, 'questions'));
+          const existingSet = new Set(getAllQuestions().map(q => q.q.trim().toLowerCase()));
+          let added = 0;
+          snap.forEach(d => {
+            const data = d.data();
+            if (!data || typeof data.q !== 'string' || !Array.isArray(data.options) || data.options.length !== 4) return;
+            if (!data.options.includes(data.answer)) return;
+            const norm = data.q.trim().toLowerCase();
+            if (existingSet.has(norm)) return;
+            state.aiQuestions.push({
+              id: String(data.id || `cloud_${d.id}`),
+              cat: String(data.cat || 'mundiales'),
+              q: data.q.trim(),
+              options: data.options.map(String),
+              answer: String(data.answer),
+              exp: typeof data.exp === 'string' ? data.exp.trim() : '',
+              level: Number(data.level) === 2 ? 2 : 1,
+              isAi: true,
+              createdAt: Number(data.createdAt || Date.now())
+            });
+            existingSet.add(norm);
+            added++;
+          });
+          if (added > 0) {
+            persist();
+            updateModalCounts();
+          }
+        } catch (err) {
+          // Fallback local si Firestore aún no tiene la colección o no está accesible
+        }
+      }
+
+      window.fbBridge.saveQuestionsBatch = async (questionsArr) => {
+        if (!Array.isArray(questionsArr) || questionsArr.length === 0) return 0;
+        let savedCount = 0;
+        for (const qObj of questionsArr) {
+          try {
+            await addDoc(collection(db, 'questions'), qObj);
+            savedCount++;
+          } catch (e) {
+            // Si falla una o Firestore no está habilitado, continúa sin romper el flujo
+          }
+        }
+        return savedCount;
+      };
+
+      loadScoresFromCloud();
+      loadQuestionsFromCloud();
+    } catch (e) {
+      // Fallback silencioso a modo local si Firebase SDK no está disponible
+    }
+  </script>
+</body>
+</html>
