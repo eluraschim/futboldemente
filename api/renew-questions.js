@@ -1,5 +1,8 @@
 import admin from 'firebase-admin';
 
+const MAX_QUESTIONS = 400; // Tope total de preguntas en Firestore
+const PER_CATEGORY = 6;    // Nuevas por categoría en cada corrida (36 en total)
+
 const CATEGORIES = [
   { id: 'mundiales', name: 'Mundiales y Selecciones' },
   { id: 'historia', name: 'Historia y Leyendas' },
@@ -20,7 +23,6 @@ function getDb() {
 }
 
 export default async function handler(req, res) {
-  // Verifica el token secreto que envía Vercel Cron automáticamente
   const authHeader = req.headers.authorization;
   if (!process.env.CRON_SECRET || authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return res.status(401).json({ error: 'No autorizado' });
@@ -34,20 +36,26 @@ export default async function handler(req, res) {
   try {
     const db = getDb();
 
-    // Lee preguntas existentes para evitar duplicados
-    const existingSnap = await db.collection('questions').select('q').get();
+    // Lee preguntas existentes con su fecha para evitar duplicados y poder reciclar las más viejas
+    const existingSnap = await db.collection('questions').select('q', 'createdAt').get();
     const existingSet = new Set();
+    const existingDocs = [];
+
     existingSnap.forEach((doc) => {
-      const q = doc.data()?.q;
-      if (typeof q === 'string') existingSet.add(q.trim().toLowerCase());
+      const data = doc.data();
+      if (typeof data?.q === 'string') {
+        existingSet.add(data.q.trim().toLowerCase());
+      }
+      existingDocs.push({
+        id: doc.id,
+        createdAt: Number(data?.createdAt || 0)
+      });
     });
 
-    // Genera 2 preguntas por categoría por día (12 nuevas/día)
-    const perCategory = 2;
     const saved = [];
 
     for (const cat of CATEGORIES) {
-      const prompt = `Generá exactamente ${perCategory} preguntas de trivia de fútbol en español rioplatense para la categoría "${cat.name}".
+      const prompt = `Generá exactamente ${PER_CATEGORY} preguntas de trivia de fútbol en español rioplatense para la categoría "${cat.name}".
 Devolvé SOLO un JSON array válido (sin markdown ni texto extra) donde cada objeto tenga:
 - "q": pregunta clara y verificable
 - "options": array de exactamente 4 opciones distintas
@@ -113,7 +121,30 @@ Evitá preguntas ambiguas o que no estén confirmadas.`;
       }
     }
 
-    return res.status(200).json({ ok: true, added: saved.length });
+    // Reciclado: si el total supera MAX_QUESTIONS, borra las más viejas
+    let deleted = 0;
+    const totalAfter = existingDocs.length + saved.length;
+    const toDeleteCount = Math.min(totalAfter - MAX_QUESTIONS, existingDocs.length);
+
+    if (toDeleteCount > 0) {
+      existingDocs.sort((a, b) => a.createdAt - b.createdAt);
+      const oldest = existingDocs.slice(0, toDeleteCount);
+      for (let i = 0; i < oldest.length; i += 400) {
+        const batch = db.batch();
+        oldest.slice(i, i + 400).forEach((d) => {
+          batch.delete(db.collection('questions').doc(d.id));
+        });
+        await batch.commit();
+      }
+      deleted = oldest.length;
+    }
+
+    return res.status(200).json({
+      ok: true,
+      added: saved.length,
+      deleted,
+      total: totalAfter - deleted
+    });
   } catch (err) {
     return res.status(500).json({ error: String(err?.message || err) });
   }
