@@ -775,13 +775,41 @@
         <div id="adminCurrentRankingList" class="bg-[#060f0a] border border-white/15 rounded-2xl p-3 space-y-2 max-h-44 overflow-y-auto text-xs"></div>
       </div>
 
-      <!-- Últimas Preguntas de IA -->
+      <!-- Banco de Preguntas Completo -->
       <div class="pt-3 border-t border-white/10 space-y-2.5">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
-          <i data-lucide="database" class="w-3.5 h-3.5"></i>
-          Últimas Preguntas de IA
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300 flex items-center gap-1.5">
+            <i data-lucide="database" class="w-3.5 h-3.5"></i>
+            Banco de Preguntas
+          </div>
+          <span id="adminBankShownCount" class="text-[11px] font-bold text-emerald-100/75 tabular-nums">0 / 0</span>
         </div>
-        <div id="adminRecentAiQuestions" class="bg-[#060f0a] border border-white/15 rounded-2xl p-3 space-y-2 max-h-48 overflow-y-auto text-xs"></div>
+        <div class="space-y-2">
+          <input id="adminBankSearch" type="search" placeholder="Buscar por pregunta o respuesta..."
+            class="w-full px-3 py-2 rounded-xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-xs text-white placeholder-slate-400" />
+          <div class="grid grid-cols-3 gap-2">
+            <select id="adminBankSourceFilter" class="px-2 py-1.5 rounded-lg bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-[11px] text-white">
+              <option value="all">Todas</option>
+              <option value="ai">Solo IA</option>
+              <option value="base">Solo Base</option>
+            </select>
+            <select id="adminBankCatFilter" class="px-2 py-1.5 rounded-lg bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-[11px] text-white">
+              <option value="all">Cat: Todas</option>
+              <option value="mundiales">Mundiales</option>
+              <option value="historia">Historia</option>
+              <option value="clubes">Clubes</option>
+              <option value="reglas">Reglas</option>
+              <option value="argentino">Arg/Sud</option>
+              <option value="curiosidades">Récords</option>
+            </select>
+            <select id="adminBankLevelFilter" class="px-2 py-1.5 rounded-lg bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-[11px] text-white">
+              <option value="all">Niv: Todos</option>
+              <option value="1">Nivel 1</option>
+              <option value="2">Nivel 2</option>
+            </select>
+          </div>
+        </div>
+        <div id="adminRecentAiQuestions" class="bg-[#060f0a] border border-white/15 rounded-2xl p-3 space-y-2 max-h-72 overflow-y-auto text-xs"></div>
       </div>
 
       <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
@@ -2416,30 +2444,85 @@ ${JSON.stringify(verifyInput)}`;
       renderAdminReports();
     }
 
+    let adminBankFiltersBound = false;
+    function bindAdminBankFiltersOnce() {
+      if (adminBankFiltersBound) return;
+      const ids = ['adminBankSearch', 'adminBankSourceFilter', 'adminBankCatFilter', 'adminBankLevelFilter'];
+      const els = ids.map(id => document.getElementById(id)).filter(Boolean);
+      if (els.length === 0) return;
+      adminBankFiltersBound = true;
+      els.forEach(el => {
+        const evt = el.tagName === 'INPUT' ? 'input' : 'change';
+        el.addEventListener(evt, () => renderAdminRecentAiQuestions());
+      });
+    }
+
     function renderAdminRecentAiQuestions() {
+      bindAdminBankFiltersOnce();
       const container = document.getElementById('adminRecentAiQuestions');
+      const countEl = document.getElementById('adminBankShownCount');
       if (!container) return;
-      const items = [...state.aiQuestions].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 12);
-      if (items.length === 0) {
-        container.innerHTML = `<div class="text-center text-emerald-100/60 py-2">Aún no hay preguntas de IA guardadas.</div>`;
+
+      const queryText = (document.getElementById('adminBankSearch')?.value || '').trim().toLowerCase();
+      const sourceFilter = document.getElementById('adminBankSourceFilter')?.value || 'all';
+      const catFilter = document.getElementById('adminBankCatFilter')?.value || 'all';
+      const levelFilter = document.getElementById('adminBankLevelFilter')?.value || 'all';
+
+      const allItems = [
+        ...[...state.aiQuestions].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(q => ({ ...q, isAi: true })),
+        ...BASE_QUESTIONS.map(q => ({ ...q, isAi: false }))
+      ];
+
+      const filtered = allItems.filter(q => {
+        if (sourceFilter === 'ai' && !q.isAi) return false;
+        if (sourceFilter === 'base' && q.isAi) return false;
+        if (catFilter !== 'all' && q.cat !== catFilter) return false;
+        const lvl = String(getQuestionLevel(q));
+        if (levelFilter !== 'all' && lvl !== levelFilter) return false;
+        if (queryText) {
+          const hay = `${q.q || ''} ${q.answer || ''}`.toLowerCase();
+          if (!hay.includes(queryText)) return false;
+        }
+        return true;
+      });
+
+      if (countEl) {
+        countEl.textContent = `${filtered.length} / ${allItems.length}`;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="text-center text-emerald-100/60 py-3">No se encontraron preguntas con esos filtros.</div>`;
         return;
       }
-      container.innerHTML = items.map(q => {
+
+      container.innerHTML = filtered.map(q => {
         const catObj = CATEGORIES.find(c => c.id === q.cat);
         const catLabel = catObj ? catObj.colorName : q.cat;
+        const lvl = getQuestionLevel(q);
         const safeKey = q.docId || q.id;
+        const srcBadge = q.isAi
+          ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[9px] font-black uppercase">IA</span>`
+          : `<span class="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-slate-300 text-[9px] font-black uppercase">Base</span>`;
+        const actionHtml = q.isAi
+          ? `<button type="button" data-del-q="${escapeHtml(safeKey)}" data-del-qid="${escapeHtml(q.id)}" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 transition shrink-0" title="Eliminar pregunta de IA">
+               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+             </button>`
+          : `<span class="text-[10px] text-slate-400 px-1.5 shrink-0" title="Pregunta integrada del banco base">Fija</span>`;
         return `
           <div class="flex items-start justify-between gap-2 pb-2 border-b border-white/10 last:border-0 last:pb-0">
-            <div class="min-w-0">
-              <div class="text-[11px] font-bold text-amber-300">${escapeHtml(catLabel)} · N${q.level || 1}</div>
-              <div class="text-[11px] text-white leading-snug">${escapeHtml(q.q)}</div>
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                <span class="text-amber-300">${escapeHtml(catLabel)} · N${lvl}</span>
+                ${srcBadge}
+              </div>
+              <div class="text-[11px] text-white leading-snug mt-0.5">${escapeHtml(q.q)}</div>
+              <div class="text-[10px] text-emerald-200/75 mt-0.5">Resp: <span class="text-emerald-200 font-semibold">${escapeHtml(q.answer)}</span></div>
             </div>
-            <button type="button" data-del-q="${escapeHtml(safeKey)}" data-del-qid="${escapeHtml(q.id)}" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 transition shrink-0" title="Eliminar pregunta">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
+            ${actionHtml}
           </div>
         `;
       }).join('');
+
       container.querySelectorAll('[data-del-q]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const docId = btn.getAttribute('data-del-q');
@@ -2455,6 +2538,7 @@ ${JSON.stringify(verifyInput)}`;
           showToast('Pregunta eliminada');
         });
       });
+      refreshIcons();
     }
 
     function applyBoardGameToggle() {
