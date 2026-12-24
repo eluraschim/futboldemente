@@ -301,6 +301,9 @@
             <div class="flex items-center gap-2">
               <span id="speedDeltaPill" class="hidden text-xs font-black px-2.5 py-1 rounded-full"></span>
               <span id="speedLevelBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white">Nivel 1</span>
+              <button id="reportSpeedQBtn" type="button" title="Reportar pregunta dudosa" class="p-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/50 text-slate-400 hover:text-rose-300 transition">
+                <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
           </div>
 
@@ -344,15 +347,21 @@
             </div>
           </div>
 
-          <div class="flex flex-col sm:flex-row gap-3 pt-1">
-            <button id="playAgainSpeedBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase text-sm transition flex items-center justify-center gap-2">
-              <i data-lucide="rotate-cw" class="w-4 h-4"></i>
-              Jugar de nuevo
+          <div class="flex flex-col gap-3 pt-1">
+            <button id="shareSpeedResultBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#07120c] font-black uppercase text-sm transition flex items-center justify-center gap-2 shadow">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              Compartir resultado
             </button>
-            <button id="goRankingBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition flex items-center justify-center gap-2">
-              <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
-              Ver ranking
-            </button>
+            <div class="flex flex-col sm:flex-row gap-3">
+              <button id="playAgainSpeedBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase text-sm transition flex items-center justify-center gap-2">
+                <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                Jugar de nuevo
+              </button>
+              <button id="goRankingBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+                <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
+                Ver ranking
+              </button>
+            </div>
           </div>
         </div>
       </section>
@@ -488,6 +497,9 @@
           <div class="flex items-center gap-2">
             <span id="questionLevelBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white">Nivel 1</span>
             <span id="questionSourceBadge" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#060f0a] border border-white/15 text-slate-300">Banco base</span>
+            <button id="reportBoardQBtn" type="button" title="Reportar pregunta dudosa" class="p-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/50 text-slate-400 hover:text-rose-300 transition">
+              <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+            </button>
             <button id="cancelQuestionBtn" type="button" class="text-xs font-semibold text-emerald-100 hover:text-white px-2.5 py-1 rounded-lg hover:bg-white/10 transition">
               Cambiar tema
             </button>
@@ -652,6 +664,23 @@
           </button>
         </div>
 
+        <!-- Preguntas Reportadas por Jugadores -->
+        <div class="pt-1 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-rose-300 flex items-center gap-1.5">
+              <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+              Preguntas Reportadas
+              <span id="adminReportsCountBadge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500/25 border border-rose-400/50 text-rose-200 text-[10px] font-black tabular-nums">0</span>
+            </div>
+            <button id="refreshReportsBtn" type="button" class="text-[11px] font-bold text-emerald-200/80 hover:text-white underline decoration-white/25 transition">
+              Recargar
+            </button>
+          </div>
+          <div id="adminReportsList" class="bg-[#060f0a] border border-white/15 rounded-2xl p-3 space-y-2 max-h-48 overflow-y-auto text-xs">
+            <div class="text-center text-emerald-100/60 py-1">No hay preguntas reportadas.</div>
+          </div>
+        </div>
+
         <div class="space-y-1.5">
           <label for="apiKeyInput" class="block text-xs font-bold text-slate-100">API Key de Gemini (se guarda solo en tu dispositivo)</label>
           <input id="apiKeyInput" type="password" placeholder="AIza... o AQ...." autocomplete="off"
@@ -719,12 +748,12 @@
       <div class="pt-3 border-t border-white/10 space-y-3">
         <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
           <i data-lucide="trophy" class="w-3.5 h-3.5"></i>
-          Historial de Ganadores (Corte automático)
+          Historial de Ganadores (Top 3 · Corte automático)
         </div>
         <p class="text-[11px] text-emerald-100/75 leading-relaxed">
-          Cada mes nuevo arranca solo sin borrar datos. Acá quedan archivados los ganadores de los meses cerrados.
+          Se guarda el podio (1°, 2° y 3°) de cada mes y año cerrado. Si eliminás un puntaje anómalo, el siguiente sube automáticamente.
         </p>
-        <div id="adminWinnersHistory" class="bg-[#060f0a] border border-white/15 rounded-2xl p-3 space-y-2 max-h-44 overflow-y-auto text-xs">
+        <div id="adminWinnersHistory" class="bg-[#060f0a] border border-white/15 rounded-2xl p-3 space-y-3 max-h-72 overflow-y-auto text-xs">
           <!-- Populated dynamically -->
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
@@ -759,9 +788,15 @@
         <div class="text-xs text-emerald-100/80">
           Banco total: <strong id="modalTotalQuestions" class="text-white">108</strong> (<strong id="modalAiQuestions" class="text-emerald-300">0</strong> de IA)
         </div>
-        <button id="resetSeenBtn" type="button" class="text-xs font-semibold text-rose-300 hover:text-rose-200 underline decoration-rose-400/40 transition">
-          Reiniciar repetidas
-        </button>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="forceRefreshQuestionsBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/40 text-emerald-200 text-[11px] font-bold transition flex items-center gap-1.5">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            Actualizar banco ahora
+          </button>
+          <button id="resetSeenBtn" type="button" class="text-xs font-semibold text-rose-300 hover:text-rose-200 underline decoration-rose-400/40 transition">
+            Reiniciar repetidas
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -832,7 +867,12 @@
           <svg viewBox="0 0 24 24" class="w-5 h-5 shrink-0"><polygon id="vbgQPlayerDot" points="12,2 22,20 2,20" fill="#009246" stroke="#ffffff" stroke-width="2.2" stroke-linejoin="round"/></svg>
           <span id="vbgQPlayerName" class="text-xs font-black text-white uppercase">Jugador</span>
         </div>
-        <span id="vbgQCatBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full border">Categoría</span>
+        <div class="flex items-center gap-1.5">
+          <span id="vbgQCatBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full border">Categoría</span>
+          <button id="reportVbgQBtn" type="button" title="Reportar pregunta dudosa" class="p-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/50 text-slate-400 hover:text-rose-300 transition">
+            <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
       </div>
       <div id="vbgQSpecialNote" class="hidden text-xs font-bold text-amber-300 bg-amber-400/15 border border-amber-400/40 rounded-xl px-3 py-2 text-center"></div>
       <h3 id="vbgQText" class="text-base sm:text-lg font-extrabold text-white leading-snug">Pregunta...</h3>
@@ -1739,12 +1779,70 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       const data = await res.json();
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
       const parsed = JSON.parse(rawText.replace(/```json|```/g, '').trim());
-      if (!Array.isArray(parsed)) return 0;
+      if (!Array.isArray(parsed)) return [];
 
-      const newItems = [];
-      parsed.forEach((item, i) => {
+      const candidates = [];
+      const seenBatch = new Set();
+      parsed.forEach((item) => {
         if (!item || typeof item.q !== 'string' || !Array.isArray(item.options) || item.options.length !== 4) return;
         if (!item.options.includes(item.answer)) return;
+        const norm = item.q.trim().toLowerCase();
+        if (existingSet.has(norm) || seenBatch.has(norm)) return;
+        seenBatch.add(norm);
+        candidates.push(item);
+      });
+      if (candidates.length === 0) return [];
+
+      // Segunda pasada: verificación estricta de datos (solo aprueba preguntas exactas y sin ambigüedad)
+      let approvedIndices = candidates.map((_, idx) => idx);
+      try {
+        const verifyInput = candidates.map((c, idx) => ({
+          i: idx,
+          q: c.q.trim(),
+          options: c.options.map(String),
+          answer: String(c.answer),
+          exp: typeof c.exp === 'string' ? c.exp.trim() : ''
+        }));
+        const verifyPrompt = `Sos un verificador estricto de datos históricos y reglamentarios de fútbol.
+Revisá cada pregunta y determiná si:
+1. El dato es 100% verdadero, comprobable y exacto.
+2. "answer" es indiscutiblemente la ÚNICA opción correcta entre las 4 opciones.
+3. No hay ambigüedades, errores de año/club/selección ni contradicciones en "exp".
+Si tenés la mínima duda, RECHAZALA.
+
+Respondé ÚNICAMENTE con un objeto JSON válido (sin markdown):
+{"approved":[0,2,3]}
+
+Preguntas:
+${JSON.stringify(verifyInput)}`;
+
+        const vRes = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: verifyPrompt }] }],
+              generationConfig: { temperature: 0.1, responseMimeType: 'application/json' }
+            })
+          }
+        );
+        if (vRes.ok) {
+          const vData = await vRes.json();
+          const vRaw = vData?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          const vParsed = JSON.parse(vRaw.replace(/```json|```/g, '').trim());
+          if (Array.isArray(vParsed?.approved)) {
+            approvedIndices = vParsed.approved.filter(n => Number.isInteger(n) && n >= 0 && n < candidates.length);
+          }
+        }
+      } catch (e) {
+        // Si falla la llamada de verificación, conserva el filtro estructural básico
+      }
+
+      const approvedSet = new Set(approvedIndices);
+      const newItems = [];
+      candidates.forEach((item, i) => {
+        if (!approvedSet.has(i)) return;
         const norm = item.q.trim().toLowerCase();
         if (existingSet.has(norm)) return;
 
@@ -1798,7 +1896,7 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
         const catObj = catsToRun[i];
         if (!silent) {
           const p = Math.round((i / catsToRun.length) * 100);
-          label.textContent = `Generando ${catObj.name} (${i + 1}/${catsToRun.length})...`;
+          label.textContent = `Generando y verificando ${catObj.name} (${i + 1}/${catsToRun.length})...`;
           pct.textContent = `${p}%`;
           bar.style.width = `${p}%`;
         }
@@ -1959,37 +2057,163 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
     const aiModal = document.getElementById('aiModal');
     const adminPinModal = document.getElementById('adminPinModal');
 
+    function isSuspiciousSpeedScore(entry) {
+      if (!entry || entry.correct < 5) return false;
+      const t = Number(entry.lastCorrectTime || 0);
+      return t > 0 && (t / entry.correct) < 1.5;
+    }
+
+    function copyTextToClipboard(text, okMsg = 'Copiado al portapapeles') {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(okMsg)).catch(() => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          showToast(okMsg);
+        });
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(okMsg);
+      }
+    }
+
     function renderAdminWinnersHistory() {
       const container = document.getElementById('adminWinnersHistory');
+      if (!container) return;
       const curMonth = getMonthKey();
-      const grouped = {};
+      const curYear = getYearKey();
+      const groupedMonths = {};
+      const groupedYears = {};
+
       state.allScores.forEach(entry => {
         const mk = entry.monthKey || getMonthKey(entry.ts || Date.now());
-        if (mk === curMonth) return; // Solo meses cerrados
-        if (!grouped[mk]) grouped[mk] = [];
-        grouped[mk].push(entry);
+        const yk = entry.yearKey || getYearKey(entry.ts || Date.now());
+        if (mk !== curMonth) {
+          if (!groupedMonths[mk]) groupedMonths[mk] = [];
+          groupedMonths[mk].push(entry);
+        }
+        if (yk !== curYear) {
+          if (!groupedYears[yk]) groupedYears[yk] = [];
+          groupedYears[yk].push(entry);
+        }
       });
 
-      const closedMonths = Object.keys(grouped).sort((a, b) => b.localeCompare(a));
-      if (closedMonths.length === 0) {
-        container.innerHTML = `<div class="text-center text-emerald-100/65 py-2">Aún no hay meses cerrados. Cuando cambie el mes, el ganador aparecerá acá automáticamente.</div>`;
+      const closedMonths = Object.keys(groupedMonths).sort((a, b) => b.localeCompare(a));
+      const closedYears = Object.keys(groupedYears).sort((a, b) => b.localeCompare(a));
+
+      if (closedMonths.length === 0 && closedYears.length === 0) {
+        container.innerHTML = `<div class="text-center text-emerald-100/65 py-2">Aún no hay meses ni años cerrados. Cuando cierre el período, el podio (Top 3) aparecerá acá automáticamente.</div>`;
         return;
       }
 
-      container.innerHTML = closedMonths.map(mk => {
-        const sorted = sortRankingEntries(grouped[mk]);
-        const champ = sorted[0];
-        const t = champ.correct > 0 ? `${Number(champ.lastCorrectTime || 0).toFixed(1)}s` : '—';
-        return `
-          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10 last:border-0 last:pb-0">
-            <div>
-              <div class="font-bold text-amber-300">${formatMonthLabel(mk)}</div>
-              <div class="text-[11px] text-white">${champ.name} · ${t} · ${champ.wrong} err.</div>
+      const podiumTexts = {};
+      const renderPeriodBlock = (periodKey, label, entries, badgeClass) => {
+        const top3 = sortRankingEntries(entries).slice(0, 3);
+        const lines = [`🏆 Podio ${label} — Fútbol de Mente`];
+        top3.forEach((p, idx) => {
+          const t = p.correct > 0 ? `${Number(p.lastCorrectTime || 0).toFixed(1)}s` : '—';
+          lines.push(`${idx + 1}° ${p.name}: ${p.correct} ac. (${t}, ${p.wrong} err.)`);
+        });
+        lines.push('https://futboldemente.vercel.app');
+        podiumTexts[periodKey] = lines.join('\n');
+
+        const rowsHtml = top3.map((p, idx) => {
+          const t = p.correct > 0 ? `${Number(p.lastCorrectTime || 0).toFixed(1)}s` : '—';
+          const safeKey = p.docId || `ts_${p.ts}`;
+          const posColors = ['text-amber-300', 'text-slate-200', 'text-orange-300'];
+          const warnHtml = isSuspiciousSpeedScore(p)
+            ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold">⚠ Muy rápido</span>`
+            : '';
+          return `
+            <div class="flex items-center justify-between gap-2 py-1 border-t border-white/10 first:border-t-0">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-black ${posColors[idx] || 'text-white'}">${idx + 1}°</span>
+                  <span class="font-bold text-white truncate">${escapeHtml(p.name)}</span>
+                  ${warnHtml}
+                </div>
+                <div class="text-[11px] text-emerald-100/70">${p.correct} ac. · ${t} · ${p.wrong} err.</div>
+              </div>
+              <button type="button" data-del-hist-score="${escapeHtml(safeKey)}" data-del-hist-ts="${p.ts}" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 transition shrink-0" title="Eliminar puntaje del podio">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
             </div>
-            <span class="px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-300 font-black tabular-nums">${champ.correct}</span>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-xl bg-white/[0.03] border border-white/10 p-2.5 space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-black ${badgeClass} text-[11px] uppercase tracking-wide">${escapeHtml(label)}</div>
+              <button type="button" data-copy-podium="${escapeHtml(periodKey)}" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-bold text-white transition flex items-center gap-1 shrink-0">
+                <i data-lucide="copy" class="w-3 h-3"></i>
+                Copiar podio
+              </button>
+            </div>
+            <div>${rowsHtml}</div>
           </div>
         `;
-      }).join('');
+      };
+
+      const sections = [];
+      if (closedMonths.length > 0) {
+        sections.push(`
+          <div class="space-y-2">
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-200/75">Mensuales cerrados</div>
+            ${closedMonths.map(mk => renderPeriodBlock(`m_${mk}`, formatMonthLabel(mk), groupedMonths[mk], 'text-amber-300')).join('')}
+          </div>
+        `);
+      }
+      if (closedYears.length > 0) {
+        sections.push(`
+          <div class="space-y-2">
+            <div class="text-[10px] font-extrabold uppercase tracking-widest text-emerald-200/75">Anuales cerrados</div>
+            ${closedYears.map(yk => renderPeriodBlock(`y_${yk}`, `Año ${yk}`, groupedYears[yk], 'text-sky-300')).join('')}
+          </div>
+        `);
+      }
+
+      container.innerHTML = sections.join('');
+
+      container.querySelectorAll('[data-copy-podium]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-copy-podium');
+          if (podiumTexts[key]) {
+            copyTextToClipboard(podiumTexts[key], 'Podio copiado');
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-del-hist-score]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const docId = btn.getAttribute('data-del-hist-score');
+          const tsVal = Number(btn.getAttribute('data-del-hist-ts'));
+          state.allScores = state.allScores.filter(item =>
+            (docId && !docId.startsWith('ts_') ? item.docId !== docId : item.ts !== tsVal)
+          );
+          if (docId && !docId.startsWith('ts_') && window.fbBridge && typeof window.fbBridge.deleteScoreById === 'function') {
+            await window.fbBridge.deleteScoreById(docId);
+          }
+          persist();
+          renderRanking();
+          renderAdminWinnersHistory();
+          renderAdminCurrentRanking();
+          refreshIcons();
+          showToast('Puntaje eliminado del historial');
+        });
+      });
     }
 
     function escapeHtml(str) {
@@ -2018,7 +2242,10 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
         return `
           <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10 last:border-0 last:pb-0">
             <div class="min-w-0">
-              <div class="font-bold text-white truncate">${idx + 1}. ${escapeHtml(e.name)}</div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="font-bold text-white truncate">${idx + 1}. ${escapeHtml(e.name)}</span>
+                ${isSuspiciousSpeedScore(e) ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold">⚠ Muy rápido</span>` : ''}
+              </div>
               <div class="text-[11px] text-emerald-100/70">${e.correct} ac. · ${t} · ${e.wrong} err.</div>
             </div>
             <button type="button" data-del-score="${escapeHtml(safeKey)}" data-del-score-ts="${e.ts}" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 transition shrink-0" title="Eliminar puntaje">
@@ -2043,6 +2270,150 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
           showToast('Puntaje eliminado');
         });
       });
+    }
+
+    const reportedSessionIds = new Set();
+    let vbgActiveQuestion = null;
+    let adminCloudReports = [];
+
+    function submitQuestionReport(qObj) {
+      if (!qObj || !qObj.q) return;
+      const key = qObj.id || qObj.q.trim().toLowerCase();
+      if (reportedSessionIds.has(key)) {
+        showToast('Ya reportaste esta pregunta');
+        return;
+      }
+      reportedSessionIds.add(key);
+      const report = {
+        qId: String(qObj.id || ''),
+        docId: String(qObj.docId || ''),
+        qText: String(qObj.q).trim(),
+        cat: String(qObj.cat || ''),
+        level: Number(qObj.level) === 2 ? 2 : 1,
+        answer: String(qObj.answer || ''),
+        isAi: Boolean(qObj.isAi),
+        reportedBy: String(state.playerName || 'Anónimo').slice(0, 32),
+        createdAt: Date.now()
+      };
+      if (!Array.isArray(adminCloudReports)) adminCloudReports = [];
+      adminCloudReports.unshift({ ...report, localOnly: true, reportDocId: `local_${report.createdAt}` });
+      if (window.fbBridge && typeof window.fbBridge.saveReport === 'function') {
+        window.fbBridge.saveReport(report);
+      }
+      showToast('¡Pregunta reportada! Gracias por avisar.');
+    }
+
+    function renderAdminReports() {
+      const container = document.getElementById('adminReportsList');
+      const badge = document.getElementById('adminReportsCountBadge');
+      if (!container) return;
+
+      const list = Array.isArray(adminCloudReports) ? adminCloudReports : [];
+      if (badge) {
+        if (list.length > 0) {
+          badge.textContent = String(list.length);
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+
+      if (list.length === 0) {
+        container.innerHTML = `<div class="text-center text-emerald-100/60 py-1.5">No hay preguntas reportadas pendientes.</div>`;
+        return;
+      }
+
+      // Group duplicate reports for the same question
+      const grouped = new Map();
+      list.forEach(r => {
+        const gKey = (r.qId || r.qText || '').trim().toLowerCase();
+        if (!grouped.has(gKey)) {
+          grouped.set(gKey, { ...r, count: 0, reportDocIds: [] });
+        }
+        const entry = grouped.get(gKey);
+        entry.count += 1;
+        if (r.reportDocId) entry.reportDocIds.push(r.reportDocId);
+        if (!entry.docId && r.docId) entry.docId = r.docId;
+        if ((r.createdAt || 0) > (entry.createdAt || 0)) entry.createdAt = r.createdAt;
+      });
+
+      const items = [...grouped.values()].sort((a, b) => (b.count - a.count) || ((b.createdAt || 0) - (a.createdAt || 0)));
+
+      container.innerHTML = items.map((r, i) => {
+        const catObj = CATEGORIES.find(c => c.id === r.cat);
+        const catLabel = catObj ? catObj.colorName : (r.cat || 'General');
+        const hasCloudDoc = Boolean(r.docId || state.aiQuestions.some(q => q.id === r.qId && q.docId));
+        return `
+          <div class="pb-2 border-b border-white/10 last:border-0 last:pb-0 space-y-1.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-bold">
+                  <span class="text-amber-300">${escapeHtml(catLabel)} · N${r.level || 1}</span>
+                  ${r.count > 1 ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/25 border border-rose-400/50 text-rose-200">×${r.count}</span>` : ''}
+                  ${!r.isAi ? `<span class="px-1.5 py-0.5 rounded bg-white/10 text-slate-300">Base</span>` : `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">IA</span>`}
+                </div>
+                <div class="text-[11px] text-white leading-snug mt-0.5">${escapeHtml(r.qText)}</div>
+                <div class="text-[10px] text-emerald-100/65 mt-0.5">Resp: <span class="text-emerald-200 font-semibold">${escapeHtml(r.answer || '—')}</span> · por ${escapeHtml(r.reportedBy || 'Anónimo')}</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-2">
+              <button type="button" data-dismiss-report="${i}" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 border border-white/15 text-[10px] font-bold text-slate-100 transition">
+                Descartar
+              </button>
+              ${hasCloudDoc ? `<button type="button" data-delete-reported-q="${i}" class="px-2 py-1 rounded-lg bg-rose-500/20 hover:bg-rose-500/35 border border-rose-400/50 text-[10px] font-bold text-rose-200 transition">Borrar pregunta</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-dismiss-report]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const item = items[Number(btn.getAttribute('data-dismiss-report'))];
+          if (!item) return;
+          const idSet = new Set(item.reportDocIds);
+          adminCloudReports = adminCloudReports.filter(r => !idSet.has(r.reportDocId));
+          if (window.fbBridge && typeof window.fbBridge.deleteReportById === 'function') {
+            await Promise.all(item.reportDocIds.filter(id => !String(id).startsWith('local_')).map(id => window.fbBridge.deleteReportById(id)));
+          }
+          renderAdminReports();
+          showToast('Reporte descartado');
+        });
+      });
+
+      container.querySelectorAll('[data-delete-reported-q]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const item = items[Number(btn.getAttribute('data-delete-reported-q'))];
+          if (!item) return;
+          const matchedQ = state.aiQuestions.find(q => (item.docId && q.docId === item.docId) || (item.qId && q.id === item.qId));
+          const qDocId = item.docId || (matchedQ && matchedQ.docId);
+          state.aiQuestions = state.aiQuestions.filter(q => (qDocId ? q.docId !== qDocId : q.id !== item.qId));
+          if (qDocId && window.fbBridge && typeof window.fbBridge.deleteQuestionById === 'function') {
+            await window.fbBridge.deleteQuestionById(qDocId);
+          }
+          const idSet = new Set(item.reportDocIds);
+          adminCloudReports = adminCloudReports.filter(r => !idSet.has(r.reportDocId));
+          if (window.fbBridge && typeof window.fbBridge.deleteReportById === 'function') {
+            await Promise.all(item.reportDocIds.filter(id => !String(id).startsWith('local_')).map(id => window.fbBridge.deleteReportById(id)));
+          }
+          persist();
+          updateModalCounts();
+          renderAdminRecentAiQuestions();
+          renderAdminReports();
+          showToast('Pregunta y reporte eliminados');
+        });
+      });
+    }
+
+    async function refreshAdminReports() {
+      if (window.fbBridge && typeof window.fbBridge.loadReports === 'function') {
+        const cloud = await window.fbBridge.loadReports();
+        if (Array.isArray(cloud)) {
+          const localPending = adminCloudReports.filter(r => r.localOnly);
+          const cloudKeys = new Set(cloud.map(c => `${c.qId}|${c.createdAt}`));
+          adminCloudReports = [...localPending.filter(lp => !cloudKeys.has(`${lp.qId}|${lp.createdAt}`)), ...cloud];
+        }
+      }
+      renderAdminReports();
     }
 
     function renderAdminRecentAiQuestions() {
@@ -2125,6 +2496,8 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       confirmWipeAnnual = false;
       document.getElementById('resetMonthlyRankBtn').textContent = 'Borrar mes actual';
       document.getElementById('resetAnnualRankBtn').textContent = 'Borrar año actual';
+      renderAdminReports();
+      refreshAdminReports();
       renderAdminWinnersHistory();
       renderAdminCurrentRanking();
       renderAdminRecentAiQuestions();
@@ -2263,6 +2636,73 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       persist();
       generateFullBatchWithAI(document.getElementById('generateCategorySelect').value, false);
     });
+
+    document.getElementById('shareSpeedResultBtn').addEventListener('click', async () => {
+      const unit = speedCorrect === 1 ? 'acierto' : 'aciertos';
+      const shareText = `¡Hice ${speedCorrect} ${unit} en Fútbol de Mente! ¿Te animás a superarme? https://futboldemente.vercel.app`;
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Fútbol de Mente', text: shareText });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyTextToClipboard(shareText, 'Resultado copiado para compartir');
+    });
+
+    const forceRefreshBtn = document.getElementById('forceRefreshQuestionsBtn');
+    if (forceRefreshBtn) {
+      forceRefreshBtn.addEventListener('click', async () => {
+        if (!window.fbBridge || typeof window.fbBridge.forceRefreshQuestions !== 'function') {
+          showAiFeedback('Sin conexión a la nube en este momento.', true);
+          return;
+        }
+        const origHtml = forceRefreshBtn.innerHTML;
+        forceRefreshBtn.disabled = true;
+        forceRefreshBtn.textContent = 'Actualizando...';
+        try {
+          await window.fbBridge.forceRefreshQuestions();
+          updateModalCounts();
+          renderAdminRecentAiQuestions();
+          refreshIcons();
+          showAiFeedback('Banco de preguntas actualizado desde la nube.', false);
+        } catch (err) {
+          console.error(err);
+          showAiFeedback('Error al actualizar el banco desde la nube.', true);
+        } finally {
+          forceRefreshBtn.disabled = false;
+          forceRefreshBtn.innerHTML = origHtml;
+          refreshIcons();
+        }
+      });
+    }
+
+    const reportSpeedBtn = document.getElementById('reportSpeedQBtn');
+    if (reportSpeedBtn) {
+      reportSpeedBtn.addEventListener('click', () => {
+        if (typeof speedQuestion !== 'undefined' && speedQuestion) submitQuestionReport(speedQuestion);
+      });
+    }
+    const reportBoardBtn = document.getElementById('reportBoardQBtn');
+    if (reportBoardBtn) {
+      reportBoardBtn.addEventListener('click', () => {
+        if (typeof currentQuestion !== 'undefined' && currentQuestion) submitQuestionReport(currentQuestion);
+      });
+    }
+    const reportVbgBtn = document.getElementById('reportVbgQBtn');
+    if (reportVbgBtn) {
+      reportVbgBtn.addEventListener('click', () => {
+        if (vbgActiveQuestion) submitQuestionReport(vbgActiveQuestion);
+      });
+    }
+    const refreshReportsBtn = document.getElementById('refreshReportsBtn');
+    if (refreshReportsBtn) {
+      refreshReportsBtn.addEventListener('click', async () => {
+        await refreshAdminReports();
+        showToast('Reportes actualizados');
+      });
+    }
 
     document.getElementById('resetSeenBtn').addEventListener('click', () => {
       state.seenIds = [];
@@ -2541,18 +2981,32 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
         `;
       }
 
-            function pickVbgQuestion(catId) {
+      function pickVbgQuestion(catId) {
         const lvl = vbgDifficulty === '1' ? 1 : vbgDifficulty === '2' ? 2 : null;
         let pool = getAllQuestions().filter(q => (!catId || q.cat === catId) && (lvl === null || getQuestionLevel(q) === lvl));
         if (pool.length === 0) pool = getAllQuestions().filter(q => !catId || q.cat === catId);
         if (pool.length === 0) pool = getAllQuestions();
-        let fresh = pool.filter(q => !vbgUsedIds.has(q.id));
+
+        const seenSet = new Set(Array.isArray(state.seenIds) ? state.seenIds : []);
+        let fresh = pool.filter(q => !seenSet.has(q.id) && !vbgUsedIds.has(q.id));
         if (fresh.length === 0) {
+          const poolIds = new Set(pool.map(q => q.id));
+          state.seenIds = (Array.isArray(state.seenIds) ? state.seenIds : []).filter(id => !poolIds.has(id));
           pool.forEach(q => vbgUsedIds.delete(q.id));
           fresh = pool;
         }
-        const picked = fresh[Math.floor(Math.random() * fresh.length)];
+
+        // Priorizar preguntas nuevas de la nube / IA antes de caer en las base
+        const freshAi = fresh.filter(q => q.isAi);
+        const candidates = freshAi.length > 0 ? freshAi : fresh;
+        const picked = candidates[Math.floor(Math.random() * candidates.length)];
+
         vbgUsedIds.add(picked.id);
+        if (!Array.isArray(state.seenIds)) state.seenIds = [];
+        if (!state.seenIds.includes(picked.id)) {
+          state.seenIds.push(picked.id);
+          persist();
+        }
         return picked;
       }
 
@@ -2577,6 +3031,7 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       function openVbgQuestion(mode, catId, specialNoteText) {
         const player = vbgPlayers[vbgTurnIdx];
         const qObj = pickVbgQuestion(catId);
+        vbgActiveQuestion = qObj;
         const catObj = CATEGORIES.find(c => c.id === qObj.cat);
 
         document.getElementById('vbgQPlayerDot').setAttribute('fill', player.color);
@@ -3026,6 +3481,45 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       window.fbBridge.saveBoardGameEnabled = async (enabled) => {
         try {
           await setDoc(doc(db, 'config', 'app'), { boardGameEnabled: Boolean(enabled), updatedAt: Date.now() }, { merge: true });
+        } catch (e) {}
+      };
+
+      window.fbBridge.saveReport = async (reportObj) => {
+        try {
+          if (!reportObj) return;
+          await addDoc(collection(db, 'reports'), reportObj);
+        } catch (e) {}
+      };
+
+      window.fbBridge.loadReports = async () => {
+        try {
+          const snap = await getDocs(collection(db, 'reports'));
+          const out = [];
+          snap.forEach(d => {
+            const data = d.data();
+            if (!data || !data.qText) return;
+            out.push({
+              reportDocId: d.id,
+              qId: String(data.qId || ''),
+              docId: String(data.docId || ''),
+              qText: String(data.qText),
+              cat: String(data.cat || ''),
+              level: Number(data.level) === 2 ? 2 : 1,
+              answer: String(data.answer || ''),
+              isAi: Boolean(data.isAi),
+              reportedBy: String(data.reportedBy || 'Anónimo'),
+              createdAt: Number(data.createdAt || 0)
+            });
+          });
+          return out;
+        } catch (e) {
+          return [];
+        }
+      };
+
+      window.fbBridge.deleteReportById = async (reportDocId) => {
+        try {
+          if (reportDocId) await deleteDoc(doc(db, 'reports', reportDocId));
         } catch (e) {}
       };
 
