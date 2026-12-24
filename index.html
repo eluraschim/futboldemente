@@ -153,7 +153,7 @@
       <!-- Top Controls Strip (Selector + Sound + Google on the same line) -->
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-none">
-          <nav id="modeSelectorNav" class="flex items-center gap-1 p-1 rounded-2xl bg-[#040b07]/90 border border-white/15 flex-1 sm:flex-none">
+          <nav id="modeSelectorNav" class="hidden flex items-center gap-1 p-1 rounded-2xl bg-[#040b07]/90 border border-white/15 flex-1 sm:flex-none">
             <button id="tabSpeedBtn" type="button" class="nav-tab nav-tab-active flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap">
               <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
               Supervivencia
@@ -175,7 +175,7 @@
             <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
             <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
           </svg>
-          <span id="authBtnLabel" class="hidden sm:inline">Entrar</span>
+          <span id="authBtnLabel" class="inline max-w-[96px] sm:max-w-[160px] truncate">Entrar</span>
         </button>
       </div>
 
@@ -978,7 +978,7 @@
       { id: 'm4', cat: 'mundiales', level: 1, q: '¿Quién anotó el gol decisivo para Argentina en los penales finales de Qatar 2022?', options: ['Gonzalo Montiel', 'Lionel Messi', 'Paulo Dybala', 'Leandro Paredes'], answer: 'Gonzalo Montiel', exp: 'Gonzalo Montiel convirtió el cuarto penal de la serie ante Francia en Lusail.' },
       { id: 'm5', cat: 'mundiales', level: 1, q: '¿Qué país organizó y ganó el Mundial de 1966?', options: ['Inglaterra', 'Alemania Occidental', 'Francia', 'Suecia'], answer: 'Inglaterra', exp: 'Inglaterra levantó su única Copa del Mundo venciendo 4-2 a Alemania Occidental en Wembley.' },
       { id: 'm6', cat: 'mundiales', level: 1, q: '¿Cuál fue el único país africano en llegar a semifinales de un Mundial hasta 2022?', options: ['Marruecos', 'Senegal', 'Ghana', 'Camerún'], answer: 'Marruecos', exp: 'Marruecos alcanzó las semifinales en Qatar 2022 tras eliminar a España y Portugal.' },
-      { id: 'm7', cat: 'mundiales', level: 1, q: '¿Qué delantero alemán es el máximo goleador histórico de los Mundiales masculinos?', options: ['Miroslav Klose', 'Gerd Müller', 'Ronaldo Nazário', 'Thomas Müller'], answer: 'Miroslav Klose', exp: 'Klose convirtió 16 goles en 4 Mundiales (2002, 2006, 2010 y 2014).' },
+      { id: 'm7', cat: 'mundiales', level: 1, q: '¿Quién es el máximo goleador histórico de los Mundiales masculinos tras el Mundial 2026?', options: ['Kylian Mbappé', 'Lionel Messi', 'Miroslav Klose', 'Ronaldo Nazário'], answer: 'Kylian Mbappé', exp: 'Mbappé lidera con 22 goles en 3 Mundiales (2018, 2022 y 2026), seguido por Messi (21) y Klose (16).' },
       { id: 'm8', cat: 'mundiales', level: 1, q: '¿Qué selección ganó las dos primeras ediciones del Mundial (1930 y 1934)?', options: ['Uruguay en 1930 e Italia en 1934', 'Uruguay ambas', 'Italia ambas', 'Brasil en 1930 y Argentina en 1934'], answer: 'Uruguay en 1930 e Italia en 1934', exp: 'Uruguay ganó la inaugural de 1930 e Italia se coronó en 1934 y repitió en 1938.' },
       { id: 'm9', cat: 'mundiales', level: 1, q: '¿Contra qué rival anotó Andrés Iniesta el gol del título de España en 2010?', options: ['Países Bajos', 'Alemania', 'Portugal', 'Paraguay'], answer: 'Países Bajos', exp: 'Iniesta marcó en el minuto 116 del tiempo extra en Johannesburgo.' },
       { id: 'm10', cat: 'mundiales', level: 1, q: '¿Qué entrenador ganó la Copa del Mundo en 1978 con la Selección Argentina?', options: ['César Luis Menotti', 'Carlos Bilardo', 'Lionel Scaloni', 'Alfio Basile'], answer: 'César Luis Menotti', exp: 'El "Flaco" Menotti condujo a Argentina a su primera estrella en 1978.' },
@@ -1043,7 +1043,7 @@
       { id: 'u4', cat: 'curiosidades', level: 1, q: '¿Qué curioso récord logró el arquero paraguayo José Luis Chilavert?', options: ['Fue el único arquero en hacer un hat-trick', 'Atajó 5 penales en una final', 'Jugó hasta los 50 años', 'Ganó un Balón de Oro'], answer: 'Fue el único arquero en hacer un hat-trick', exp: 'Anotó tres goles de penal con Vélez frente a Ferro en noviembre de 1999.' },
       { id: 'u5', cat: 'curiosidades', level: 1, q: '¿Qué jugador metió 91 goles en un solo año calendario (2012)?', options: ['Lionel Messi', 'Gerd Müller', 'Cristiano Ronaldo', 'Robert Lewandowski'], answer: 'Lionel Messi', exp: 'Superó el histórico récord de 85 goles de Gerd Müller en un año.' },
       { id: 'u6', cat: 'curiosidades', level: 1, q: '¿Por qué motivo el gol de córner se llama "gol olímpico"?', options: ['Se lo convirtió Argentina a Uruguay, campeón olímpico', 'Lo inventaron en Grecia', 'Se anotó en los Juegos de 1900', 'Lo bautizó la FIFA en Lausana'], answer: 'Se lo convirtió Argentina a Uruguay, campeón olímpico', exp: 'Cesáreo Onzari lo anotó en 1924 frente al flamante campeón olímpico.' },
-      { id: 'u7', cat: 'curiosidades', level: 1, q: '¿Qué país ganó la Copa del Mundo en un continente ajeno siendo Brasil en 1958?', options: ['Brasil fue el primero en lograrlo', 'Alemania ya lo había hecho', 'Uruguay lo hizo en 1950', 'Italia lo hizo en 1938'], answer: 'Brasil fue el primero en lograrlo', exp: 'Brasil 1958 en Suecia fue la primera selección en campeonar fuera de su continente.' },
+      { id: 'u7', cat: 'curiosidades', level: 1, q: '¿Qué selección fue la primera en ganar una Copa del Mundo fuera de su propio continente?', options: ['Brasil', 'Alemania', 'Uruguay', 'Italia'], answer: 'Brasil', exp: 'Brasil en Suecia 1958 fue la primera selección en consagrarse campeona fuera de su continente.' },
       { id: 'u8', cat: 'curiosidades', level: 1, q: '¿Cómo se llama el trofeo que recibe el campeón de la UEFA Champions League?', options: ['La Orejona', 'La Jules Rimet', 'La Copa de Plata', 'El Escudo de Oro'], answer: 'La Orejona', exp: 'Recibe ese apodo popular por el gran tamaño de sus asas laterales.' },
       { id: 'u9', cat: 'curiosidades', level: 1, q: '¿Qué futbolista ganó la Champions League con tres clubes distintos (Ajax, Real Madrid y Milan)?', options: ['Clarence Seedorf', 'Zlatan Ibrahimović', 'Samuel Eto’o', 'Arjen Robben'], answer: 'Clarence Seedorf', exp: 'Es un récord único en la historia de la competencia europea.' },
       { id: 'u10', cat: 'curiosidades', level: 1, q: '¿Qué selección tiene el apodo "La Furia Roja"?', options: ['España', 'Chile', 'Bélgica', 'Dinamarca'], answer: 'España', exp: 'Mientras que a Chile se la conoce como "La Roja" y a Bélgica como "Los Diablos Rojos".' },
@@ -1146,7 +1146,7 @@
       aiCustomPrompt: typeof saved.aiCustomPrompt === 'string' ? saved.aiCustomPrompt : '',
       soundOn: saved.soundOn !== false,
       lastQuestionsSync: Number(saved.lastQuestionsSync) || 0,
-      boardGameEnabled: saved.boardGameEnabled !== false
+      boardGameEnabled: saved.boardGameEnabled === true
     };
 
     let activeRankingView = 'monthly'; // 'monthly' | 'annual'
