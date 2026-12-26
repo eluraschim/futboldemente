@@ -1,7 +1,7 @@
 import admin from 'firebase-admin';
 
-const MAX_QUESTIONS = 4000; // Tope total de preguntas en Firestore
-const PER_CATEGORY = 10;    // Candidatas por categoría en cada corrida
+const MAX_QUESTIONS = 400; // Tope total de preguntas en Firestore
+const PER_CATEGORY = 10;   // Candidatas por categoría en cada corrida
 const MODEL = 'gemini-3.5-flash-lite';
 
 const CATEGORIES = [
@@ -23,7 +23,7 @@ function getDb() {
   return admin.firestore();
 }
 
-async function callGemini(apiKey, prompt) {
+async function callGemini(apiKey, prompt, temperature = 0.9) {
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${encodeURIComponent(apiKey)}`,
     {
@@ -31,7 +31,10 @@ async function callGemini(apiKey, prompt) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { responseMimeType: 'application/json' }
+        generationConfig: {
+          temperature,
+          responseMimeType: 'application/json'
+        }
       })
     }
   );
@@ -39,7 +42,7 @@ async function callGemini(apiKey, prompt) {
   const data = await res.json();
   const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
   try {
-    return JSON.parse(rawText);
+    return JSON.parse(rawText.replace(/```json|```/g, '').trim());
   } catch {
     return null;
   }
@@ -59,16 +62,25 @@ export default async function handler(req, res) {
   try {
     const db = getDb();
 
-    // Lee preguntas existentes con su fecha para evitar duplicados y poder reciclar las más viejas
-    const existingSnap = await db.collection('questions').select('q', 'createdAt').get();
+    // Lee preguntas existentes (categoría, texto y fecha) para evitar duplicados antes y después de generar
+    const existingSnap = await db.collection('questions').select('cat', 'q', 'createdAt').get();
     const existingSet = new Set();
+    const existingByCat = new Map();
     const existingDocs = [];
 
     existingSnap.forEach((doc) => {
       const data = doc.data();
-      if (typeof data?.q === 'string') {
-        existingSet.add(data.q.trim().toLowerCase());
+      const qText = typeof data?.q === 'string' ? data.q.trim() : '';
+      const catId = typeof data?.cat === 'string' ? data.cat : '';
+
+      if (qText) {
+        existingSet.add(qText.toLowerCase());
+        if (catId) {
+          if (!existingByCat.has(catId)) existingByCat.set(catId, []);
+          existingByCat.get(catId).push(qText);
+        }
       }
+
       existingDocs.push({
         id: doc.id,
         createdAt: Number(data?.createdAt || 0)
@@ -80,7 +92,14 @@ export default async function handler(req, res) {
     let rejected = 0;
 
     for (const cat of CATEGORIES) {
-      // Paso 1: Generar candidatas
+      // Muestra de hasta 40 preguntas existentes de esta misma categoría para que Gemini las evite antes de generar
+      const catList = existingByCat.get(cat.id) || [];
+      const avoidSample = catList.slice(-40).join(' | ');
+      const avoidBlock = avoidSample
+        ? `\nNO repitas ni parafrasees estas preguntas ya existentes en la categoría: ${avoidSample}`
+        : '';
+
+      // Paso 1: Generar candidatas (temperature: 0.9)
       const genPrompt = `Generá exactamente ${PER_CATEGORY} preguntas de trivia de fútbol en español rioplatense para la categoría "${cat.name}".
 Devolvé SOLO un JSON array válido (sin markdown ni texto extra) donde cada objeto tenga:
 - "q": pregunta clara y verificable
@@ -88,13 +107,16 @@ Devolvé SOLO un JSON array válido (sin markdown ni texto extra) donde cada obj
 - "answer": string que coincida exactamente con una de las 4 opciones
 - "exp": explicación breve (1 oración)
 - "level": 1 (clásica) o 2 (difícil)
-Evitá preguntas ambiguas, polémicas, muy recientes sin certeza o que admitan más de una respuesta correcta.`;
+Evitá preguntas ambiguas, polémicas, muy recientes sin certeza o que admitan más de una respuesta correcta.${avoidBlock}`;
 
-      const items = await callGemini(apiKey, genPrompt);
+      const items = await callGemini(apiKey, genPrompt, 0.9);
       if (!Array.isArray(items)) continue;
 
       // Filtrado estructural y de duplicados antes del doble chequeo
-      const candidates = items.filter((item) => {
+      const candidates = [];
+      const seenBatch = new Set();
+
+      for (const item of items) {
         if (
           !item ||
           typeof item.q !== 'string' ||
@@ -102,19 +124,22 @@ Evitá preguntas ambiguas, polémicas, muy recientes sin certeza o que admitan m
           item.options.length !== 4 ||
           !item.options.includes(item.answer)
         ) {
-          return false;
+          continue;
         }
         const uniqueOpts = new Set(item.options.map((o) => String(o).trim().toLowerCase()));
-        if (uniqueOpts.size !== 4) return false;
+        if (uniqueOpts.size !== 4) continue;
 
         const norm = item.q.trim().toLowerCase();
-        return !existingSet.has(norm);
-      });
+        if (existingSet.has(norm) || seenBatch.has(norm)) continue;
+
+        seenBatch.add(norm);
+        candidates.push(item);
+      }
 
       if (candidates.length === 0) continue;
       generated += candidates.length;
 
-      // Paso 2: Doble chequeo estricto
+      // Paso 2: Doble chequeo estricto (temperature: 0.1)
       const reviewPayload = candidates.map((c, idx) => ({
         index: idx,
         q: c.q.trim(),
@@ -138,7 +163,7 @@ donde "approved" contiene únicamente los números "index" aprobados.
 Preguntas a revisar:
 ${JSON.stringify(reviewPayload)}`;
 
-      const reviewResult = await callGemini(apiKey, verifyPrompt);
+      const reviewResult = await callGemini(apiKey, verifyPrompt, 0.1);
       const approvedIndices = new Set(
         Array.isArray(reviewResult?.approved)
           ? reviewResult.approved.map((n) => Number(n)).filter((n) => Number.isInteger(n))
@@ -169,11 +194,13 @@ ${JSON.stringify(reviewPayload)}`;
 
         await db.collection('questions').add(docData);
         existingSet.add(norm);
+        if (!existingByCat.has(cat.id)) existingByCat.set(cat.id, []);
+        existingByCat.get(cat.id).push(item.q.trim());
         saved.push(docData.id);
       }
     }
 
-    // Reciclado: si el total supera MAX_QUESTIONS, borra las más viejas
+    // Reciclado: si el total supera MAX_QUESTIONS (400), borra las más viejas
     let deleted = 0;
     const totalAfter = existingDocs.length + saved.length;
     const toDeleteCount = Math.min(totalAfter - MAX_QUESTIONS, existingDocs.length);
