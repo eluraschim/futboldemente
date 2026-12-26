@@ -1187,7 +1187,8 @@
     let speedCorrect = 0;
     let speedWrong = 0;
     let speedTotalAnswered = 0;
-    let speedPool = [];
+    let speedCatBag = [];
+    let speedLastCatId = null;
     let speedQuestion = null;
     let speedOptions = [];
     let speedLocked = false;
@@ -1256,6 +1257,12 @@
     // =========================================================================
     function getAllQuestions() {
       return [...BASE_QUESTIONS, ...state.aiQuestions];
+    }
+
+    function pruneSeenIds() {
+      if (!Array.isArray(state.seenIds) || state.seenIds.length === 0) return;
+      const validIds = new Set(getAllQuestions().map(q => q.id));
+      state.seenIds = state.seenIds.filter(id => validIds.has(id));
     }
 
     function getQuestionLevel(q) {
@@ -1408,7 +1415,9 @@
       speedWrong = 0;
       speedTotalAnswered = 0;
       speedLocked = false;
-      speedPool = shuffleArray(getAllQuestions());
+      pruneSeenIds();
+      speedCatBag = [];
+      speedLastCatId = null;
 
       document.getElementById('speedScoreVal').textContent = '0';
       updateTimerUI();
@@ -1438,11 +1447,42 @@
       }
     }
 
-    function loadNextSpeedQuestion() {
-      if (speedPool.length === 0) {
-        speedPool = shuffleArray(getAllQuestions());
+    function pickNextSpeedQuestion() {
+      if (speedCatBag.length === 0) {
+        speedCatBag = shuffleArray(CATEGORIES.map(c => c.id));
+        if (speedCatBag.length > 1 && speedCatBag[speedCatBag.length - 1] === speedLastCatId) {
+          const lastIdx = speedCatBag.length - 1;
+          [speedCatBag[0], speedCatBag[lastIdx]] = [speedCatBag[lastIdx], speedCatBag[0]];
+        }
       }
-      speedQuestion = speedPool.pop();
+      const nextCatId = speedCatBag.pop();
+      speedLastCatId = nextCatId;
+
+      let pool = getAllQuestions().filter(q => q.cat === nextCatId);
+      if (pool.length === 0) pool = getAllQuestions();
+
+      const seenSet = new Set(Array.isArray(state.seenIds) ? state.seenIds : []);
+      let fresh = pool.filter(q => !seenSet.has(q.id));
+      if (fresh.length === 0) {
+        const poolIds = new Set(pool.map(q => q.id));
+        state.seenIds = (Array.isArray(state.seenIds) ? state.seenIds : []).filter(id => !poolIds.has(id));
+        fresh = pool;
+      }
+
+      const freshAi = fresh.filter(q => q.isAi);
+      const candidates = freshAi.length > 0 ? freshAi : fresh;
+      const picked = candidates[Math.floor(Math.random() * candidates.length)];
+
+      if (!Array.isArray(state.seenIds)) state.seenIds = [];
+      if (!state.seenIds.includes(picked.id)) {
+        state.seenIds.push(picked.id);
+        persist();
+      }
+      return picked;
+    }
+
+    function loadNextSpeedQuestion() {
+      speedQuestion = pickNextSpeedQuestion();
       speedOptions = shuffleArray(speedQuestion.options);
       speedLocked = false;
 
@@ -1778,7 +1818,13 @@
           ? 'Todas las 10 preguntas deben ser NIVEL 1 (CLÁSICO / ACCESIBLE).'
           : 'Mezclá 5 preguntas de NIVEL 1 (clásico) y 5 preguntas de NIVEL 2 (exigente/experto), indicando "level": 1 o 2.';
       const customBlock = customNote ? `\nInstrucciones adicionales del usuario (respetalas): ${customNote}` : '';
-      const avoidSample = [...existingSet].slice(-25).join(' | ');
+      const catExisting = getAllQuestions()
+        .filter(q => q.cat === catObj.id)
+        .map(q => q.q.trim())
+        .slice(-40);
+      const avoidSample = catExisting.length > 0
+        ? catExisting.join(' | ')
+        : [...existingSet].slice(-25).join(' | ');
 
       const prompt = `Sos un experto en trivia de fútbol para un juego en español rioplatense (Argentina).
 Generá exactamente 10 preguntas NUEVAS y distintas para la categoría "${catObj.name}" (${catObj.desc}).
@@ -3526,6 +3572,7 @@ ${JSON.stringify(verifyInput)}`;
             state.aiQuestions = cloudList;
           }
           state.lastQuestionsSync = now;
+          pruneSeenIds();
           persist();
           updateModalCounts();
         } catch (err) {
