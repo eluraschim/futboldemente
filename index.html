@@ -32,58 +32,64 @@
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: var(--stadium-dark);
+      background-color: #06130d;
       background-image:
-        radial-gradient(ellipse at 18% 0%, rgba(0, 146, 70, 0.42), transparent 46%),
-        radial-gradient(ellipse at 82% 2%, rgba(206, 43, 55, 0.40), transparent 46%),
-        linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+        radial-gradient(ellipse at 50% -10%, rgba(16, 185, 129, 0.28), transparent 55%),
+        radial-gradient(ellipse at 15% 15%, rgba(234, 179, 8, 0.12), transparent 40%),
+        radial-gradient(ellipse at 85% 15%, rgba(16, 185, 129, 0.14), transparent 40%),
+        linear-gradient(180deg, #071911 0%, #050d09 100%);
       min-height: 100vh;
     }
 
-    /* Heavy Green + Red with minimal White hairline */
+    /* Estadio Nocturno (Opción A1) accents */
     .tricolor-bar {
-      height: 6px;
+      height: 4px;
       width: 100%;
-      background: linear-gradient(90deg, #009246 0%, #009246 47%, #f8fafc 47%, #f8fafc 53%, #ce2b37 53%, #ce2b37 100%);
+      background: linear-gradient(90deg, #10b981 0%, #eab308 50%, #10b981 100%);
     }
 
     .tricolor-pill {
-      background: linear-gradient(90deg, #009246 0%, #009246 46%, #f8fafc 46%, #f8fafc 54%, #ce2b37 54%, #ce2b37 100%);
+      background: linear-gradient(90deg, #10b981 0%, #facc15 55%, #f59e0b 100%);
     }
 
-    /* Retro '90s TV Broadcast Scoreboard Masthead */
+    /* Estadio Nocturno Clean Header Banner */
     .scoreboard-masthead {
-      background: linear-gradient(135deg, rgba(0, 110, 52, 0.92) 0%, rgba(10, 22, 16, 0.96) 46%, rgba(10, 22, 16, 0.96) 54%, rgba(168, 28, 39, 0.92) 100%);
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      background: radial-gradient(ellipse at 50% 0%, rgba(16, 185, 129, 0.22), transparent 68%), rgba(9, 22, 17, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 20px 48px -18px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
       position: relative;
       overflow: hidden;
     }
 
     .scoreboard-title {
       font-weight: 900;
-      font-style: italic;
       text-transform: uppercase;
-      letter-spacing: -0.03em;
-      line-height: 0.95;
-      text-shadow: 3px 4px 0 rgba(0, 0, 0, 0.55);
+      letter-spacing: -0.02em;
+      line-height: 0.98;
+      text-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
     }
 
     .skew-tag {
-      transform: skewX(-10deg);
+      transform: none;
     }
 
     .skew-tag > span {
       display: inline-block;
-      transform: skewX(10deg);
+      transform: none;
     }
 
     .italia-card {
-      background: rgba(11, 26, 19, 0.88);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      backdrop-filter: blur(8px);
+      background: rgba(10, 23, 18, 0.84);
+      border: 1px solid rgba(167, 243, 208, 0.11);
+      box-shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(12px);
+    }
+
+    .night-ring {
+      background: radial-gradient(circle at 50% 50%, rgba(234, 179, 8, 0.18) 0%, rgba(6, 19, 13, 0.92) 72%);
+      border: 4px solid rgba(250, 204, 21, 0.92);
+      box-shadow: 0 0 36px -6px rgba(250, 204, 21, 0.5), inset 0 0 24px rgba(250, 204, 21, 0.18);
     }
 
     .category-card {
@@ -166,6 +172,10 @@
           <button id="soundToggleBtn" type="button" title="Activar/Silenciar sonido" class="p-2.5 rounded-xl bg-[#0d1d15] border border-white/15 hover:border-emerald-400/60 text-slate-200 hover:text-white transition shrink-0">
             <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4"></i>
           </button>
+          <button id="openRulesBtn" type="button" title="Cómo jugar y reglas" class="px-3 py-2 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/50 text-amber-200 text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 whitespace-nowrap">
+            <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+            Reglas
+          </button>
         </div>
 
         <button id="googleAuthBtn" type="button" class="px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-[#07120c] text-xs font-extrabold transition flex items-center gap-1.5 shadow shrink-0">
@@ -179,15 +189,11 @@
         </button>
       </div>
 
-      <!-- Bold Retro '90s TV Scoreboard Title Banner -->
-      <button id="brandHomeBtn" type="button" class="w-full scoreboard-masthead rounded-2xl sm:rounded-3xl px-6 py-5 sm:px-8 sm:py-6 flex items-center justify-center text-center group focus:outline-none">
-        <!-- Left Green diagonal stripe -->
-        <div class="absolute left-0 top-0 bottom-0 w-2.5 sm:w-3.5 bg-[#009246]"></div>
-        <!-- Right Red diagonal stripe -->
-        <div class="absolute right-0 top-0 bottom-0 w-2.5 sm:w-3.5 bg-[#ce2b37]"></div>
-
+      <!-- Estadio Nocturno Clean Title Banner -->
+      <button id="brandHomeBtn" type="button" class="w-full scoreboard-masthead rounded-3xl px-6 py-5 sm:px-8 sm:py-6 flex items-center justify-center text-center group focus:outline-none">
+        <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400/70 to-transparent"></div>
         <h1 class="scoreboard-title text-3xl sm:text-5xl md:text-6xl text-white px-2">
-          Fútbol de Mente
+          Fútbol <span class="text-amber-300">de Mente</span>
         </h1>
       </button>
     </header>
@@ -199,45 +205,30 @@
       <!-- VIEW 1: DESAFÍO 1 MINUTO (PRINCIPAL)                             -->
       <!-- ================================================================ -->
       <section id="speedHomeView" class="space-y-6 animate-pop">
-        <!-- Hero Challenge Card -->
-        <div class="italia-card rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-          <div class="absolute top-0 left-0 right-0 h-1.5 tricolor-pill"></div>
-          <div class="grid grid-cols-1 lg:grid-cols-5 gap-6 items-center">
-            <div class="lg:col-span-3 space-y-4">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ce2b37]/25 border border-[#ce2b37]/60 text-rose-200 text-xs font-extrabold uppercase tracking-wider">
-                <i data-lucide="flame" class="w-3.5 h-3.5 text-amber-400"></i>
-                Modo Ranking · Supervivencia
-              </div>
-              <h2 class="text-2xl sm:text-4xl font-black text-white leading-tight uppercase tracking-tight">
-                30 segundos y seguí vivo
-              </h2>
-              <p class="text-sm sm:text-base text-slate-100/85 leading-relaxed">
-                Cada acierto suma tiempo hasta un tope de <strong class="text-white">60''</strong>:
-                <span class="inline-block ml-1 px-2 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 font-bold text-xs">1-20: +3''</span>
-                <span class="inline-block ml-1 px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/40 text-amber-300 font-bold text-xs">21-40: +2''</span>
-                <span class="inline-block ml-1 px-2 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300 font-bold text-xs">41+: +1''</span>
-              </p>
+        <!-- Hero Challenge Card (Estadio Nocturno A1) -->
+        <div class="italia-card rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden max-w-xl mx-auto text-center space-y-5">
+          <div class="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-500"></div>
 
-              <!-- Player Name & Start CTA -->
-              <div class="flex flex-col sm:flex-row gap-3 pt-1">
-                <input id="playerNameInput" type="text" maxlength="22" placeholder="Tu nombre o apodo..."
-                  class="flex-1 px-4 py-3.5 rounded-2xl bg-[#060f0a] border border-white/20 focus:border-amber-400 focus:outline-none text-white placeholder-slate-400 font-semibold text-sm sm:text-base" />
-                <button id="startSpeedBtn" type="button" class="px-7 py-3.5 rounded-2xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase tracking-wide text-sm sm:text-base shadow-lg shadow-emerald-950/60 transition active:scale-[0.98] flex items-center justify-center gap-2 shrink-0">
-                  <i data-lucide="play" class="w-5 h-5 fill-current"></i>
-                  ¡Arrancar!
-                </button>
-              </div>
+          <!-- Glowing 60'' Ring -->
+          <div class="flex justify-center pt-1">
+            <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full night-ring flex flex-col items-center justify-center">
+              <span class="text-4xl sm:text-5xl font-black text-amber-300 tracking-tighter leading-none tabular-nums">60''</span>
+              <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-200/80 mt-1">Supervivencia</span>
             </div>
+          </div>
 
-            <!-- Graphic 30'' Survival Medallion -->
-            <div class="lg:col-span-2 flex justify-center">
-              <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gradient-to-br from-[#006631] via-[#0b1610] to-[#9b1c26] border-4 border-amber-400/90 shadow-2xl flex flex-col items-center justify-center relative overflow-hidden">
-                <div class="w-full h-2 tricolor-pill absolute top-8 opacity-90"></div>
-                <span class="text-5xl sm:text-6xl font-black text-white tracking-tighter leading-none">30''</span>
-                <span class="text-[11px] font-extrabold uppercase tracking-[0.18em] text-amber-300 mt-1">TOPE 60''</span>
-                <div class="w-full h-2 tricolor-pill absolute bottom-8 opacity-90"></div>
-              </div>
-            </div>
+          <p class="text-xs sm:text-sm text-emerald-100/75 max-w-sm mx-auto leading-relaxed">
+            Respondé rápido, sumá rachas y definí en los minijuegos para pelear el ranking mensual y anual.
+          </p>
+
+          <!-- Player Name & Start CTA -->
+          <div class="space-y-3 pt-1">
+            <input id="playerNameInput" type="text" maxlength="22" placeholder="Ingresá tu apodo..."
+              class="w-full px-4 py-3.5 rounded-2xl bg-[#040d09]/90 border border-white/15 focus:border-amber-400 focus:outline-none text-white placeholder-slate-400 font-semibold text-sm sm:text-base text-center transition" />
+            <button id="startSpeedBtn" type="button" class="w-full py-4 px-7 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-[#04140c] font-black uppercase tracking-wide text-base sm:text-lg shadow-lg shadow-emerald-950/70 transition active:scale-[0.98] flex items-center justify-center gap-2">
+              <i data-lucide="play" class="w-5 h-5 fill-current"></i>
+              ¡Arrancar!
+            </button>
           </div>
         </div>
 
@@ -280,7 +271,8 @@
             </div>
           </div>
 
-          <div class="flex items-center gap-4">
+          <div class="flex items-center gap-3 sm:gap-4">
+            <span id="speedStreakBadge" class="hidden text-xs font-black px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-200 whitespace-nowrap"></span>
             <div class="text-right">
               <div id="speedScoreVal" class="text-2xl sm:text-3xl font-black text-white tabular-nums leading-none">0</div>
               <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Aciertos</div>
@@ -291,15 +283,26 @@
           </div>
         </div>
 
+        <!-- Non-blocking Live Milestone Pill -->
+        <div id="speedLiveMilestone" class="hidden text-center animate-pop">
+          <span id="speedLiveMilestoneText" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/70 text-amber-200 text-xs font-black uppercase tracking-wide shadow"></span>
+        </div>
+
         <!-- Question Card -->
-        <div class="italia-card rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 relative overflow-hidden">
+        <div id="speedQuestionCard" class="italia-card rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 relative overflow-hidden transition-all">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <span id="speedCatBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border">
-              <span id="speedCatDot" class="w-2 h-2 rounded-full"></span>
-              <span id="speedCatName">Categoría</span>
-            </span>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="speedCatBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border">
+                <span id="speedCatDot" class="w-2 h-2 rounded-full"></span>
+                <span id="speedCatName">Categoría</span>
+              </span>
+
+            </div>
             <div class="flex items-center gap-2">
               <span id="speedDeltaPill" class="hidden text-xs font-black px-2.5 py-1 rounded-full"></span>
+              <button id="speedVarBtn" type="button" title="50/50 VAR: elimina 2 opciones incorrectas (1 uso por partida)" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/60 text-sky-200 transition disabled:opacity-35 disabled:cursor-not-allowed whitespace-nowrap">
+                50/50 VAR
+              </button>
               <span id="speedLevelBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white">Nivel 1</span>
               <button id="reportSpeedQBtn" type="button" title="Reportar pregunta dudosa" class="p-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/50 text-slate-400 hover:text-rose-300 transition">
                 <i data-lucide="flag" class="w-3.5 h-3.5"></i>
@@ -336,32 +339,50 @@
             <div class="text-xs font-bold uppercase tracking-widest text-emerald-100/80 mt-2">Respuestas correctas</div>
           </div>
 
-          <div class="grid grid-cols-2 gap-3 text-sm">
+          <div class="grid grid-cols-3 gap-2.5 sm:gap-3 text-sm">
             <div class="rounded-xl bg-sky-500/15 border border-sky-400/40 p-3">
-              <div id="resultTime" class="text-2xl font-black text-sky-300 tabular-nums">0.0s</div>
-              <div class="text-[11px] font-bold uppercase text-emerald-100/80">Tiempo (últ. acierto)</div>
+              <div id="resultTime" class="text-xl sm:text-2xl font-black text-sky-300 tabular-nums">0.0s</div>
+              <div class="text-[10px] sm:text-[11px] font-bold uppercase text-emerald-100/80">Tiempo</div>
+            </div>
+            <div class="rounded-xl bg-amber-400/15 border border-amber-400/50 p-3">
+              <div id="resultBestStreak" class="text-xl sm:text-2xl font-black text-amber-300 tabular-nums">0</div>
+              <div class="text-[10px] sm:text-[11px] font-bold uppercase text-amber-100/80">Mejor racha</div>
             </div>
             <div class="rounded-xl bg-rose-500/15 border border-rose-400/40 p-3">
-              <div id="resultWrong" class="text-2xl font-black text-rose-300 tabular-nums">0</div>
-              <div class="text-[11px] font-bold uppercase text-rose-200/80">Errores</div>
+              <div id="resultWrong" class="text-xl sm:text-2xl font-black text-rose-300 tabular-nums">0</div>
+              <div class="text-[10px] sm:text-[11px] font-bold uppercase text-rose-200/80">Errores</div>
             </div>
           </div>
 
+          <div id="resultMilestonesBox" class="rounded-2xl bg-white/5 border border-white/15 px-4 py-3 text-xs sm:text-sm space-y-1.5 text-left">
+            <div id="resultPersonalBestLine" class="font-bold text-amber-200"></div>
+            <div id="resultTop3Line" class="font-bold text-emerald-200"></div>
+          </div>
+
           <div class="flex flex-col gap-3 pt-1">
-            <button id="shareSpeedResultBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#07120c] font-black uppercase text-sm transition flex items-center justify-center gap-2 shadow">
-              <i data-lucide="share-2" class="w-4 h-4"></i>
-              Compartir resultado
+            <button id="playAgainSpeedBtn" type="button" class="w-full py-3.5 px-5 rounded-2xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase text-base tracking-wide transition flex items-center justify-center gap-2 shadow-lg shadow-emerald-950/60 active:scale-[0.98]">
+              <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+              ¡Jugar de nuevo!
             </button>
             <div class="flex flex-col sm:flex-row gap-3">
-              <button id="playAgainSpeedBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase text-sm transition flex items-center justify-center gap-2">
-                <i data-lucide="rotate-cw" class="w-4 h-4"></i>
-                Jugar de nuevo
+              <button id="shareSpeedResultBtn" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/50 text-amber-200 font-extrabold text-sm transition flex items-center justify-center gap-2">
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+                Compartir
               </button>
-              <button id="goRankingBtn" type="button" class="flex-1 py-3.5 px-5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition flex items-center justify-center gap-2">
+              <button id="goRankingBtn" type="button" class="flex-1 py-3 px-4 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/20 text-white font-bold text-sm transition flex items-center justify-center gap-2">
                 <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i>
                 Ver ranking
               </button>
             </div>
+          </div>
+
+          <!-- Collapsible Review of Answered Questions -->
+          <div id="resultReviewWrap" class="hidden pt-2 text-left">
+            <button id="toggleReviewBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs sm:text-sm font-extrabold text-emerald-100/90 transition flex items-center justify-between gap-2">
+              <span id="toggleReviewLabel">Revisar preguntas (0)</span>
+              <i id="toggleReviewChevron" data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i>
+            </button>
+            <div id="resultReviewList" class="hidden mt-2.5 space-y-2 max-h-72 overflow-y-auto pr-1"></div>
           </div>
         </div>
       </section>
@@ -937,6 +958,126 @@
     <span id="toastText">Mensaje</span>
   </div>
 
+  <!-- MODAL: CÓMO JUGAR Y REGLAS -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
+    <div class="italia-card rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-pop border border-amber-400/40 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="text-xl font-black text-white uppercase">¿Cómo se juega?</h3>
+          <p class="text-xs text-emerald-100/75 mt-0.5">Modo Supervivencia · Ranking Mensual y Anual</p>
+        </div>
+        <button id="closeRulesModalBtn" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <ul class="space-y-2.5 text-sm text-slate-100/90 leading-snug">
+        <li class="flex gap-2.5"><span class="text-amber-300 font-black">⏱</span><span>Arrancás con <strong class="text-white">60''</strong> (tope <strong class="text-white">60''</strong>). Al llegar a 0 termina la partida.</span></li>
+        <li class="flex gap-2.5"><span class="text-emerald-300 font-black">➕</span><span>Bonus por acierto: <strong class="text-white">1-15: +2''</strong> · <strong class="text-white">16-30: +1''</strong> · <strong class="text-white">31+: 0''</strong>.</span></li>
+        <li class="flex gap-2.5"><span class="text-rose-300 font-black">➖</span><span>Errar una pregunta resta <strong class="text-rose-300">-2''</strong> y corta la racha.</span></li>
+        <li class="flex gap-2.5"><span class="text-amber-300 font-black">🔥</span><span><strong class="text-white">Racha 5+:</strong> suma <strong class="text-white">+1'' extra</strong> por cada acierto seguido.</span></li>
+        <li class="flex gap-2.5"><span class="text-sky-300 font-black">📺</span><span><strong class="text-white">50/50 VAR:</strong> tenés 1 uso por partida para tachar 2 opciones incorrectas.</span></li>
+        <li class="flex gap-2.5"><span class="text-amber-300 font-black">⚽</span><span><strong class="text-white">Penal (cada 7 preguntas):</strong> elegí el palo donde no esté el arquero (+2 pts, +2''). ¡1 de cada 4 es <strong class="text-amber-300">Penal de Oro</strong> (+3 pts, +3'')!</span></li>
+        <li class="flex gap-2.5"><span class="text-emerald-300 font-black">⚡</span><span><strong class="text-white">Jueguito (cada 10 correctas):</strong> tocá la pelota rápido antes de que se vacíe la barra (+2'').</span></li>
+        <li class="flex gap-2.5"><span class="text-rose-300 font-black">🚩</span><span><strong class="text-white">Línea de Offside (última chance):</strong> cuando el reloj llega a 0, frená al delantero en la zona verde para ganar <strong class="text-white">+8''</strong> extra.</span></li>
+      </ul>
+      <button id="rulesPlayBtn" type="button" class="w-full py-3 rounded-2xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase text-sm transition">
+        ¡Entendido!
+      </button>
+    </div>
+  </div>
+
+  <!-- MINI-GAME: PATEÁ EL PENAL (ARCO + ARQUERO) -->
+  <div id="penaltyMiniGameModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
+    <div id="penaltyModalCard" class="italia-card rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-center space-y-4 animate-pop border-2 border-amber-400/70">
+      <div>
+        <span id="penaltyBadgeText" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 text-xs font-black uppercase tracking-wider">⚽ Minijuego · Penal</span>
+        <h3 class="text-2xl font-black text-white uppercase mt-2">¡Elegí el palo!</h3>
+        <p class="text-xs text-emerald-100/80 mt-1">Pateá donde no esté el arquero para sumar <strong class="text-white">+2 pts</strong> y <strong class="text-white">+2''</strong>.</p>
+      </div>
+      <!-- Goal area -->
+      <div class="relative w-full h-36 rounded-2xl overflow-hidden border-t-[6px] border-x-[6px] border-white bg-[#0a2919] shadow-inner select-none" style="background-image: linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 18px 18px;">
+        <!-- 3 target zones -->
+        <div class="absolute inset-0 grid grid-cols-3 z-10">
+          <button type="button" data-pzone="0" class="penalty-zone-btn group flex items-start justify-center pt-3 hover:bg-emerald-400/15 transition border-r border-white/10 focus:outline-none">
+            <span class="w-9 h-9 rounded-full border-2 border-dashed border-amber-300/70 group-hover:border-amber-300 group-hover:scale-110 flex items-center justify-center text-[11px] font-black text-amber-200 transition">IZQ</span>
+          </button>
+          <button type="button" data-pzone="1" class="penalty-zone-btn group flex items-start justify-center pt-3 hover:bg-emerald-400/15 transition border-r border-white/10 focus:outline-none">
+            <span class="w-9 h-9 rounded-full border-2 border-dashed border-amber-300/70 group-hover:border-amber-300 group-hover:scale-110 flex items-center justify-center text-[11px] font-black text-amber-200 transition">CEN</span>
+          </button>
+          <button type="button" data-pzone="2" class="penalty-zone-btn group flex items-start justify-center pt-3 hover:bg-emerald-400/15 transition focus:outline-none">
+            <span class="w-9 h-9 rounded-full border-2 border-dashed border-amber-300/70 group-hover:border-amber-300 group-hover:scale-110 flex items-center justify-center text-[11px] font-black text-amber-200 transition">DER</span>
+          </button>
+        </div>
+        <!-- Animated Goalkeeper -->
+        <div id="penaltyKeeper" class="absolute bottom-2 -ml-7 w-14 h-16 flex flex-col items-center justify-end pointer-events-none transition-all duration-100 z-20" style="left:50%;">
+          <div class="text-4xl leading-none drop-shadow-lg">🧤</div>
+        </div>
+        <!-- Flying Ball -->
+        <div id="penaltyBall" class="absolute bottom-0 left-1/2 -ml-4 text-3xl leading-none pointer-events-none transition-all duration-300 ease-out z-30 opacity-0 scale-125">⚽</div>
+      </div>
+      <div id="penaltyResultText" class="hidden text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl"></div>
+      <div class="grid grid-cols-3 gap-2">
+        <button type="button" data-pzone-btn="0" class="penalty-quick-btn py-2.5 rounded-xl bg-white/10 hover:bg-emerald-500/30 border border-white/20 text-white font-black text-xs uppercase transition active:scale-95">Izquierda</button>
+        <button type="button" data-pzone-btn="1" class="penalty-quick-btn py-2.5 rounded-xl bg-white/10 hover:bg-emerald-500/30 border border-white/20 text-white font-black text-xs uppercase transition active:scale-95">Centro</button>
+        <button type="button" data-pzone-btn="2" class="penalty-quick-btn py-2.5 rounded-xl bg-white/10 hover:bg-emerald-500/30 border border-white/20 text-white font-black text-xs uppercase transition active:scale-95">Derecha</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MINI-GAME: JUEGUITO DE OXÍGENO -->
+  <div id="jueguitoMiniGameModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
+    <div class="italia-card rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4 animate-pop border-2 border-emerald-400/70">
+      <div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-xs font-black uppercase tracking-wider">⚡ 10 correctas · Jueguito</span>
+        <h3 class="text-2xl font-black text-white uppercase mt-2">¡Mantenela arriba!</h3>
+        <p class="text-xs text-emerald-100/80 mt-1">Tocá la pelota <strong class="text-white">6 veces</strong> en 3 segundos para sumar <strong class="text-white">+2''</strong>.</p>
+      </div>
+      <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+        <div id="jueguitoBar" class="h-full bg-emerald-400 transition-all duration-75 linear" style="width:100%"></div>
+      </div>
+      <div class="flex items-center justify-center py-3">
+        <button id="jueguitoBallBtn" type="button" class="w-28 h-28 rounded-full bg-white/10 hover:bg-white/20 border-4 border-emerald-400 text-6xl flex items-center justify-center shadow-2xl transition active:scale-90 select-none">
+          ⚽
+        </button>
+      </div>
+      <div id="jueguitoCounter" class="text-xl font-black text-amber-300 tabular-nums">0 / 6</div>
+      <div id="jueguitoResultText" class="hidden text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl"></div>
+    </div>
+  </div>
+
+  <!-- MINI-GAME: LÍNEA DE OFFSIDE (VAR / CANCHA) -->
+  <div id="offsideMiniGameModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/90 backdrop-blur-sm">
+    <div class="italia-card rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-center space-y-4 animate-pop border-2 border-rose-400/80">
+      <div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/60 text-rose-200 text-xs font-black uppercase tracking-wider">🚩 Última chance · VAR</span>
+        <h3 class="text-2xl font-black text-white uppercase mt-2">¡Chequeo de Offside!</h3>
+        <p class="text-xs text-emerald-100/80 mt-1">Tirale la línea cuando el delantero pise la <strong class="text-emerald-300">zona habilitada</strong> para ganar <strong class="text-white">+8''</strong> extra.</p>
+      </div>
+      <!-- Pitch VAR view -->
+      <div id="offsideTrack" class="relative w-full h-36 rounded-2xl overflow-hidden border-2 border-white/40 cursor-pointer select-none" style="background: repeating-linear-gradient(90deg, #0d3b22 0px, #0d3b22 28px, #0f4729 28px, #0f4729 56px);">
+        <!-- Safe onside zone -->
+        <div id="offsideZone" class="absolute top-0 bottom-0 bg-emerald-400/30 border-x-2 border-dashed border-emerald-300"></div>
+        <!-- Fixed Defender & Blue Line -->
+        <div id="offsideDefenderLine" class="absolute top-0 bottom-0 w-0.5 bg-sky-400 shadow-[0_0_8px_#38bdf8] pointer-events-none z-10">
+          <div class="absolute top-2 -left-3.5 text-xl leading-none">🛡️</div>
+          <div class="absolute bottom-1 -left-8 text-[9px] font-black uppercase tracking-wider text-sky-200 bg-[#041421]/80 px-1 rounded">DEF</div>
+        </div>
+        <!-- Mid pitch horizontal guide -->
+        <div class="absolute left-0 right-0 top-1/2 border-t border-white/15 pointer-events-none"></div>
+        <!-- Animated VAR laser line -->
+        <div id="offsideVarLaser" class="hidden absolute top-0 bottom-0 w-1 pointer-events-none z-30"></div>
+        <!-- Sprinting Attacker -->
+        <div id="offsideMarker" class="absolute top-1/2 -mt-6 -ml-5 w-10 h-12 flex flex-col items-center justify-center pointer-events-none z-20" style="left:8%;">
+          <div class="text-3xl leading-none drop-shadow-lg">🏃</div>
+        </div>
+      </div>
+      <div id="offsideResultText" class="hidden text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl"></div>
+      <button id="offsideStopBtn" type="button" class="w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black uppercase text-base tracking-wide shadow-lg transition active:scale-[0.98]">
+        ¡Tirar línea!
+      </button>
+    </div>
+  </div>
+
   <script>
     // =========================================================================
     // 0. FIREBASE / GOOGLE AUTH HOOK (COMPLETAR AL PUBLICAR EN HOSTING)
@@ -1179,7 +1320,25 @@
 
     // Survival Mode vars (30s start, 60s cap, +3/+2/+1 bonus)
     let speedTimerId = null;
-    let speedTimeLeft = 30;
+    let speedTimeLeft = 60;
+    let speedStreak = 0;
+    let speedBestStreak = 0;
+    let speedCorrectAnswersCount = 0;
+    let speedHistory = [];
+    let speedVarUsed = false;
+    let speedOffsideUsed = false;
+    let speedMiniGameActive = false;
+    let speedMiniGameQueue = [];
+    let speedPenaltyCount = 0;
+    let speedJueguitoCount = 0;
+    let speedPrevBest = 0;
+    let speedMonthTop3Cutoff = 0;
+    let speedMonthHasTop3 = false;
+    let speedMilestoneBestShown = false;
+    let speedMilestoneTop3Shown = false;
+    let liveMilestoneTimer = null;
+    let activeMiniGameRaf = null;
+    let activeMiniGameTimer = null;
     let speedStartMs = 0;
     let speedLastCorrectSec = 0;
     let speedCorrect = 0;
@@ -1299,11 +1458,47 @@
       }
     }
 
+    function stopAllMiniGames() {
+      if (activeMiniGameRaf) {
+        cancelAnimationFrame(activeMiniGameRaf);
+        activeMiniGameRaf = null;
+      }
+      if (activeMiniGameTimer) {
+        clearInterval(activeMiniGameTimer);
+        clearTimeout(activeMiniGameTimer);
+        activeMiniGameTimer = null;
+      }
+      speedMiniGameActive = false;
+      speedMiniGameQueue = [];
+      ['penaltyMiniGameModal', 'jueguitoMiniGameModal', 'offsideMiniGameModal'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+    }
+
     function stopSpeedTimer() {
       if (speedTimerId) {
         clearInterval(speedTimerId);
         speedTimerId = null;
       }
+    }
+
+    function startSpeedCountdown() {
+      stopSpeedTimer();
+      speedTimerId = setInterval(() => {
+        if (speedMiniGameActive) return;
+        speedTimeLeft -= 1;
+        updateTimerUI();
+        if (speedTimeLeft <= 0) {
+          stopSpeedTimer();
+          if (!speedOffsideUsed) {
+            speedOffsideUsed = true;
+            launchOffsideMiniGame();
+          } else {
+            finishSpeedChallenge();
+          }
+        }
+      }, 1000);
     }
 
     function showView(viewId) {
@@ -1393,9 +1588,9 @@
     }
 
     function getSurvivalBonusSeconds(totalAnsweredCount) {
-      if (totalAnsweredCount <= 20) return 3;
-      if (totalAnsweredCount <= 40) return 2;
-      return 1;
+      if (totalAnsweredCount <= 15) return 2;
+      if (totalAnsweredCount <= 30) return 1;
+      return 0;
     }
 
     function startSpeedChallenge() {
@@ -1406,30 +1601,51 @@
       syncHeaderUI();
 
       stopSpeedTimer();
-      speedTimeLeft = 30;
+      stopAllMiniGames();
+      speedTimeLeft = 60;
       speedStartMs = Date.now();
       speedLastCorrectSec = 0;
       speedCorrect = 0;
       speedWrong = 0;
       speedTotalAnswered = 0;
+      speedStreak = 0;
+      speedBestStreak = 0;
+      speedCorrectAnswersCount = 0;
+      speedHistory = [];
+      speedVarUsed = false;
+      speedOffsideUsed = false;
+      speedPenaltyCount = 0;
+      speedJueguitoCount = 0;
+      speedMilestoneBestShown = false;
+      speedMilestoneTop3Shown = false;
+      const normActive = speedActivePlayer.trim().toLowerCase();
+      speedPrevBest = state.allScores
+        .filter(s => String(s.name || '').trim().toLowerCase() === normActive)
+        .reduce((max, s) => Math.max(max, Number(s.correct) || 0), 0);
+      const curMonth = getMonthKey(Date.now());
+      const monthTop = sortRankingEntries(state.allScores.filter(s => s.monthKey === curMonth));
+      speedMonthHasTop3 = monthTop.length >= 3;
+      speedMonthTop3Cutoff = speedMonthHasTop3 ? Number(monthTop[2].correct || 0) : 0;
+      const lmEl = document.getElementById('speedLiveMilestone');
+      if (lmEl) lmEl.classList.add('hidden');
       speedLocked = false;
       pruneSeenIds();
       speedCatBag = [];
       speedLastCatId = null;
 
       document.getElementById('speedScoreVal').textContent = '0';
+      const sBadgeInit = document.getElementById('speedStreakBadge');
+      if (sBadgeInit) sBadgeInit.classList.add('hidden');
+      const varBtn = document.getElementById('speedVarBtn');
+      if (varBtn) {
+        varBtn.disabled = false;
+        varBtn.textContent = '50/50 VAR';
+      }
       updateTimerUI();
       showView('speedPlayView');
       playTone('whistle');
       loadNextSpeedQuestion();
-
-      speedTimerId = setInterval(() => {
-        speedTimeLeft -= 1;
-        updateTimerUI();
-        if (speedTimeLeft <= 0) {
-          finishSpeedChallenge();
-        }
-      }, 1000);
+      startSpeedCountdown();
     }
 
     function updateTimerUI() {
@@ -1479,6 +1695,18 @@
       return picked;
     }
 
+    function updateStreakBadge() {
+      const el = document.getElementById('speedStreakBadge');
+      if (!el) return;
+      if (speedStreak >= 2) {
+        const extra = speedStreak >= 5 ? " · +1''" : "";
+        el.textContent = `🔥 Racha ×${speedStreak}${extra}`;
+        el.classList.remove('hidden');
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
     function loadNextSpeedQuestion() {
       speedQuestion = pickNextSpeedQuestion();
       speedOptions = shuffleArray(speedQuestion.options);
@@ -1498,6 +1726,8 @@
         : 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300';
 
       document.getElementById('speedDeltaPill').classList.add('hidden');
+
+      updateStreakBadge();
       document.getElementById('speedQuestionText').textContent = speedQuestion.q;
 
       const letters = ['A', 'B', 'C', 'D'];
@@ -1515,6 +1745,28 @@
       });
     }
 
+    function showLiveMilestone(text) {
+      const wrap = document.getElementById('speedLiveMilestone');
+      const label = document.getElementById('speedLiveMilestoneText');
+      if (!wrap || !label) return;
+      label.textContent = text;
+      wrap.classList.remove('hidden');
+      if (liveMilestoneTimer) clearTimeout(liveMilestoneTimer);
+      liveMilestoneTimer = setTimeout(() => {
+        wrap.classList.add('hidden');
+      }, 1900);
+    }
+
+    function checkLiveMilestones() {
+      if (speedPrevBest > 0 && speedCorrect > speedPrevBest && !speedMilestoneBestShown) {
+        speedMilestoneBestShown = true;
+        showLiveMilestone('🏅 ¡Nuevo récord personal!');
+      } else if (speedMonthHasTop3 && speedCorrect > speedMonthTop3Cutoff && !speedMilestoneTop3Shown) {
+        speedMilestoneTop3Shown = true;
+        showLiveMilestone('🏆 ¡Entraste al Top 3 del mes!');
+      }
+    }
+
     function handleSpeedAnswer(selectedIdx) {
       if (speedLocked || !speedQuestion) return;
       speedLocked = true;
@@ -1523,24 +1775,47 @@
       const isCorrect = selectedText === speedQuestion.answer;
 
       speedTotalAnswered += 1;
+      speedHistory.push({
+        qObj: speedQuestion,
+        selected: selectedText,
+        correct: speedQuestion.answer,
+        isCorrect
+      });
       const deltaPill = document.getElementById('speedDeltaPill');
       if (isCorrect) {
-        const bonus = getSurvivalBonusSeconds(speedTotalAnswered);
-        speedTimeLeft = Math.min(60, speedTimeLeft + bonus);
+        speedStreak += 1;
+        speedCorrectAnswersCount += 1;
+        if (speedStreak > speedBestStreak) speedBestStreak = speedStreak;
+        const baseBonus = getSurvivalBonusSeconds(speedTotalAnswered);
+        const streakExtra = speedStreak >= 5 ? 1 : 0;
+        const totalBonus = baseBonus + streakExtra;
+
+        speedTimeLeft = Math.min(60, speedTimeLeft + totalBonus);
         speedCorrect += 1;
         speedLastCorrectSec = Number(((Date.now() - speedStartMs) / 1000).toFixed(1));
         updateTimerUI();
         playTone('correct');
-        deltaPill.textContent = `+${bonus}''`;
-        deltaPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/30 border border-emerald-400 text-emerald-200';
+
+        if (streakExtra > 0) {
+          deltaPill.textContent = `+${totalBonus}'' (racha)`;
+          deltaPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/30 border border-emerald-400 text-emerald-200';
+        } else {
+          deltaPill.textContent = `+${totalBonus}''`;
+          deltaPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-500/30 border border-emerald-400 text-emerald-200';
+        }
       } else {
+        speedStreak = 0;
         speedWrong += 1;
+        speedTimeLeft = Math.max(0, speedTimeLeft - 2);
+        updateTimerUI();
         playTone('wrong');
-        deltaPill.textContent = `0''`;
+        deltaPill.textContent = `-2''`;
         deltaPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-500/30 border border-rose-400 text-rose-200';
       }
+      updateStreakBadge();
       deltaPill.classList.remove('hidden');
       document.getElementById('speedScoreVal').textContent = String(speedCorrect);
+      if (isCorrect) checkLiveMilestones();
 
       const buttons = document.querySelectorAll('#speedOptionsList button[data-sidx]');
       buttons.forEach((btn, idx) => {
@@ -1555,13 +1830,400 @@
       });
 
       state.answeredSinceAi += 1;
+
+      const triggerJueguito = isCorrect && speedCorrectAnswersCount > 0 && speedCorrectAnswersCount % 10 === 0;
+      const triggerPenalty = speedTotalAnswered > 0 && speedTotalAnswered % 7 === 0;
+
       setTimeout(() => {
-        if (speedTimeLeft > 0) loadNextSpeedQuestion();
+        if (speedTimeLeft <= 0) {
+          stopSpeedTimer();
+          if (!speedOffsideUsed) {
+            speedOffsideUsed = true;
+            launchOffsideMiniGame();
+          } else {
+            finishSpeedChallenge();
+          }
+          return;
+        }
+        const queue = [];
+        if (triggerJueguito) queue.push('jueguito');
+        if (triggerPenalty) queue.push('penalty');
+        if (queue.length > 0) {
+          speedMiniGameQueue = queue;
+          runNextQueuedMiniGame();
+        } else {
+          loadNextSpeedQuestion();
+        }
       }, 520);
+    }
+
+    function runNextQueuedMiniGame() {
+      if (speedMiniGameQueue.length === 0) {
+        speedMiniGameActive = false;
+        if (speedTimeLeft > 0) {
+          loadNextSpeedQuestion();
+          startSpeedCountdown();
+        }
+        return;
+      }
+      const next = speedMiniGameQueue.shift();
+      if (next === 'jueguito') launchJueguitoMiniGame();
+      else if (next === 'penalty') launchPenaltyMiniGame();
+    }
+
+    function launchPenaltyMiniGame() {
+      speedMiniGameActive = true;
+      stopSpeedTimer();
+
+      const modal = document.getElementById('penaltyMiniGameModal');
+      const card = document.getElementById('penaltyModalCard');
+      const badge = document.getElementById('penaltyBadgeText');
+      const subtitle = modal.querySelector('p');
+      const keeper = document.getElementById('penaltyKeeper');
+      const ball = document.getElementById('penaltyBall');
+      const resText = document.getElementById('penaltyResultText');
+      const zoneBtns = modal.querySelectorAll('[data-pzone], [data-pzone-btn]');
+
+      const isGoldenPenalty = Math.random() < 0.25;
+      const penPts = isGoldenPenalty ? 3 : 2;
+      const penSec = isGoldenPenalty ? 3 : 2;
+
+      if (card) {
+        card.className = isGoldenPenalty
+          ? 'italia-card rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-center space-y-4 animate-pop border-2 border-yellow-300 shadow-yellow-500/30'
+          : 'italia-card rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-center space-y-4 animate-pop border-2 border-amber-400/70';
+      }
+      if (badge) {
+        badge.textContent = isGoldenPenalty ? '👑 Penal de Oro · ×3' : '⚽ Minijuego · Penal';
+        badge.className = isGoldenPenalty
+          ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-300 text-[#07120c] text-xs font-black uppercase tracking-wider shadow'
+          : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 text-xs font-black uppercase tracking-wider';
+      }
+      if (subtitle) {
+        subtitle.innerHTML = `Pateá donde no esté el arquero para sumar <strong class="text-white">+${penPts} pts</strong> y <strong class="text-white">+${penSec}''</strong>.`;
+      }
+      ball.textContent = isGoldenPenalty ? '🟡' : '⚽';
+
+      const zoneCenters = [17, 50, 83];
+      let keeperIdx = Math.floor(Math.random() * 3);
+      let resolved = false;
+
+      keeper.style.left = `${zoneCenters[keeperIdx]}%`;
+      ball.className = 'absolute bottom-0 left-1/2 -ml-4 text-3xl leading-none pointer-events-none transition-all duration-300 ease-out z-30 opacity-0 scale-125';
+      ball.style.left = '50%';
+      ball.style.bottom = '0px';
+      resText.classList.add('hidden');
+      zoneBtns.forEach(b => { b.disabled = false; });
+      modal.classList.remove('hidden');
+
+      // Progressive speed: faster on each appearance AND accelerates the longer you wait
+      speedPenaltyCount += 1;
+      let keeperDelay = Math.max(150, 380 - (speedPenaltyCount - 1) * 45);
+      let dir = 1;
+      function moveKeeper() {
+        if (resolved) return;
+        keeperIdx += dir;
+        if (keeperIdx >= 2) { keeperIdx = 2; dir = -1; }
+        else if (keeperIdx <= 0) { keeperIdx = 0; dir = 1; }
+        keeper.style.left = `${zoneCenters[keeperIdx]}%`;
+        keeperDelay = Math.max(115, keeperDelay - 12);
+        activeMiniGameTimer = setTimeout(moveKeeper, keeperDelay);
+      }
+      activeMiniGameTimer = setTimeout(moveKeeper, keeperDelay);
+
+      function shootAt(targetIdx) {
+        if (resolved) return;
+        resolved = true;
+        if (activeMiniGameTimer) {
+          clearInterval(activeMiniGameTimer);
+          clearTimeout(activeMiniGameTimer);
+          activeMiniGameTimer = null;
+        }
+        zoneBtns.forEach(b => { b.disabled = true; });
+
+        // Animate ball flying to selected zone
+        ball.style.opacity = '1';
+        ball.style.left = `${zoneCenters[targetIdx]}%`;
+        ball.style.bottom = '78px';
+        ball.style.transform = 'scale(0.85)';
+
+        const isGoal = targetIdx !== keeperIdx;
+        setTimeout(() => {
+          if (isGoal) {
+            speedCorrect += penPts;
+            speedTimeLeft = Math.min(60, speedTimeLeft + penSec);
+            speedLastCorrectSec = Number(((Date.now() - speedStartMs) / 1000).toFixed(1));
+            document.getElementById('speedScoreVal').textContent = String(speedCorrect);
+            checkLiveMilestones();
+            updateTimerUI();
+            playTone('correct');
+            resText.textContent = isGoldenPenalty
+              ? `👑 ¡GOLAZO DE ORO! +${penPts} pts · +${penSec}''`
+              : `⚽ ¡GOLAZO! +${penPts} pts · +${penSec}''`;
+            resText.className = 'text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-200';
+          } else {
+            playTone('wrong');
+            resText.textContent = "🧤 ¡La atajó el arquero! 0 pts";
+            resText.className = 'text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl bg-rose-500/25 border border-rose-400 text-rose-200';
+          }
+          resText.classList.remove('hidden');
+        }, 220);
+
+        setTimeout(() => {
+          modal.classList.add('hidden');
+          runNextQueuedMiniGame();
+        }, 1100);
+      }
+
+      zoneBtns.forEach(b => {
+        b.onclick = () => shootAt(Number(b.getAttribute('data-pzone') ?? b.getAttribute('data-pzone-btn')));
+      });
+    }
+
+    function launchJueguitoMiniGame() {
+      speedMiniGameActive = true;
+      stopSpeedTimer();
+
+      const modal = document.getElementById('jueguitoMiniGameModal');
+      const bar = document.getElementById('jueguitoBar');
+      const ballBtn = document.getElementById('jueguitoBallBtn');
+      const counter = document.getElementById('jueguitoCounter');
+      const resText = document.getElementById('jueguitoResultText');
+
+      speedJueguitoCount += 1;
+      const targetTaps = Math.min(10, 6 + Math.floor((speedJueguitoCount - 1) / 2));
+      const durationMs = Math.max(1700, 3000 - (speedJueguitoCount - 1) * 300);
+      let taps = 0;
+      let resolved = false;
+      const startTs = Date.now();
+
+      const juegSubtitle = modal.querySelector('p');
+      if (juegSubtitle) {
+        juegSubtitle.innerHTML = `Tocá la pelota <strong class="text-white">${targetTaps} veces</strong> en ${(durationMs / 1000).toFixed(1)}s para sumar <strong class="text-white">+2''</strong>.`;
+      }
+      counter.textContent = `0 / ${targetTaps}`;
+      bar.style.width = '100%';
+      resText.classList.add('hidden');
+      ballBtn.disabled = false;
+      modal.classList.remove('hidden');
+
+      function finishJueguito(won) {
+        if (resolved) return;
+        resolved = true;
+        if (activeMiniGameTimer) {
+          clearInterval(activeMiniGameTimer);
+          clearTimeout(activeMiniGameTimer);
+          activeMiniGameTimer = null;
+        }
+        ballBtn.disabled = true;
+        if (won) {
+          speedTimeLeft = Math.min(60, speedTimeLeft + 2);
+          updateTimerUI();
+          playTone('correct');
+          resText.textContent = "🔥 ¡Crack! +2'' de aire";
+          resText.className = 'text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-200';
+        } else {
+          playTone('wrong');
+          resText.textContent = "Se cayó la pelota · 0''";
+          resText.className = 'text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl bg-rose-500/25 border border-rose-400 text-rose-200';
+        }
+        resText.classList.remove('hidden');
+        setTimeout(() => {
+          modal.classList.add('hidden');
+          runNextQueuedMiniGame();
+        }, 950);
+      }
+
+      activeMiniGameTimer = setInterval(() => {
+        const elapsed = Date.now() - startTs;
+        const progress = Math.min(1, elapsed / durationMs);
+        // Accelerates visually as time runs down
+        const pct = Math.max(0, 100 - Math.pow(progress, 1.35) * 100);
+        bar.style.width = `${pct}%`;
+        if (elapsed >= durationMs) {
+          finishJueguito(false);
+        }
+      }, 30);
+
+      ballBtn.onclick = () => {
+        if (resolved) return;
+        taps += 1;
+        counter.textContent = `${Math.min(taps, targetTaps)} / ${targetTaps}`;
+        playTone('click');
+        const shiftX = (Math.random() - 0.5) * Math.min(36, 12 + speedJueguitoCount * 6);
+        const shiftY = -8 - Math.random() * 10;
+        ballBtn.style.transform = `translate(${shiftX}px, ${shiftY}px) scale(0.94)`;
+        setTimeout(() => { ballBtn.style.transform = ''; }, 90);
+        if (taps >= targetTaps) {
+          finishJueguito(true);
+        }
+      };
+    }
+
+    function launchOffsideMiniGame() {
+      speedMiniGameActive = true;
+      stopSpeedTimer();
+
+      const modal = document.getElementById('offsideMiniGameModal');
+      const zone = document.getElementById('offsideZone');
+      const defLine = document.getElementById('offsideDefenderLine');
+      const varLaser = document.getElementById('offsideVarLaser');
+      const marker = document.getElementById('offsideMarker');
+      const resText = document.getElementById('offsideResultText');
+      const stopBtn = document.getElementById('offsideStopBtn');
+      const track = document.getElementById('offsideTrack');
+
+      const zoneWidth = 19;
+      const zoneEnd = 56 + Math.random() * 20; // Defender line sits at zoneEnd
+      const zoneStart = zoneEnd - zoneWidth;
+      zone.style.left = `${zoneStart}%`;
+      zone.style.width = `${zoneWidth}%`;
+      defLine.style.left = `${zoneEnd}%`;
+      varLaser.classList.add('hidden');
+
+      resText.classList.add('hidden');
+      let canClick = false;
+      stopBtn.disabled = true;
+      stopBtn.textContent = 'Preparate...';
+      modal.classList.remove('hidden');
+
+      let pos = 6;
+      let dir = 1;
+      let resolved = false;
+      const speed = 1.25;
+
+      // Input grace lock (650 ms) so a stray tap on a trivia option doesn't trigger immediately
+      activeMiniGameTimer = setTimeout(() => {
+        if (resolved) return;
+        canClick = true;
+        stopBtn.disabled = false;
+        stopBtn.textContent = '¡Tirar línea!';
+        activeMiniGameTimer = null;
+      }, 650);
+
+      function step() {
+        if (resolved) return;
+        pos += dir * speed;
+        if (pos >= 94) { pos = 94; dir = -1; }
+        else if (pos <= 6) { pos = 6; dir = 1; }
+        marker.style.left = `${pos}%`;
+        marker.style.transform = dir === 1 ? 'scaleX(-1)' : 'scaleX(1)';
+        activeMiniGameRaf = requestAnimationFrame(step);
+      }
+      activeMiniGameRaf = requestAnimationFrame(step);
+
+      function checkOffside() {
+        if (!canClick || resolved) return;
+        resolved = true;
+        if (activeMiniGameRaf) {
+          cancelAnimationFrame(activeMiniGameRaf);
+          activeMiniGameRaf = null;
+        }
+        stopBtn.disabled = true;
+        const onside = pos >= zoneStart && pos <= zoneEnd;
+
+        varLaser.style.left = `${pos}%`;
+        varLaser.className = onside
+          ? 'absolute top-0 bottom-0 w-1 bg-emerald-400 shadow-[0_0_12px_#34d399] pointer-events-none z-30'
+          : 'absolute top-0 bottom-0 w-1 bg-rose-500 shadow-[0_0_12px_#f43f5e] pointer-events-none z-30';
+
+        if (onside) {
+          speedTimeLeft = 8;
+          updateTimerUI();
+          playTone('correct');
+          resText.textContent = "✅ ¡HABILITADO! +8'' extra";
+          resText.className = 'text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-200';
+          resText.classList.remove('hidden');
+          setTimeout(() => {
+            modal.classList.add('hidden');
+            speedMiniGameActive = false;
+            startSpeedCountdown();
+          }, 1050);
+        } else {
+          playTone('wrong');
+          resText.textContent = "🚩 ¡OFFSIDE! Fin del partido";
+          resText.className = 'text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl bg-rose-500/25 border border-rose-400 text-rose-200';
+          resText.classList.remove('hidden');
+          setTimeout(() => {
+            modal.classList.add('hidden');
+            speedMiniGameActive = false;
+            finishSpeedChallenge();
+          }, 1050);
+        }
+      }
+
+      stopBtn.onclick = checkOffside;
+      track.onclick = checkOffside;
+    }
+
+    function escapeHtmlSafe(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderSpeedReview() {
+      const wrap = document.getElementById('resultReviewWrap');
+      const label = document.getElementById('toggleReviewLabel');
+      const list = document.getElementById('resultReviewList');
+      const chev = document.getElementById('toggleReviewChevron');
+      if (!wrap || !label || !list) return;
+
+      if (speedHistory.length === 0) {
+        wrap.classList.add('hidden');
+        return;
+      }
+
+      wrap.classList.remove('hidden');
+      const wrongs = speedHistory.filter(h => !h.isCorrect).length;
+      label.textContent = `Revisar preguntas (${speedHistory.length}${wrongs ? ` · ${wrongs} ${wrongs === 1 ? 'error' : 'errores'}` : ''})`;
+      list.classList.add('hidden');
+      if (chev) chev.style.transform = '';
+
+      list.innerHTML = speedHistory.map((item, idx) => {
+        const key = item.qObj.id || item.qObj.q.trim().toLowerCase();
+        const alreadyReported = reportedSessionIds.has(key);
+        const icon = item.isCorrect ? '✅' : '❌';
+        const borderCls = item.isCorrect
+          ? 'border-emerald-500/30 bg-emerald-500/5'
+          : 'border-rose-500/40 bg-rose-500/10';
+        const detail = item.isCorrect
+          ? `<div class="text-[11px] text-emerald-300/90 mt-1">Correcta: <strong class="text-emerald-200">${escapeHtmlSafe(item.correct)}</strong></div>`
+          : `<div class="text-[11px] text-rose-200/90 mt-1">Elegiste: <strong class="text-rose-200">${escapeHtmlSafe(item.selected)}</strong> · Correcta: <strong class="text-emerald-300">${escapeHtmlSafe(item.correct)}</strong></div>`;
+        return `
+          <div class="rounded-xl border ${borderCls} p-3 flex items-start justify-between gap-2.5">
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-white leading-snug">${icon} ${idx + 1}. ${escapeHtmlSafe(item.qObj.q)}</div>
+              ${detail}
+            </div>
+            <button type="button" data-review-report="${idx}" ${alreadyReported ? 'disabled' : ''}
+              title="Reportar pregunta dudosa"
+              class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-extrabold border transition ${alreadyReported ? 'border-white/10 text-slate-400 bg-white/5 cursor-not-allowed' : 'border-rose-400/40 text-rose-200 bg-rose-500/15 hover:bg-rose-500/30'}">
+              ${alreadyReported ? 'Reportada' : '🚩 Reportar'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      list.querySelectorAll('button[data-review-report]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.getAttribute('data-review-report'));
+          const entry = speedHistory[i];
+          if (!entry || !entry.qObj) return;
+          submitQuestionReport(entry.qObj);
+          btn.disabled = true;
+          btn.textContent = 'Reportada';
+          btn.className = 'shrink-0 px-2 py-1 rounded-lg text-[10px] font-extrabold border transition border-white/10 text-slate-400 bg-white/5 cursor-not-allowed';
+        });
+      });
     }
 
     function finishSpeedChallenge() {
       stopSpeedTimer();
+      stopAllMiniGames();
       playTone('whistle');
 
       const nowTs = Date.now();
@@ -1586,6 +2248,41 @@
       document.getElementById('resultScore').textContent = String(speedCorrect);
       document.getElementById('resultTime').textContent = speedCorrect > 0 ? `${speedLastCorrectSec.toFixed(1)}s` : '—';
       document.getElementById('resultWrong').textContent = String(speedWrong);
+      const bestEl = document.getElementById('resultBestStreak');
+      if (bestEl) bestEl.textContent = String(speedBestStreak);
+
+      const pbLine = document.getElementById('resultPersonalBestLine');
+      const top3Line = document.getElementById('resultTop3Line');
+      if (pbLine) {
+        if (speedPrevBest === 0) {
+          pbLine.textContent = speedCorrect > 0
+            ? `🏅 ¡Primera marca registrada: ${speedCorrect} pts!`
+            : '🎯 Sumá tu primera marca en la próxima partida.';
+        } else if (speedCorrect > speedPrevBest) {
+          pbLine.textContent = `🏅 ¡NUEVO RÉCORD PERSONAL! (antes: ${speedPrevBest} pts)`;
+        } else if (speedCorrect === speedPrevBest) {
+          pbLine.textContent = `🔥 Igualaste tu récord personal (${speedPrevBest} pts).`;
+        } else {
+          const diff = speedPrevBest - speedCorrect;
+          pbLine.textContent = `🎯 A ${diff} ${diff === 1 ? 'pt' : 'pts'} de tu récord personal (${speedPrevBest} pts).`;
+        }
+      }
+      if (top3Line) {
+        const curMonthAfter = getMonthKey(Date.now());
+        const monthAfter = sortRankingEntries(state.allScores.filter(s => s.monthKey === curMonthAfter));
+        const inTop3 = monthAfter.slice(0, 3).some(s => s.id === record.id);
+        if (inTop3) {
+          const pos = monthAfter.slice(0, 3).findIndex(s => s.id === record.id) + 1;
+          top3Line.textContent = `🏆 ¡Estás #${pos} en el Top 3 del mes!`;
+        } else if (monthAfter.length >= 3) {
+          const thirdScore = Number(monthAfter[2].correct || 0);
+          const diff3 = Math.max(1, thirdScore - speedCorrect + (speedCorrect === thirdScore ? 1 : 0));
+          top3Line.textContent = `📊 Te faltaron ${diff3} ${diff3 === 1 ? 'pt' : 'pts'} para el Top 3 del mes (${thirdScore} pts).`;
+        } else {
+          top3Line.textContent = '🏆 ¡Todavía hay lugar libre en el Top 3 del mes!';
+        }
+      }
+      renderSpeedReview();
       showView('speedResultView');
 
       if (speedCorrect >= 8 && typeof window.confetti === 'function') {
@@ -2036,6 +2733,7 @@ ${JSON.stringify(verifyInput)}`;
 
     document.getElementById('tabBoardBtn').addEventListener('click', () => {
       stopSpeedTimer();
+      stopAllMiniGames();
       renderBoardCategories();
       showView('boardHomeView');
     });
@@ -2043,9 +2741,32 @@ ${JSON.stringify(verifyInput)}`;
     document.getElementById('startSpeedBtn').addEventListener('click', startSpeedChallenge);
     document.getElementById('abortSpeedBtn').addEventListener('click', () => {
       stopSpeedTimer();
+      stopAllMiniGames();
       renderRanking();
       showView('speedHomeView');
     });
+    document.getElementById('speedVarBtn').addEventListener('click', () => {
+      if (speedVarUsed || speedLocked || !speedQuestion) return;
+      speedVarUsed = true;
+      const btn = document.getElementById('speedVarBtn');
+      btn.disabled = true;
+      btn.textContent = 'VAR usado';
+      playTone('click');
+
+      const wrongIndices = [];
+      speedOptions.forEach((opt, idx) => {
+        if (opt !== speedQuestion.answer) wrongIndices.push(idx);
+      });
+      const toRemove = shuffleArray(wrongIndices).slice(0, 2);
+      toRemove.forEach(idx => {
+        const optBtn = document.querySelector(`#speedOptionsList button[data-sidx="${idx}"]`);
+        if (optBtn) {
+          optBtn.disabled = true;
+          optBtn.classList.add('option-dim', 'opacity-30', 'line-through');
+        }
+      });
+    });
+
     document.getElementById('playAgainSpeedBtn').addEventListener('click', startSpeedChallenge);
     document.getElementById('goRankingBtn').addEventListener('click', () => {
       renderRanking();
@@ -2767,7 +3488,8 @@ ${JSON.stringify(verifyInput)}`;
 
     document.getElementById('shareSpeedResultBtn').addEventListener('click', async () => {
       const unit = speedCorrect === 1 ? 'acierto' : 'aciertos';
-      const shareText = `¡Hice ${speedCorrect} ${unit} en Fútbol de Mente! ¿Te animás a superarme? https://futboldemente.vercel.app`;
+      const streakPart = speedBestStreak >= 2 ? ` (mejor racha: ${speedBestStreak})` : '';
+      const shareText = `¡Hice ${speedCorrect} ${unit}${streakPart} en Fútbol de Mente! ¿Te animás a superarme? https://futboldemente.vercel.app`;
       if (navigator.share) {
         try {
           await navigator.share({ title: 'Fútbol de Mente', text: shareText });
@@ -2875,6 +3597,43 @@ ${JSON.stringify(verifyInput)}`;
         window.fbBridge.signOutGoogle();
       }
     });
+
+    // Rules Modal listeners
+    const rulesModalEl = document.getElementById('rulesModal');
+    const openRulesBtnEl = document.getElementById('openRulesBtn');
+    const closeRulesBtnEl = document.getElementById('closeRulesModalBtn');
+    const rulesPlayBtnEl = document.getElementById('rulesPlayBtn');
+    if (openRulesBtnEl && rulesModalEl) {
+      openRulesBtnEl.addEventListener('click', () => {
+        playTone('click');
+        rulesModalEl.classList.remove('hidden');
+        refreshIcons();
+      });
+    }
+    [closeRulesBtnEl, rulesPlayBtnEl].forEach(b => {
+      if (b && rulesModalEl) {
+        b.addEventListener('click', () => {
+          rulesModalEl.classList.add('hidden');
+        });
+      }
+    });
+    if (rulesModalEl) {
+      rulesModalEl.addEventListener('click', (e) => {
+        if (e.target === rulesModalEl) rulesModalEl.classList.add('hidden');
+      });
+    }
+
+    const toggleReviewBtnEl = document.getElementById('toggleReviewBtn');
+    if (toggleReviewBtnEl) {
+      toggleReviewBtnEl.addEventListener('click', () => {
+        const list = document.getElementById('resultReviewList');
+        const chev = document.getElementById('toggleReviewChevron');
+        if (!list) return;
+        const willOpen = list.classList.contains('hidden');
+        list.classList.toggle('hidden', !willOpen);
+        if (chev) chev.style.transform = willOpen ? 'rotate(180deg)' : '';
+      });
+    }
 
     // Boot
     syncHeaderUI();
