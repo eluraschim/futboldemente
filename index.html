@@ -30,6 +30,11 @@
       --italia-gold: #eab308;
     }
 
+    html, body {
+      max-width: 100%;
+      overflow-x: hidden;
+    }
+
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #06130d;
@@ -148,18 +153,18 @@
     .timer-urgent { animation: pulseUrgent 0.7s ease-in-out infinite; }
   </style>
 </head>
-<body class="text-slate-100 antialiased selection:bg-amber-400/30">
+<body class="text-slate-100 antialiased selection:bg-amber-400/30 overflow-x-hidden">
   <!-- Italia '90 Tricolor Top Ribbon -->
   <div class="tricolor-bar sticky top-0 z-40"></div>
 
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 min-h-screen flex flex-col">
+  <div class="w-full max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-6 min-h-screen flex flex-col overflow-x-hidden">
 
     <!-- Header: Minimal Top Controls + Retro '90s TV Scoreboard Title Banner -->
     <header class="space-y-4 pb-2">
       <!-- Top Controls Strip (Selector + Sound + Google on the same line) -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0 flex-1 sm:flex-none">
-          <nav id="modeSelectorNav" class="hidden flex items-center gap-1 p-1 rounded-2xl bg-[#040b07]/90 border border-white/15 flex-1 sm:flex-none">
+      <div class="flex flex-wrap items-center justify-between gap-2 w-full">
+        <div class="flex flex-wrap items-center gap-2 min-w-0 flex-1 sm:flex-none">
+          <nav id="modeSelectorNav" class="hidden flex items-center gap-1 p-1 rounded-2xl bg-[#040b07]/90 border border-white/15 w-full sm:w-auto">
             <button id="tabSpeedBtn" type="button" class="nav-tab nav-tab-active flex-1 sm:flex-none px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-1.5 whitespace-nowrap">
               <i data-lucide="timer" class="w-4 h-4 shrink-0"></i>
               Supervivencia
@@ -190,7 +195,7 @@
       </div>
 
       <!-- Estadio Nocturno Clean Title Banner -->
-      <button id="brandHomeBtn" type="button" class="w-full scoreboard-masthead rounded-3xl px-6 py-5 sm:px-8 sm:py-6 flex items-center justify-center text-center group focus:outline-none">
+      <button id="brandHomeBtn" type="button" class="w-full scoreboard-masthead rounded-2xl sm:rounded-3xl px-4 py-3.5 sm:px-8 sm:py-6 flex items-center justify-center text-center group focus:outline-none">
         <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400/70 to-transparent"></div>
         <h1 class="scoreboard-title text-3xl sm:text-5xl md:text-6xl text-white px-2">
           Fútbol <span class="text-amber-300">de Mente</span>
@@ -206,12 +211,12 @@
       <!-- ================================================================ -->
       <section id="speedHomeView" class="space-y-6 animate-pop">
         <!-- Hero Challenge Card (Estadio Nocturno A1) -->
-        <div class="italia-card rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden max-w-xl mx-auto text-center space-y-5">
+        <div class="italia-card rounded-3xl p-5 sm:p-8 shadow-2xl relative overflow-hidden max-w-xl mx-auto text-center space-y-4 sm:space-y-5">
           <div class="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-500"></div>
 
           <!-- Glowing 60'' Ring -->
           <div class="flex justify-center pt-1">
-            <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full night-ring flex flex-col items-center justify-center">
+            <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full night-ring flex flex-col items-center justify-center">
               <span class="text-4xl sm:text-5xl font-black text-amber-300 tracking-tighter leading-none tabular-nums">60''</span>
               <span class="text-[10px] font-extrabold uppercase tracking-[0.2em] text-emerald-200/80 mt-1">Supervivencia</span>
             </div>
@@ -261,7 +266,7 @@
       <!-- ================================================================ -->
       <section id="speedPlayView" class="hidden max-w-3xl mx-auto space-y-4 animate-pop">
         <!-- Live HUD -->
-        <div class="italia-card rounded-2xl p-4 flex items-center justify-between gap-3">
+        <div class="italia-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
           <div class="flex items-center gap-3">
             <div id="speedTimerBox" class="px-4 py-2 rounded-xl bg-[#060f0a] border-2 border-amber-400 text-amber-300 font-black text-2xl sm:text-3xl tabular-nums leading-none min-w-[78px] text-center">
               60
@@ -2270,9 +2275,10 @@
       if (top3Line) {
         const curMonthAfter = getMonthKey(Date.now());
         const monthAfter = sortRankingEntries(state.allScores.filter(s => s.monthKey === curMonthAfter));
-        const inTop3 = monthAfter.slice(0, 3).some(s => s.id === record.id);
+        const posIdx = monthAfter.slice(0, 3).findIndex(s => s === record);
+        const inTop3 = posIdx !== -1;
         if (inTop3) {
-          const pos = monthAfter.slice(0, 3).findIndex(s => s.id === record.id) + 1;
+          const pos = posIdx + 1;
           top3Line.textContent = `🏆 ¡Estás #${pos} en el Top 3 del mes!`;
         } else if (monthAfter.length >= 3) {
           const thirdScore = Number(monthAfter[2].correct || 0);
