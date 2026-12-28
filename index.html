@@ -37,13 +37,51 @@
 
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      background-color: #06130d;
+      background-color: #040b09;
       background-image:
-        radial-gradient(ellipse at 50% -10%, rgba(16, 185, 129, 0.28), transparent 55%),
-        radial-gradient(ellipse at 15% 15%, rgba(234, 179, 8, 0.12), transparent 40%),
-        radial-gradient(ellipse at 85% 15%, rgba(16, 185, 129, 0.14), transparent 40%),
-        linear-gradient(180deg, #071911 0%, #050d09 100%);
+        linear-gradient(180deg, rgba(4, 12, 10, 0.42) 0%, rgba(4, 14, 10, 0.28) 38%, rgba(4, 11, 9, 0.72) 72%, rgba(4, 10, 8, 0.90) 100%),
+        url('stadium-bg.jpg');
+      background-size: cover;
+      background-position: center top;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
       min-height: 100vh;
+    }
+
+    .font-display-a1 {
+      font-family: 'Barlow Condensed', 'Inter', system-ui, sans-serif;
+    }
+
+    .stadium-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background: radial-gradient(ellipse at 50% 35%, transparent 30%, rgba(2, 8, 6, 0.55) 100%);
+    }
+
+    .title-futbol-a1 {
+      font-family: 'Barlow Condensed', system-ui, sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      line-height: 0.84;
+      color: #ffffff;
+      text-shadow: 0 4px 0 rgba(0,0,0,0.45), 0 12px 28px rgba(0,0,0,0.85);
+    }
+    .title-demente-a1 {
+      font-family: 'Barlow Condensed', system-ui, sans-serif;
+      font-weight: 900;
+      font-style: italic;
+      text-transform: uppercase;
+      letter-spacing: 0.01em;
+      line-height: 0.86;
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 48%, #d97706 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 4px 0 rgba(0,0,0,0.48)) drop-shadow(0 12px 24px rgba(0,0,0,0.85));
     }
 
     /* Estadio Nocturno (Opción A1) accents */
@@ -152,12 +190,13 @@
     }
     .timer-urgent { animation: pulseUrgent 0.7s ease-in-out infinite; }
   </style>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
 </head>
 <body class="text-slate-100 antialiased selection:bg-amber-400/30 overflow-x-hidden">
   <!-- Italia '90 Tricolor Top Ribbon -->
-  <div class="tricolor-bar sticky top-0 z-40"></div>
+  <div class="stadium-backdrop"></div>
 
-  <div class="w-full max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-6 min-h-screen flex flex-col overflow-x-hidden">
+  <div class="relative z-10 w-full max-w-5xl mx-auto px-3 sm:px-6 py-3 sm:py-5 min-h-screen flex flex-col overflow-x-hidden">
 
     <!-- Header: Minimal Top Controls + Retro '90s TV Scoreboard Title Banner -->
     <header class="space-y-4 pb-2">
@@ -194,13 +233,15 @@
         </button>
       </div>
 
-      <!-- Estadio Nocturno Clean Title Banner -->
-      <button id="brandHomeBtn" type="button" class="w-full scoreboard-masthead rounded-2xl sm:rounded-3xl px-4 py-3.5 sm:px-8 sm:py-6 flex items-center justify-center text-center group focus:outline-none">
-        <div class="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-amber-400/70 to-transparent"></div>
-        <h1 class="scoreboard-title text-3xl sm:text-5xl md:text-6xl text-white px-2">
-          Fútbol <span class="text-amber-300">de Mente</span>
-        </h1>
-      </button>
+      <!-- Floating Estadio Nocturno Two-Line Display Logo (Opción A1) -->
+      <div class="flex justify-center pt-2 pb-1">
+        <button id="brandHomeBtn" type="button" class="text-center group focus:outline-none select-none">
+          <h1 class="flex flex-col items-center">
+            <span class="title-futbol-a1 text-[3.3rem] sm:text-[4.1rem] md:text-[4.6rem]">Fútbol</span>
+            <span class="title-demente-a1 text-[3.3rem] sm:text-[4.1rem] md:text-[4.6rem] -mt-0.5">de Mente</span>
+          </h1>
+        </button>
+      </div>
     </header>
 
     <!-- Main Content -->
@@ -210,26 +251,20 @@
       <!-- VIEW 1: DESAFÍO 1 MINUTO (PRINCIPAL)                             -->
       <!-- ================================================================ -->
       <section id="speedHomeView" class="space-y-6 animate-pop">
-        <!-- Hero Challenge Card (Estadio Nocturno A1) -->
-        <div class="italia-card rounded-3xl p-5 sm:p-8 shadow-2xl relative overflow-hidden max-w-xl mx-auto text-center space-y-4 sm:space-y-5">
-          <div class="absolute inset-x-0 top-0 h-[3px] bg-gradient-to-r from-emerald-500 via-amber-400 to-emerald-500"></div>
-
+        <!-- Floating Hero Controls (Opción A1 — Estadio Nocturno) -->
+        <div class="max-w-sm mx-auto text-center space-y-4">
           <!-- Glowing 60'' Ring -->
-          <div class="flex justify-center pt-1">
-            <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-full night-ring flex flex-col items-center justify-center">
-              <span class="text-4xl sm:text-5xl font-black text-amber-300 tracking-tighter leading-none tabular-nums">60''</span>
+          <div class="flex justify-center">
+            <div class="w-28 h-28 sm:w-32 sm:h-32 rounded-full night-ring flex items-center justify-center">
+              <span class="text-4xl sm:text-5xl font-black text-amber-300 tracking-tighter leading-none tabular-nums drop-shadow-[0_0_12px_rgba(250,204,21,0.55)]">60''</span>
             </div>
           </div>
 
-          <p class="text-xs sm:text-sm text-emerald-100/75 max-w-sm mx-auto leading-relaxed">
-            Respondé rápido, sumá rachas y definí en los minijuegos para pelear el ranking mensual y anual.
-          </p>
-
           <!-- Player Name & Start CTA -->
-          <div class="space-y-3 pt-1">
+          <div class="space-y-2.5 pt-1">
             <input id="playerNameInput" type="text" maxlength="22" placeholder="Ingresá tu apodo..."
-              class="w-full px-4 py-3.5 rounded-2xl bg-[#040d09]/90 border border-white/15 focus:border-amber-400 focus:outline-none text-white placeholder-slate-400 font-semibold text-sm sm:text-base text-center transition" />
-            <button id="startSpeedBtn" type="button" class="w-full py-4 px-7 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-[#04140c] font-black uppercase tracking-wide text-base sm:text-lg shadow-lg shadow-emerald-950/70 transition active:scale-[0.98] flex items-center justify-center gap-2">
+              class="w-full px-4 py-3 rounded-2xl bg-[#071510]/85 backdrop-blur-md border border-white/20 focus:border-amber-400 focus:outline-none text-white placeholder-slate-300/70 font-semibold text-sm sm:text-base text-center shadow-lg transition" />
+            <button id="startSpeedBtn" type="button" class="w-full py-3.5 px-7 rounded-2xl bg-gradient-to-r from-emerald-500 to-emerald-400 hover:from-emerald-400 hover:to-emerald-300 text-[#04140c] font-black uppercase tracking-wide text-base sm:text-lg shadow-[0_10px_28px_-6px_rgba(16,185,129,0.65)] transition active:scale-[0.98] flex items-center justify-center gap-2">
               <i data-lucide="play" class="w-5 h-5 fill-current"></i>
               ¡Arrancar!
             </button>
@@ -237,7 +272,7 @@
         </div>
 
         <!-- Ranking Leaderboard -->
-        <div class="italia-card rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
+        <div class="italia-card rounded-3xl p-4 sm:p-5 shadow-2xl space-y-3.5 max-w-md mx-auto">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center">
@@ -249,7 +284,7 @@
               </div>
             </div>
             <div class="flex items-center gap-1 p-1 rounded-xl bg-[#060f0a] border border-white/15">
-              <button id="rankTabMonthlyBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-[#ce2b37] text-white transition">Mensual</button>
+              <button id="rankTabMonthlyBtn" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-amber-400 text-[#07120c] transition">Mensual</button>
               <button id="rankTabAnnualBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-300 hover:text-white transition">Anual</button>
             </div>
           </div>
@@ -263,27 +298,32 @@
       <!-- ================================================================ -->
       <!-- VIEW 2: DESAFÍO 1 MINUTO — EN JUEGO                              -->
       <!-- ================================================================ -->
-      <section id="speedPlayView" class="hidden max-w-3xl mx-auto space-y-4 animate-pop">
-        <!-- Live HUD -->
-        <div class="italia-card rounded-2xl p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-          <div class="flex items-center gap-3">
-            <div id="speedTimerBox" class="px-4 py-2 rounded-xl bg-[#060f0a] border-2 border-amber-400 text-amber-300 font-black text-2xl sm:text-3xl tabular-nums leading-none min-w-[78px] text-center">
-              60
-            </div>
-            <div class="w-24 sm:w-40 h-2.5 rounded-full bg-slate-800 overflow-hidden">
-              <div id="speedTimerBar" class="h-full tricolor-pill transition-all duration-1000 ease-linear" style="width:100%"></div>
+      <section id="speedPlayView" class="hidden max-w-md mx-auto space-y-4 animate-pop">
+        <!-- Slim top progress bar (Opción A) -->
+        <div class="w-full h-2 rounded-full bg-black/50 overflow-hidden border border-white/10">
+          <div id="speedTimerBar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-1000 ease-linear" style="width:100%"></div>
+        </div>
+
+        <!-- Clean floating HUD: score left, giant amber timer right -->
+        <div class="flex items-start justify-between gap-2 px-1">
+          <div class="flex items-center gap-2.5">
+            <button id="abortSpeedBtn" type="button" class="p-2 rounded-xl bg-black/45 hover:bg-black/65 border border-white/15 text-slate-200 transition" title="Salir">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <div>
+              <div class="flex items-baseline gap-1.5">
+                <span id="speedScoreVal" class="text-2xl sm:text-3xl font-black text-white tabular-nums leading-none">0</span>
+                <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-bold">pts</span>
+              </div>
+              <span id="speedDeltaPill" class="hidden inline-block mt-1 text-[11px] font-black px-2 py-0.5 rounded-full"></span>
             </div>
           </div>
 
-          <div class="flex items-center gap-3 sm:gap-4">
-            <span id="speedStreakBadge" class="hidden text-xs font-black px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-200 whitespace-nowrap"></span>
-            <div class="text-right">
-              <div id="speedScoreVal" class="text-2xl sm:text-3xl font-black text-white tabular-nums leading-none">0</div>
-              <div class="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Aciertos</div>
+          <div class="flex flex-col items-end gap-1">
+            <div id="speedTimerBox" class="px-3.5 py-1.5 rounded-xl bg-[#060f0a]/85 border-2 border-amber-400 text-amber-300 font-black text-3xl sm:text-4xl tabular-nums leading-none min-w-[74px] text-center shadow-[0_0_20px_-4px_rgba(250,204,21,0.45)]">
+              60
             </div>
-            <button id="abortSpeedBtn" type="button" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 transition" title="Salir">
-              <i data-lucide="x" class="w-4 h-4"></i>
-            </button>
+            <span id="speedStreakBadge" class="hidden text-[11px] font-black px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-200 whitespace-nowrap"></span>
           </div>
         </div>
 
@@ -292,33 +332,32 @@
           <span id="speedLiveMilestoneText" class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/70 text-amber-200 text-xs font-black uppercase tracking-wide shadow"></span>
         </div>
 
-        <!-- Question Card -->
-        <div id="speedQuestionCard" class="italia-card rounded-3xl p-5 sm:p-7 shadow-2xl space-y-5 relative overflow-hidden transition-all">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div class="flex flex-wrap items-center gap-2">
-              <span id="speedCatBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full border">
+        <!-- Centered Question & Stacked Thumb-Friendly Answers (Opción A) -->
+        <div id="speedQuestionCard" class="space-y-4 pt-1">
+          <div class="text-center space-y-2.5 px-2">
+            <div class="inline-flex items-center gap-1.5 flex-wrap justify-center">
+              <span id="speedCatBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1 rounded-full border backdrop-blur-sm">
                 <span id="speedCatDot" class="w-2 h-2 rounded-full"></span>
                 <span id="speedCatName">Categoría</span>
               </span>
-
-            </div>
-            <div class="flex items-center gap-2">
-              <span id="speedDeltaPill" class="hidden text-xs font-black px-2.5 py-1 rounded-full"></span>
-              <button id="speedVarBtn" type="button" title="50/50 VAR: elimina 2 opciones incorrectas (1 uso por partida)" class="text-[11px] font-black px-2.5 py-1 rounded-full bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/60 text-sky-200 transition disabled:opacity-35 disabled:cursor-not-allowed whitespace-nowrap">
-                50/50 VAR
+              <span id="speedLevelBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/45 border border-white/15 text-white">Nivel 1</span>
+              <button id="reportSpeedQBtn" type="button" title="Reportar pregunta dudosa" class="p-1.5 rounded-full bg-black/45 hover:bg-rose-500/25 border border-white/15 hover:border-rose-400/50 text-slate-300 hover:text-rose-200 transition">
+                <i data-lucide="flag" class="w-3 h-3"></i>
               </button>
-              <span id="speedLevelBadge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-white/10 border border-white/20 text-white">Nivel 1</span>
-              <button id="reportSpeedQBtn" type="button" title="Reportar pregunta dudosa" class="p-1.5 rounded-full bg-white/5 hover:bg-rose-500/20 border border-white/15 hover:border-rose-400/50 text-slate-400 hover:text-rose-300 transition">
-                <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+            </div>
+
+            <h2 id="speedQuestionText" class="text-xl sm:text-2xl font-black text-white leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+              Cargando pregunta...
+            </h2>
+
+            <div class="pt-0.5">
+              <button id="speedVarBtn" type="button" title="50/50 VAR: elimina 2 opciones incorrectas (1 uso por partida)" class="text-xs font-black px-3.5 py-1.5 rounded-full bg-black/50 hover:bg-sky-500/30 border border-sky-400/60 text-sky-200 backdrop-blur-sm transition disabled:opacity-35 disabled:cursor-not-allowed whitespace-nowrap shadow">
+                📺 50/50 VAR
               </button>
             </div>
           </div>
 
-          <h2 id="speedQuestionText" class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
-            Cargando pregunta...
-          </h2>
-
-          <div id="speedOptionsList" class="space-y-2.5">
+          <div id="speedOptionsList" class="space-y-2.5 pt-1">
             <!-- Populated dynamically -->
           </div>
         </div>
@@ -1057,6 +1096,10 @@
         <h3 class="text-2xl font-black text-white uppercase mt-2">¡Chequeo de Offside!</h3>
         <p class="text-xs text-emerald-100/80 mt-1">Tirale la línea cuando el delantero pise la <strong class="text-emerald-300">zona habilitada</strong> para ganar <strong class="text-white">+8''</strong> extra.</p>
       </div>
+      <!-- Offside Reaction Countdown Bar -->
+      <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+        <div id="offsideTimeBar" class="h-full bg-rose-500 transition-all duration-75 linear" style="width:100%"></div>
+      </div>
       <!-- Pitch VAR view -->
       <div id="offsideTrack" class="relative w-full h-36 rounded-2xl overflow-hidden border-2 border-white/40 cursor-pointer select-none" style="background: repeating-linear-gradient(90deg, #0d3b22 0px, #0d3b22 28px, #0f4729 28px, #0f4729 56px);">
         <!-- Safe onside zone -->
@@ -1545,8 +1588,8 @@
       const aBtn = document.getElementById('rankTabAnnualBtn');
       const isMonthly = activeRankingView === 'monthly';
 
-      mBtn.className = `px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${isMonthly ? 'bg-[#ce2b37] text-white' : 'text-slate-300 hover:text-white'}`;
-      aBtn.className = `px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${!isMonthly ? 'bg-[#ce2b37] text-white' : 'text-slate-300 hover:text-white'}`;
+      mBtn.className = `px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${isMonthly ? 'bg-amber-400 text-[#07120c]' : 'text-slate-300 hover:text-white'}`;
+      aBtn.className = `px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition ${!isMonthly ? 'bg-amber-400 text-[#07120c]' : 'text-slate-300 hover:text-white'}`;
 
       const curMonth = getMonthKey();
       const curYear = getYearKey();
@@ -1566,7 +1609,7 @@
 
       list.innerHTML = top10.map((entry, idx) => {
         const medal = idx === 0
-          ? 'bg-[#ce2b37] text-white'
+          ? 'bg-amber-400 text-[#07120c]'
           : idx === 1
             ? 'bg-slate-200 text-[#07120c]'
             : idx === 2
@@ -1659,9 +1702,9 @@
       bar.style.width = `${Math.max(0, Math.min(100, (speedTimeLeft / 60) * 100))}%`;
 
       if (speedTimeLeft <= 8) {
-        box.className = 'px-4 py-2 rounded-xl bg-rose-950/90 border-2 border-rose-400 text-rose-300 font-black text-2xl sm:text-3xl tabular-nums leading-none min-w-[78px] text-center timer-urgent';
+        box.className = 'px-3.5 py-1.5 rounded-xl bg-rose-950/90 border-2 border-rose-400 text-rose-300 font-black text-3xl sm:text-4xl tabular-nums leading-none min-w-[74px] text-center timer-urgent';
       } else {
-        box.className = 'px-4 py-2 rounded-xl bg-[#060f0a] border-2 border-amber-400 text-amber-300 font-black text-2xl sm:text-3xl tabular-nums leading-none min-w-[78px] text-center';
+        box.className = 'px-3.5 py-1.5 rounded-xl bg-[#060f0a]/85 border-2 border-amber-400 text-amber-300 font-black text-3xl sm:text-4xl tabular-nums leading-none min-w-[74px] text-center shadow-[0_0_20px_-4px_rgba(250,204,21,0.45)]';
       }
     }
 
@@ -2076,6 +2119,7 @@
       const resText = document.getElementById('offsideResultText');
       const stopBtn = document.getElementById('offsideStopBtn');
       const track = document.getElementById('offsideTrack');
+      const timeBar = document.getElementById('offsideTimeBar');
 
       const zoneWidth = 19;
       const zoneEnd = 56 + Math.random() * 20; // Defender line sits at zoneEnd
@@ -2084,6 +2128,7 @@
       zone.style.width = `${zoneWidth}%`;
       defLine.style.left = `${zoneEnd}%`;
       varLaser.classList.add('hidden');
+      if (timeBar) timeBar.style.width = '100%';
 
       resText.classList.add('hidden');
       let canClick = false;
@@ -2094,42 +2139,30 @@
       let pos = 6;
       let dir = 1;
       let resolved = false;
-      const speed = 1.25;
+      let speed = 1.15;
+      const maxDurationMs = 4500;
+      let timerStartTs = null;
 
-      // Input grace lock (650 ms) so a stray tap on a trivia option doesn't trigger immediately
-      activeMiniGameTimer = setTimeout(() => {
+      function resolveOffside(onside, timedOut = false) {
         if (resolved) return;
-        canClick = true;
-        stopBtn.disabled = false;
-        stopBtn.textContent = '¡Tirar línea!';
-        activeMiniGameTimer = null;
-      }, 650);
-
-      function step() {
-        if (resolved) return;
-        pos += dir * speed;
-        if (pos >= 94) { pos = 94; dir = -1; }
-        else if (pos <= 6) { pos = 6; dir = 1; }
-        marker.style.left = `${pos}%`;
-        marker.style.transform = dir === 1 ? 'scaleX(-1)' : 'scaleX(1)';
-        activeMiniGameRaf = requestAnimationFrame(step);
-      }
-      activeMiniGameRaf = requestAnimationFrame(step);
-
-      function checkOffside() {
-        if (!canClick || resolved) return;
         resolved = true;
         if (activeMiniGameRaf) {
           cancelAnimationFrame(activeMiniGameRaf);
           activeMiniGameRaf = null;
         }
+        if (activeMiniGameTimer) {
+          clearInterval(activeMiniGameTimer);
+          clearTimeout(activeMiniGameTimer);
+          activeMiniGameTimer = null;
+        }
         stopBtn.disabled = true;
-        const onside = pos >= zoneStart && pos <= zoneEnd;
 
-        varLaser.style.left = `${pos}%`;
-        varLaser.className = onside
-          ? 'absolute top-0 bottom-0 w-1 bg-emerald-400 shadow-[0_0_12px_#34d399] pointer-events-none z-30'
-          : 'absolute top-0 bottom-0 w-1 bg-rose-500 shadow-[0_0_12px_#f43f5e] pointer-events-none z-30';
+        if (!timedOut) {
+          varLaser.style.left = `${pos}%`;
+          varLaser.className = onside
+            ? 'absolute top-0 bottom-0 w-1 bg-emerald-400 shadow-[0_0_12px_#34d399] pointer-events-none z-30'
+            : 'absolute top-0 bottom-0 w-1 bg-rose-500 shadow-[0_0_12px_#f43f5e] pointer-events-none z-30';
+        }
 
         if (onside) {
           speedTimeLeft = 8;
@@ -2145,7 +2178,7 @@
           }, 1050);
         } else {
           playTone('wrong');
-          resText.textContent = "🚩 ¡OFFSIDE! Fin del partido";
+          resText.textContent = timedOut ? "⏱ ¡Se terminó el tiempo! Fin del partido" : "🚩 ¡OFFSIDE! Fin del partido";
           resText.className = 'text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl bg-rose-500/25 border border-rose-400 text-rose-200';
           resText.classList.remove('hidden');
           setTimeout(() => {
@@ -2154,6 +2187,45 @@
             finishSpeedChallenge();
           }, 1050);
         }
+      }
+
+      // Input grace lock (650 ms) so a stray tap on a trivia option doesn't trigger immediately
+      activeMiniGameTimer = setTimeout(() => {
+        if (resolved) return;
+        canClick = true;
+        stopBtn.disabled = false;
+        stopBtn.textContent = '¡Tirar línea!';
+        timerStartTs = Date.now();
+        activeMiniGameTimer = setInterval(() => {
+          if (resolved) return;
+          const elapsed = Date.now() - timerStartTs;
+          const pct = Math.max(0, 100 - (elapsed / maxDurationMs) * 100);
+          if (timeBar) timeBar.style.width = `${pct}%`;
+          if (elapsed >= maxDurationMs) {
+            resolveOffside(false, true);
+          }
+        }, 30);
+      }, 650);
+
+      function step() {
+        if (resolved) return;
+        // Gradually accelerates once active so waiting makes it harder
+        if (canClick) {
+          speed = Math.min(2.75, speed + 0.0085);
+        }
+        pos += dir * speed;
+        if (pos >= 94) { pos = 94; dir = -1; }
+        else if (pos <= 6) { pos = 6; dir = 1; }
+        marker.style.left = `${pos}%`;
+        marker.style.transform = dir === 1 ? 'scaleX(-1)' : 'scaleX(1)';
+        activeMiniGameRaf = requestAnimationFrame(step);
+      }
+      activeMiniGameRaf = requestAnimationFrame(step);
+
+      function checkOffside() {
+        if (!canClick || resolved) return;
+        const onside = pos >= zoneStart && pos <= zoneEnd;
+        resolveOffside(onside, false);
       }
 
       stopBtn.onclick = checkOffside;
@@ -2289,6 +2361,17 @@
       }
       renderSpeedReview();
       showView('speedResultView');
+
+      // Brief click lock on "Jugar de nuevo" to avoid accidental instant restarts
+      const playAgainBtn = document.getElementById('playAgainSpeedBtn');
+      if (playAgainBtn) {
+        playAgainBtn.disabled = true;
+        playAgainBtn.classList.add('opacity-60', 'pointer-events-none');
+        setTimeout(() => {
+          playAgainBtn.disabled = false;
+          playAgainBtn.classList.remove('opacity-60', 'pointer-events-none');
+        }, 900);
+      }
 
       if (speedCorrect >= 8 && typeof window.confetti === 'function') {
         window.confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
