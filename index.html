@@ -38,13 +38,6 @@
     body {
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
       background-color: #040b09;
-      background-image:
-        linear-gradient(180deg, rgba(4, 12, 10, 0.42) 0%, rgba(4, 14, 10, 0.28) 38%, rgba(4, 11, 9, 0.72) 72%, rgba(4, 10, 8, 0.90) 100%),
-        url('stadium-bg.jpg');
-      background-size: cover;
-      background-position: center top;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
       min-height: 100vh;
     }
 
@@ -57,7 +50,14 @@
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      background: radial-gradient(ellipse at 50% 35%, transparent 30%, rgba(2, 8, 6, 0.55) 100%);
+      background-color: #040b09;
+      background-image:
+        radial-gradient(ellipse at 50% 38%, transparent 25%, rgba(2, 8, 6, 0.58) 100%),
+        linear-gradient(180deg, rgba(4, 12, 10, 0.28) 0%, rgba(4, 14, 10, 0.16) 42%, rgba(4, 11, 9, 0.58) 76%, rgba(4, 10, 8, 0.84) 100%),
+        url('./stadium-bg.jpg');
+      background-size: cover;
+      background-position: center 44%;
+      background-repeat: no-repeat;
     }
 
     .title-futbol-a1 {
