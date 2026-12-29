@@ -1478,8 +1478,54 @@
     // =========================================================================
     // 4. HELPERS & NAVIGATION
     // =========================================================================
+    function normalizeLeakText(str) {
+      return String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .trim();
+    }
+
+    const LEAK_STOPWORDS = new Set([
+      'estadio', 'mundial', 'mundiales', 'copa', 'club', 'clubes', 'seleccion',
+      'partido', 'partidos', 'final', 'finales', 'torneo', 'liga', 'goles', 'gol',
+      'arquero', 'jugador', 'equipo', 'ciudad', 'pais', 'barrio', 'nombre',
+      'mayor', 'mejor', 'primero', 'primer', 'primera', 'unico', 'unica', 'mas',
+      'menos', 'entre', 'sobre', 'desde', 'hasta', 'contra', 'para', 'todos',
+      'todas', 'solo', 'porque', 'donde', 'cuando', 'cual', 'quien', 'como',
+      'tarjeta', 'metros', 'ventanas', 'presion', 'cancha', 'campo', 'tiempo',
+      'minutos', 'segundos', 'anos', 'edicion', 'champions', 'libertadores',
+      'america', 'europa', 'internacional', 'nacional', 'profesional', 'deportivo',
+      'atletico', 'racing', 'boca', 'river', 'real', 'inter', 'milan', 'sport',
+      'united', 'city', 'arena', 'park', 'stadium'
+    ]);
+
+    function answerLeaksInQuestion(qText, answerText) {
+      const nq = normalizeLeakText(qText);
+      const na = normalizeLeakText(answerText);
+      if (!nq || !na || na.length < 3) return false;
+      // 1. Coincidencia exacta de la respuesta completa dentro de la pregunta
+      const escFull = na.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (new RegExp(`(^|[^a-z0-9])${escFull}([^a-z0-9]|$)`, 'i').test(nq)) return true;
+      // 2. Coincidencia de marcador tipo "10-1" o "7-1"
+      const scoreMatch = na.match(/\b(\d{1,2})\s*[-–a]\s*(\d{1,2})\b/);
+      if (scoreMatch) {
+        const sRe = new RegExp(`\\b${scoreMatch[1]}\\s*[-–a]\\s*${scoreMatch[2]}\\b`, 'i');
+        if (sRe.test(nq)) return true;
+      }
+      // 3. Palabra distintiva (>=5 letras) de la respuesta dentro de la pregunta (evita "Estadio X" en Q y A)
+      const tokens = na.split(/[^a-z0-9]+/).filter(t => t.length >= 5 && !LEAK_STOPWORDS.has(t));
+      for (const tok of tokens) {
+        if (tok.length >= 6 && new RegExp(`(^|[^a-z0-9])${tok}([^a-z0-9]|$)`, 'i').test(nq)) {
+          return true;
+        }
+      }
+      return false;
+    }
+
     function getAllQuestions() {
-      return [...BASE_QUESTIONS, ...state.aiQuestions];
+      const cleanAi = state.aiQuestions.filter(q => !answerLeaksInQuestion(q.q, q.answer));
+      return [...BASE_QUESTIONS, ...cleanAi];
     }
 
     function pruneSeenIds() {
@@ -1873,6 +1919,7 @@
         speedStreak = 0;
         speedWrong += 1;
         speedTimeLeft = Math.max(0, speedTimeLeft - 2);
+        if (speedTimeLeft <= 0) stopSpeedTimer();
         updateTimerUI();
         playTone('wrong');
         deltaPill.textContent = `-2''`;
@@ -1901,6 +1948,7 @@
       const triggerPenalty = speedTotalAnswered > 0 && speedTotalAnswered % 7 === 0;
 
       setTimeout(() => {
+        if (speedMiniGameActive) return;
         if (speedTimeLeft <= 0) {
           stopSpeedTimer();
           if (!speedOffsideUsed) {
@@ -2640,6 +2688,7 @@ ${levelDesc}${customBlock}
 Reglas:
 - Datos objetivos y verificables. No repitas estas: ${avoidSample}
 - Exactamente 4 opciones distintas y 1 sola correcta.
+- NUNCA incluyas la respuesta (ni el nombre del estadio, club, jugador o marcador correcto) dentro del texto de la pregunta "q".
 - "answer" debe coincidir exactamente texto por texto con una opción en "options".
 - Incluí "exp" (1 oración breve) y "level" (1 o 2).
 Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
@@ -2668,6 +2717,7 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       parsed.forEach((item) => {
         if (!item || typeof item.q !== 'string' || !Array.isArray(item.options) || item.options.length !== 4) return;
         if (!item.options.includes(item.answer)) return;
+        if (answerLeaksInQuestion(item.q, item.answer)) return;
         const norm = item.q.trim().toLowerCase();
         if (existingSet.has(norm) || seenBatch.has(norm)) return;
         seenBatch.add(norm);
@@ -2690,6 +2740,7 @@ Revisá cada pregunta y determiná si:
 1. El dato es 100% verdadero, comprobable y exacto.
 2. "answer" es indiscutiblemente la ÚNICA opción correcta entre las 4 opciones.
 3. No hay ambigüedades, errores de año/club/selección ni contradicciones en "exp".
+4. El texto de la pregunta "q" NO regala ni contiene la respuesta correcta (ni el nombre del estadio, equipo o marcador correcto).
 Si tenés la mínima duda, RECHAZALA.
 
 Respondé ÚNICAMENTE con un objeto JSON válido (sin markdown):
@@ -4497,6 +4548,7 @@ ${JSON.stringify(verifyInput)}`;
             const data = d.data();
             if (!data || typeof data.q !== 'string' || !Array.isArray(data.options) || data.options.length !== 4) return;
             if (!data.options.includes(data.answer)) return;
+            if (answerLeaksInQuestion(data.q, data.answer)) return;
             const norm = data.q.trim().toLowerCase();
             if (baseSet.has(norm) || seenNorm.has(norm)) return;
             cloudList.push({
