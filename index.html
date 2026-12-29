@@ -1001,6 +1001,25 @@
     <span id="toastText">Mensaje</span>
   </div>
 
+  <!-- MODAL: HISTORIAL DE PARTIDA (ADMIN) -->
+  <div id="adminHistoryModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
+    <div class="italia-card rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-pop border border-amber-400/40 max-h-[88vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h3 id="adminHistoryTitle" class="text-lg font-black text-white uppercase truncate">Detalle de partida</h3>
+          <p id="adminHistoryMeta" class="text-xs text-emerald-100/75 mt-0.5"></p>
+        </div>
+        <button id="closeAdminHistoryBtn" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="adminHistoryList" class="space-y-2 overflow-y-auto pr-1 flex-1 min-h-0"></div>
+      <button id="adminHistoryDoneBtn" type="button" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition shrink-0">
+        Cerrar
+      </button>
+    </div>
+  </div>
+
   <!-- MODAL: CÓMO JUGAR Y REGLAS -->
   <div id="rulesModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
     <div class="italia-card rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-pop border border-amber-400/40 max-h-[88vh] overflow-y-auto">
@@ -2310,7 +2329,13 @@
         lastCorrectTime: speedLastCorrectSec,
         monthKey: getMonthKey(nowTs),
         yearKey: getYearKey(nowTs),
-        ts: nowTs
+        ts: nowTs,
+        history: speedHistory.slice(0, 60).map(h => ({
+          q: String(h.qObj?.q || '').slice(0, 180),
+          sel: String(h.selected || '').slice(0, 90),
+          ans: String(h.correct || '').slice(0, 90),
+          ok: Boolean(h.isCorrect)
+        }))
       };
 
       state.allScores.push(record);
@@ -3120,6 +3145,7 @@ ${JSON.stringify(verifyInput)}`;
       container.innerHTML = entries.map((e, idx) => {
         const t = e.correct > 0 ? `${Number(e.lastCorrectTime || 0).toFixed(1)}s` : '—';
         const safeKey = e.docId || `ts_${e.ts}`;
+        const hasHistory = Array.isArray(e.history) && e.history.length > 0;
         return `
           <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-white/10 last:border-0 last:pb-0">
             <div class="min-w-0">
@@ -3127,14 +3153,23 @@ ${JSON.stringify(verifyInput)}`;
                 <span class="font-bold text-white truncate">${idx + 1}. ${escapeHtml(e.name)}</span>
                 ${isSuspiciousSpeedScore(e) ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-400/20 border border-amber-400/50 text-amber-300 text-[10px] font-bold">⚠ Muy rápido</span>` : ''}
               </div>
-              <div class="text-[11px] text-emerald-100/70">${e.correct} ac. · ${t} · ${e.wrong} err.</div>
+              <div class="text-[11px] text-emerald-100/70">${e.correct} ac. · ${t} · ${e.wrong} err.${hasHistory ? '' : ' · sin detalle'}</div>
             </div>
-            <button type="button" data-del-score="${escapeHtml(safeKey)}" data-del-score-ts="${e.ts}" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 transition shrink-0" title="Eliminar puntaje">
-              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${hasHistory ? `<button type="button" data-view-history="${idx}" class="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-[11px] font-bold transition" title="Ver preguntas y respuestas">Ver</button>` : ''}
+              <button type="button" data-del-score="${escapeHtml(safeKey)}" data-del-score-ts="${e.ts}" class="p-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/40 text-rose-200 transition" title="Eliminar puntaje">
+                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
           </div>
         `;
       }).join('');
+      container.querySelectorAll('[data-view-history]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-view-history'));
+          if (entries[idx]) openAdminHistoryModal(entries[idx]);
+        });
+      });
       container.querySelectorAll('[data-del-score]').forEach(btn => {
         btn.addEventListener('click', async () => {
           const docId = btn.getAttribute('data-del-score');
@@ -3151,6 +3186,50 @@ ${JSON.stringify(verifyInput)}`;
           showToast('Puntaje eliminado');
         });
       });
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function openAdminHistoryModal(entry) {
+      const modal = document.getElementById('adminHistoryModal');
+      const titleEl = document.getElementById('adminHistoryTitle');
+      const metaEl = document.getElementById('adminHistoryMeta');
+      const listEl = document.getElementById('adminHistoryList');
+      if (!modal || !titleEl || !metaEl || !listEl) return;
+
+      const t = entry.correct > 0 ? `${Number(entry.lastCorrectTime || 0).toFixed(1)}s` : '—';
+      const dateStr = entry.ts ? new Date(entry.ts).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+      titleEl.textContent = `${entry.name || 'Invitado'}`;
+      metaEl.textContent = `${entry.correct} aciertos · ${entry.wrong} errores · ${t}${dateStr ? ' · ' + dateStr : ''}`;
+
+      const items = Array.isArray(entry.history) ? entry.history : [];
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="text-center text-emerald-100/60 text-sm py-6">Esta partida no tiene historial guardado (es anterior a la actualización).</div>`;
+      } else {
+        listEl.innerHTML = items.map((h, i) => {
+          const ok = Boolean(h.ok);
+          const badge = ok
+            ? `<span class="text-emerald-300 font-black shrink-0">✅</span>`
+            : `<span class="text-rose-300 font-black shrink-0">❌</span>`;
+          return `
+            <div class="rounded-xl p-3 border ${ok ? 'bg-emerald-500/10 border-emerald-400/30' : 'bg-rose-500/10 border-rose-400/30'} text-xs space-y-1">
+              <div class="flex items-start gap-2">
+                ${badge}
+                <div class="font-bold text-white leading-snug">${i + 1}. ${escapeHtml(h.q || '')}</div>
+              </div>
+              <div class="pl-6 space-y-0.5 text-[11px]">
+                <div class="${ok ? 'text-emerald-200' : 'text-rose-200'}">Respondió: <strong class="font-semibold">${escapeHtml(h.sel || '—')}</strong></div>
+                ${!ok && h.ans ? `<div class="text-emerald-200/90">Correcta: <strong class="font-semibold">${escapeHtml(h.ans)}</strong></div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      modal.classList.remove('hidden');
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
     }
 
     const reportedSessionIds = new Set();
@@ -3708,6 +3787,17 @@ ${JSON.stringify(verifyInput)}`;
     if (rulesModalEl) {
       rulesModalEl.addEventListener('click', (e) => {
         if (e.target === rulesModalEl) rulesModalEl.classList.add('hidden');
+      });
+    }
+    const adminHistoryModalEl = document.getElementById('adminHistoryModal');
+    [document.getElementById('closeAdminHistoryBtn'), document.getElementById('adminHistoryDoneBtn')].forEach(b => {
+      if (b && adminHistoryModalEl) {
+        b.addEventListener('click', () => adminHistoryModalEl.classList.add('hidden'));
+      }
+    });
+    if (adminHistoryModalEl) {
+      adminHistoryModalEl.addEventListener('click', (e) => {
+        if (e.target === adminHistoryModalEl) adminHistoryModalEl.classList.add('hidden');
       });
     }
 
@@ -4308,7 +4398,8 @@ ${JSON.stringify(verifyInput)}`;
                 lastCorrectTime: Number(data.lastCorrectTime || 0),
                 monthKey: String(data.monthKey || getMonthKey(data.ts || Date.now())),
                 yearKey: String(data.yearKey || getYearKey(data.ts || Date.now())),
-                ts: Number(data.ts || Date.now())
+                ts: Number(data.ts || Date.now()),
+                history: Array.isArray(data.history) ? data.history : []
               });
             }
           });
