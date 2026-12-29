@@ -13,6 +13,49 @@ const CATEGORIES = [
   { id: 'curiosidades', name: 'Récords y Curiosidades' }
 ];
 
+
+function normalizeLeakText(str) {
+  return String(str || '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+}
+
+const LEAK_STOPWORDS = new Set([
+  'estadio', 'mundial', 'mundiales', 'copa', 'club', 'clubes', 'seleccion',
+  'partido', 'partidos', 'final', 'finales', 'torneo', 'liga', 'goles', 'gol',
+  'arquero', 'jugador', 'equipo', 'ciudad', 'pais', 'barrio', 'nombre',
+  'mayor', 'mejor', 'primero', 'primer', 'primera', 'unico', 'unica', 'mas',
+  'menos', 'entre', 'sobre', 'desde', 'hasta', 'contra', 'para', 'todos',
+  'todas', 'solo', 'porque', 'donde', 'cuando', 'cual', 'quien', 'como',
+  'tarjeta', 'metros', 'ventanas', 'presion', 'cancha', 'campo', 'tiempo',
+  'minutos', 'segundos', 'anos', 'edicion', 'champions', 'libertadores',
+  'america', 'europa', 'internacional', 'nacional', 'profesional', 'deportivo',
+  'atletico', 'racing', 'boca', 'river', 'real', 'inter', 'milan', 'sport',
+  'united', 'city', 'arena', 'park', 'stadium'
+]);
+
+function answerLeaksInQuestion(qText, answerText) {
+  const nq = normalizeLeakText(qText);
+  const na = normalizeLeakText(answerText);
+  if (!nq || !na || na.length < 3) return false;
+  const escFull = na.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (new RegExp(`(^|[^a-z0-9])${escFull}([^a-z0-9]|$)`, 'i').test(nq)) return true;
+  const scoreMatch = na.match(/\b(\d{1,2})\s*[-–a]\s*(\d{1,2})\b/);
+  if (scoreMatch) {
+    const sRe = new RegExp(`\\b${scoreMatch[1]}\\s*[-–a]\\s*${scoreMatch[2]}\\b`, 'i');
+    if (sRe.test(nq)) return true;
+  }
+  const tokens = na.split(/[^a-z0-9]+/).filter(t => t.length >= 5 && !LEAK_STOPWORDS.has(t));
+  for (const tok of tokens) {
+    if (tok.length >= 6 && new RegExp(`(^|[^a-z0-9])${tok}([^a-z0-9]|$)`, 'i').test(nq)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 function getDb() {
   if (!admin.apps.length) {
     const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -107,7 +150,8 @@ Devolvé SOLO un JSON array válido (sin markdown ni texto extra) donde cada obj
 - "answer": string que coincida exactamente con una de las 4 opciones
 - "exp": explicación breve (1 oración)
 - "level": 1 (clásica) o 2 (difícil)
-Evitá preguntas ambiguas, polémicas, muy recientes sin certeza o que admitan más de una respuesta correcta.${avoidBlock}`;
+Evitá preguntas ambiguas, polémicas, muy recientes sin certeza o que admitan más de una respuesta correcta.
+NUNCA incluyas la respuesta correcta (ni el nombre del estadio, club, jugador o marcador) dentro del texto de la pregunta "q".${avoidBlock}`;
 
       const items = await callGemini(apiKey, genPrompt, 0.9);
       if (!Array.isArray(items)) continue;
@@ -128,6 +172,7 @@ Evitá preguntas ambiguas, polémicas, muy recientes sin certeza o que admitan m
         }
         const uniqueOpts = new Set(item.options.map((o) => String(o).trim().toLowerCase()));
         if (uniqueOpts.size !== 4) continue;
+        if (answerLeaksInQuestion(item.q, item.answer)) continue;
 
         const norm = item.q.trim().toLowerCase();
         if (existingSet.has(norm) || seenBatch.has(norm)) continue;
@@ -154,6 +199,7 @@ Aprobá una pregunta ÚNICAMENTE si estás 100% seguro de que:
 2. La opción marcada en "answer" es la única respuesta correcta entre las 4 opciones.
 3. No hay ambigüedad, errores de redacción ni fechas/marcadores dudosos.
 4. La explicación "exp" es coherente y correcta.
+5. El texto de la pregunta "q" NO regala ni contiene la respuesta correcta (ni el nombre del estadio, equipo o marcador correcto).
 Ante la menor duda, descartala.
 
 Devolvé SOLO un objeto JSON con este formato exacto:
