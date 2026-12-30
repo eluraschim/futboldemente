@@ -350,9 +350,15 @@
               Cargando pregunta...
             </h2>
 
-            <div class="pt-0.5">
-              <button id="speedVarBtn" type="button" title="50/50 VAR: elimina 2 opciones incorrectas (1 uso por partida)" class="text-xs font-black px-3.5 py-1.5 rounded-full bg-black/50 hover:bg-sky-500/30 border border-sky-400/60 text-sky-200 backdrop-blur-sm transition disabled:opacity-35 disabled:cursor-not-allowed whitespace-nowrap shadow">
+            <div class="grid grid-cols-3 gap-2 max-w-md mx-auto pt-2">
+              <button id="speedVarBtn" type="button" title="50/50 VAR: elimina 2 opciones incorrectas (1 uso por partida)" class="min-h-[46px] px-2 py-2 rounded-2xl bg-sky-950/75 hover:bg-sky-500/30 border-2 border-sky-400/80 text-sky-100 text-[11px] sm:text-xs font-black backdrop-blur-md transition disabled:opacity-35 disabled:grayscale disabled:line-through disabled:cursor-not-allowed leading-tight shadow-[0_0_14px_rgba(56,189,248,0.22)]">
                 📺 50/50 VAR
+              </button>
+              <button id="speedSwapBtn" type="button" title="Cambio: pasa a otra pregunta sin perder la racha (1 uso por partida)" class="min-h-[46px] px-2 py-2 rounded-2xl bg-amber-950/75 hover:bg-amber-500/30 border-2 border-amber-400/80 text-amber-100 text-[11px] sm:text-xs font-black backdrop-blur-md transition disabled:opacity-35 disabled:grayscale disabled:line-through disabled:cursor-not-allowed leading-tight shadow-[0_0_14px_rgba(251,191,36,0.22)]">
+                🔄 Cambio
+              </button>
+              <button id="speedDoubleBtn" type="button" title="Doble chance: 2 intentos en esta pregunta (1 uso por partida)" class="min-h-[46px] px-2 py-2 rounded-2xl bg-violet-950/75 hover:bg-violet-500/30 border-2 border-violet-400/80 text-violet-100 text-[11px] sm:text-xs font-black backdrop-blur-md transition disabled:opacity-35 disabled:grayscale disabled:line-through disabled:cursor-not-allowed leading-tight shadow-[0_0_14px_rgba(167,139,250,0.22)]">
+                🔁 2x chance
               </button>
             </div>
           </div>
@@ -1035,9 +1041,11 @@
       <ul class="space-y-2.5 text-sm text-slate-100/90 leading-snug">
         <li class="flex gap-2.5"><span class="text-amber-300 font-black">⏱</span><span>Arrancás con <strong class="text-white">60''</strong> (tope <strong class="text-white">60''</strong>). Al llegar a 0 termina la partida.</span></li>
         <li class="flex gap-2.5"><span class="text-emerald-300 font-black">➕</span><span>Bonus por acierto: <strong class="text-white">1-15: +2''</strong> · <strong class="text-white">16-30: +1''</strong> · <strong class="text-white">31+: 0''</strong>.</span></li>
-        <li class="flex gap-2.5"><span class="text-rose-300 font-black">➖</span><span>Errar una pregunta resta <strong class="text-rose-300">-2''</strong> y corta la racha.</span></li>
+        <li class="flex gap-2.5"><span class="text-rose-300 font-black">➖</span><span>Errar una pregunta corta la racha (no resta tiempo ni puntos).</span></li>
         <li class="flex gap-2.5"><span class="text-amber-300 font-black">🔥</span><span><strong class="text-white">Racha 5+:</strong> suma <strong class="text-white">+1'' extra</strong> por cada acierto seguido.</span></li>
-        <li class="flex gap-2.5"><span class="text-sky-300 font-black">📺</span><span><strong class="text-white">50/50 VAR:</strong> tenés 1 uso por partida para tachar 2 opciones incorrectas.</span></li>
+        <li class="flex gap-2.5"><span class="text-sky-300 font-black">📺</span><span><strong class="text-white">50/50 VAR:</strong> tachá 2 opciones incorrectas (1 uso por partida).</span></li>
+        <li class="flex gap-2.5"><span class="text-amber-300 font-black">🔄</span><span><strong class="text-white">Cambio:</strong> pasá a otra pregunta sin perder la racha (1 uso por partida).</span></li>
+        <li class="flex gap-2.5"><span class="text-violet-300 font-black">🔁</span><span><strong class="text-white">Doble chance:</strong> tenés 2 intentos en esa pregunta sin cortar la racha (1 uso por partida).</span></li>
         <li class="flex gap-2.5"><span class="text-amber-300 font-black">⚽</span><span><strong class="text-white">Penal (cada 7 preguntas):</strong> elegí el palo donde no esté el arquero (+2 pts, +2''). ¡1 de cada 4 es <strong class="text-amber-300">Penal de Oro</strong> (+3 pts, +3'')!</span></li>
         <li class="flex gap-2.5"><span class="text-emerald-300 font-black">⚡</span><span><strong class="text-white">Jueguito (cada 10 correctas):</strong> tocá la pelota rápido antes de que se vacíe la barra (+2'').</span></li>
         <li class="flex gap-2.5"><span class="text-rose-300 font-black">🚩</span><span><strong class="text-white">Línea de Offside (última chance):</strong> cuando el reloj llega a 0, frená al delantero en la zona verde para ganar <strong class="text-white">+8''</strong> extra.</span></li>
@@ -1392,6 +1400,9 @@
     let speedCorrectAnswersCount = 0;
     let speedHistory = [];
     let speedVarUsed = false;
+    let speedSwapUsed = false;
+    let speedDoubleUsed = false;
+    let speedDoubleActive = false;
     let speedOffsideUsed = false;
     let speedMiniGameActive = false;
     let speedMiniGameQueue = [];
@@ -1725,6 +1736,9 @@
       speedCorrectAnswersCount = 0;
       speedHistory = [];
       speedVarUsed = false;
+      speedSwapUsed = false;
+      speedDoubleUsed = false;
+      speedDoubleActive = false;
       speedOffsideUsed = false;
       speedPenaltyCount = 0;
       speedJueguitoCount = 0;
@@ -1741,6 +1755,7 @@
       const lmEl = document.getElementById('speedLiveMilestone');
       if (lmEl) lmEl.classList.add('hidden');
       speedLocked = false;
+      speedDoubleActive = false;
       pruneSeenIds();
       speedCatBag = [];
       speedLastCatId = null;
@@ -1751,7 +1766,17 @@
       const varBtn = document.getElementById('speedVarBtn');
       if (varBtn) {
         varBtn.disabled = false;
-        varBtn.textContent = '50/50 VAR';
+        varBtn.textContent = '📺 50/50 VAR';
+      }
+      const swapBtn = document.getElementById('speedSwapBtn');
+      if (swapBtn) {
+        swapBtn.disabled = false;
+        swapBtn.textContent = '🔄 Cambio';
+      }
+      const doubleBtn = document.getElementById('speedDoubleBtn');
+      if (doubleBtn) {
+        doubleBtn.disabled = false;
+        doubleBtn.textContent = '🔁 2x chance';
       }
       updateTimerUI();
       showView('speedPlayView');
@@ -1786,6 +1811,12 @@
 
       let pool = getAllQuestions().filter(q => q.cat === nextCatId);
       if (pool.length === 0) pool = getAllQuestions();
+      const concisePool = pool.filter(q =>
+        String(q.q || '').trim().length <= 105 &&
+        Array.isArray(q.options) &&
+        q.options.every(o => String(o).trim().length <= 38)
+      );
+      if (concisePool.length > 0) pool = concisePool;
 
       const seenSet = new Set(Array.isArray(state.seenIds) ? state.seenIds : []);
       let fresh = pool.filter(q => !seenSet.has(q.id));
@@ -1886,6 +1917,25 @@
       const selectedText = speedOptions[selectedIdx];
       const isCorrect = selectedText === speedQuestion.answer;
 
+      if (!isCorrect && speedDoubleActive) {
+        speedDoubleActive = false;
+        speedLocked = false;
+        const optBtn = document.querySelector(`#speedOptionsList button[data-sidx="${selectedIdx}"]`);
+        if (optBtn) {
+          optBtn.disabled = true;
+          optBtn.classList.add('option-wrong', 'opacity-45', 'line-through');
+        }
+        playTone('click');
+        const dp = document.getElementById('speedDeltaPill');
+        if (dp) {
+          dp.textContent = '🔁 2.º intento';
+          dp.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-violet-500/30 border border-violet-400 text-violet-200';
+          dp.classList.remove('hidden');
+        }
+        return;
+      }
+      speedDoubleActive = false;
+
       speedTotalAnswered += 1;
       speedHistory.push({
         qObj: speedQuestion,
@@ -1918,11 +1968,8 @@
       } else {
         speedStreak = 0;
         speedWrong += 1;
-        speedTimeLeft = Math.max(0, speedTimeLeft - 2);
-        if (speedTimeLeft <= 0) stopSpeedTimer();
-        updateTimerUI();
         playTone('wrong');
-        deltaPill.textContent = `-2''`;
+        deltaPill.textContent = `✗ Sin bonus`;
         deltaPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-rose-500/30 border border-rose-400 text-rose-200';
       }
       updateStreakBadge();
@@ -2689,6 +2736,7 @@ Reglas:
 - Datos objetivos y verificables. No repitas estas: ${avoidSample}
 - Exactamente 4 opciones distintas y 1 sola correcta.
 - NUNCA incluyas la respuesta (ni el nombre del estadio, club, jugador o marcador correcto) dentro del texto de la pregunta "q".
+- Sé conciso: "q" debe tener máximo 100 caracteres (1-2 líneas) y cada opción máximo 35 caracteres (1-4 palabras).
 - "answer" debe coincidir exactamente texto por texto con una opción en "options".
 - Incluí "exp" (1 oración breve) y "level" (1 o 2).
 Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
@@ -2717,6 +2765,8 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
       parsed.forEach((item) => {
         if (!item || typeof item.q !== 'string' || !Array.isArray(item.options) || item.options.length !== 4) return;
         if (!item.options.includes(item.answer)) return;
+        if (item.q.trim().length > 105) return;
+        if (item.options.some(o => String(o).trim().length > 38)) return;
         if (answerLeaksInQuestion(item.q, item.answer)) return;
         const norm = item.q.trim().toLowerCase();
         if (existingSet.has(norm) || seenBatch.has(norm)) return;
@@ -2914,7 +2964,7 @@ ${JSON.stringify(verifyInput)}`;
       speedVarUsed = true;
       const btn = document.getElementById('speedVarBtn');
       btn.disabled = true;
-      btn.textContent = 'VAR usado';
+      btn.textContent = '📺 VAR usado';
       playTone('click');
 
       const wrongIndices = [];
@@ -2929,6 +2979,38 @@ ${JSON.stringify(verifyInput)}`;
           optBtn.classList.add('option-dim', 'opacity-30', 'line-through');
         }
       });
+    });
+
+    document.getElementById('speedSwapBtn').addEventListener('click', () => {
+      if (speedSwapUsed || speedLocked || !speedQuestion) return;
+      speedSwapUsed = true;
+      const btn = document.getElementById('speedSwapBtn');
+      btn.disabled = true;
+      btn.textContent = '🔄 Cambio usado';
+      playTone('click');
+      const deltaPill = document.getElementById('speedDeltaPill');
+      if (deltaPill) {
+        deltaPill.textContent = '🔄 Pregunta cambiada';
+        deltaPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-amber-500/30 border border-amber-400 text-amber-200';
+        deltaPill.classList.remove('hidden');
+      }
+      loadNextSpeedQuestion();
+    });
+
+    document.getElementById('speedDoubleBtn').addEventListener('click', () => {
+      if (speedDoubleUsed || speedLocked || !speedQuestion) return;
+      speedDoubleUsed = true;
+      speedDoubleActive = true;
+      const btn = document.getElementById('speedDoubleBtn');
+      btn.disabled = true;
+      btn.textContent = '🔁 Activa';
+      playTone('click');
+      const deltaPill = document.getElementById('speedDeltaPill');
+      if (deltaPill) {
+        deltaPill.textContent = '🔁 Doble chance activa';
+        deltaPill.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-violet-500/30 border border-violet-400 text-violet-200';
+        deltaPill.classList.remove('hidden');
+      }
     });
 
     document.getElementById('playAgainSpeedBtn').addEventListener('click', startSpeedChallenge);
