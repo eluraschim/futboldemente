@@ -1109,8 +1109,7 @@
         <li class="flex gap-2.5"><span class="text-sky-300 font-black">📺</span><span><strong class="text-white">50/50 VAR:</strong> tachá 2 opciones incorrectas (1 uso por partida).</span></li>
         <li class="flex gap-2.5"><span class="text-amber-300 font-black">🔄</span><span><strong class="text-white">Cambio:</strong> pasá a otra pregunta sin perder la racha (1 uso por partida).</span></li>
         <li class="flex gap-2.5"><span class="text-violet-300 font-black">🔁</span><span><strong class="text-white">Doble chance:</strong> tenés 2 intentos en esa pregunta sin cortar la racha (1 uso por partida).</span></li>
-        <li class="flex gap-2.5"><span class="text-amber-300 font-black">⚽</span><span><strong class="text-white">Penal (cada 7 preguntas):</strong> elegí el palo donde no esté el arquero para sumar <strong class="text-white">+2''</strong>. ¡1 de cada 4 es <strong class="text-amber-300">Penal de Oro</strong> (<strong class="text-white">+3''</strong>)!</span></li>
-        <li class="flex gap-2.5"><span class="text-emerald-300 font-black">⚡</span><span><strong class="text-white">Jueguito (cada 10 correctas):</strong> tocá la pelota rápido antes de que se vacíe la barra (+2'').</span></li>
+        <li class="flex gap-2.5"><span class="text-amber-300 font-black">⚽</span><span><strong class="text-white">Penal (cada 10 correctas):</strong> elegí el palo donde no esté el arquero para sumar <strong class="text-white">+2''</strong>. ¡1 de cada 4 es <strong class="text-amber-300">Penal de Oro</strong> (<strong class="text-white">+3''</strong>)!</span></li>
         <li class="flex gap-2.5"><span class="text-rose-300 font-black">🚩</span><span><strong class="text-white">Línea de Offside (última chance):</strong> cuando el reloj llega a 0, frená al delantero en la zona verde para ganar <strong class="text-white">+8''</strong> extra.</span></li>
       </ul>
       <button id="rulesPlayBtn" type="button" class="w-full py-3 rounded-2xl bg-[#009246] hover:bg-emerald-500 text-white font-black uppercase text-sm transition">
@@ -1154,27 +1153,6 @@
         <button type="button" data-pzone-btn="1" class="penalty-quick-btn py-2.5 rounded-xl bg-white/10 hover:bg-emerald-500/30 border border-white/20 text-white font-black text-xs uppercase transition active:scale-95">Centro</button>
         <button type="button" data-pzone-btn="2" class="penalty-quick-btn py-2.5 rounded-xl bg-white/10 hover:bg-emerald-500/30 border border-white/20 text-white font-black text-xs uppercase transition active:scale-95">Derecha</button>
       </div>
-    </div>
-  </div>
-
-  <!-- MINI-GAME: JUEGUITO DE OXÍGENO -->
-  <div id="jueguitoMiniGameModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
-    <div class="italia-card rounded-3xl max-w-md w-full p-6 shadow-2xl text-center space-y-4 animate-pop border-2 border-emerald-400/70">
-      <div>
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/60 text-emerald-300 text-xs font-black uppercase tracking-wider">⚡ 10 correctas · Jueguito</span>
-        <h3 class="text-2xl font-black text-white uppercase mt-2">¡Mantenela arriba!</h3>
-        <p class="text-xs text-emerald-100/80 mt-1">Tocá la pelota <strong class="text-white">6 veces</strong> en 3 segundos para sumar <strong class="text-white">+2''</strong>.</p>
-      </div>
-      <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
-        <div id="jueguitoBar" class="h-full bg-emerald-400 transition-all duration-75 linear" style="width:100%"></div>
-      </div>
-      <div class="flex items-center justify-center py-3">
-        <button id="jueguitoBallBtn" type="button" class="w-28 h-28 rounded-full bg-white/10 hover:bg-white/20 border-4 border-emerald-400 text-6xl flex items-center justify-center shadow-2xl transition active:scale-90 select-none">
-          ⚽
-        </button>
-      </div>
-      <div id="jueguitoCounter" class="text-xl font-black text-amber-300 tabular-nums">0 / 6</div>
-      <div id="jueguitoResultText" class="hidden text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl"></div>
     </div>
   </div>
 
@@ -1470,7 +1448,6 @@
     let speedMiniGameActive = false;
     let speedMiniGameQueue = [];
     let speedPenaltyCount = 0;
-    let speedJueguitoCount = 0;
     let speedPrevBest = 0;
     let speedMonthTop3Cutoff = 0;
     let speedMonthHasTop3 = false;
@@ -1698,7 +1675,7 @@
       speedMiniGameActive = false;
       speedMiniGameQueue = [];
       setFireFxPaused(false);
-      ['penaltyMiniGameModal', 'jueguitoMiniGameModal', 'offsideMiniGameModal', 'firstTimeTipModal'].forEach(id => {
+      ['penaltyMiniGameModal', 'offsideMiniGameModal', 'firstTimeTipModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -1842,15 +1819,6 @@
           <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">⏱</span><span>Cada gol suma <strong class="text-emerald-300">+2'' extra</strong>. Si te toca <strong class="text-amber-300">Penal de Oro</strong>, suma <strong class="text-amber-300">+3''</strong>.</span></div>
         `
       },
-      jueguito: {
-        badge: '⚡ Nuevo minijuego',
-        title: '¡Hacé Jueguito!',
-        btn: '¡Jugar!',
-        body: `
-          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">👆</span><span>Tocá la pelota lo más rápido que puedas antes de que se vacíe la barra.</span></div>
-          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">⏱</span><span>Si llegás al objetivo, sumás <strong class="text-emerald-300">+2'' extra</strong> al reloj.</span></div>
-        `
-      },
       offside: {
         badge: '🚩 Última chance',
         title: 'Línea de Offside',
@@ -1928,7 +1896,6 @@
       speedDoubleActive = false;
       speedOffsideUsed = false;
       speedPenaltyCount = 0;
-      speedJueguitoCount = 0;
       speedMilestoneBestShown = false;
       speedMilestoneTop3Shown = false;
       const normActive = speedActivePlayer.trim().toLowerCase();
@@ -2186,8 +2153,7 @@
 
       state.answeredSinceAi += 1;
 
-      const triggerJueguito = isCorrect && speedCorrectAnswersCount > 0 && speedCorrectAnswersCount % 10 === 0;
-      const triggerPenalty = speedTotalAnswered > 0 && speedTotalAnswered % 7 === 0;
+      const triggerPenalty = isCorrect && speedCorrectAnswersCount > 0 && speedCorrectAnswersCount % 10 === 0;
 
       setTimeout(() => {
         if (speedMiniGameActive) return;
@@ -2202,7 +2168,6 @@
           return;
         }
         const queue = [];
-        if (triggerJueguito) queue.push('jueguito');
         if (triggerPenalty) queue.push('penalty');
         if (queue.length > 0) {
           speedMiniGameQueue = queue;
@@ -2230,8 +2195,7 @@
       }
       setFireFxPaused(true);
       const next = speedMiniGameQueue.shift();
-      if (next === 'jueguito') launchJueguitoMiniGame();
-      else if (next === 'penalty') launchPenaltyMiniGame();
+      if (next === 'penalty') launchPenaltyMiniGame();
     }
 
     function launchPenaltyMiniGame() {
@@ -2340,90 +2304,6 @@
       zoneBtns.forEach(b => {
         b.onclick = () => shootAt(Number(b.getAttribute('data-pzone') ?? b.getAttribute('data-pzone-btn')));
       });
-    }
-
-    function launchJueguitoMiniGame() {
-      speedMiniGameActive = true;
-      stopSpeedTimer();
-      if (!getSeenTips().jueguito) {
-        maybeShowFirstTimeTip('jueguito', () => launchJueguitoMiniGame());
-        return;
-      }
-
-      const modal = document.getElementById('jueguitoMiniGameModal');
-      const bar = document.getElementById('jueguitoBar');
-      const ballBtn = document.getElementById('jueguitoBallBtn');
-      const counter = document.getElementById('jueguitoCounter');
-      const resText = document.getElementById('jueguitoResultText');
-
-      speedJueguitoCount += 1;
-      const targetTaps = Math.min(10, 6 + Math.floor((speedJueguitoCount - 1) / 2));
-      const durationMs = Math.max(1700, 3000 - (speedJueguitoCount - 1) * 300);
-      let taps = 0;
-      let resolved = false;
-      const startTs = Date.now();
-
-      const juegSubtitle = modal.querySelector('p');
-      if (juegSubtitle) {
-        juegSubtitle.innerHTML = `Tocá la pelota <strong class="text-white">${targetTaps} veces</strong> en ${(durationMs / 1000).toFixed(1)}s para sumar <strong class="text-white">+2''</strong>.`;
-      }
-      counter.textContent = `0 / ${targetTaps}`;
-      bar.style.width = '100%';
-      resText.classList.add('hidden');
-      ballBtn.disabled = false;
-      modal.classList.remove('hidden');
-
-      function finishJueguito(won) {
-        if (resolved) return;
-        resolved = true;
-        if (activeMiniGameTimer) {
-          clearInterval(activeMiniGameTimer);
-          clearTimeout(activeMiniGameTimer);
-          activeMiniGameTimer = null;
-        }
-        ballBtn.disabled = true;
-        if (won) {
-          speedTimeLeft = Math.min(60, speedTimeLeft + 2);
-          updateTimerUI();
-          playTone('correct');
-          resText.textContent = "🔥 ¡Crack! +2'' de aire";
-          resText.className = 'text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-200';
-        } else {
-          playTone('wrong');
-          resText.textContent = "Se cayó la pelota · 0''";
-          resText.className = 'text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl bg-rose-500/25 border border-rose-400 text-rose-200';
-        }
-        resText.classList.remove('hidden');
-        setTimeout(() => {
-          modal.classList.add('hidden');
-          runNextQueuedMiniGame();
-        }, 950);
-      }
-
-      activeMiniGameTimer = setInterval(() => {
-        const elapsed = Date.now() - startTs;
-        const progress = Math.min(1, elapsed / durationMs);
-        // Accelerates visually as time runs down
-        const pct = Math.max(0, 100 - Math.pow(progress, 1.35) * 100);
-        bar.style.width = `${pct}%`;
-        if (elapsed >= durationMs) {
-          finishJueguito(false);
-        }
-      }, 30);
-
-      ballBtn.onclick = () => {
-        if (resolved) return;
-        taps += 1;
-        counter.textContent = `${Math.min(taps, targetTaps)} / ${targetTaps}`;
-        playTone('click');
-        const shiftX = (Math.random() - 0.5) * Math.min(36, 12 + speedJueguitoCount * 6);
-        const shiftY = -8 - Math.random() * 10;
-        ballBtn.style.transform = `translate(${shiftX}px, ${shiftY}px) scale(0.94)`;
-        setTimeout(() => { ballBtn.style.transform = ''; }, 90);
-        if (taps >= targetTaps) {
-          finishJueguito(true);
-        }
-      };
     }
 
     function launchOffsideMiniGame() {
