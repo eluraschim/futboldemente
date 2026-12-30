@@ -189,6 +189,52 @@
       50% { transform: scale(1.06); }
     }
     .timer-urgent { animation: pulseUrgent 0.7s ease-in-out infinite; }
+
+    /* === RACHA ACTIVA >= 5: HALO DE FUEGO ULTRA-FLUIDO (60 FPS, SIN SVG NI BLUR) === */
+    #speedOptionsFireWrap {
+      position: relative;
+      z-index: 1;
+      border-radius: 22px;
+      border: 2px solid transparent;
+      padding: 0;
+      transition: border-color 0.25s ease, background-color 0.25s ease, padding 0.2s ease;
+    }
+    #speedOptionsFireWrap .streak-fire-fx {
+      display: none !important;
+    }
+    #speedOptionsFireWrap.streak-fire-active {
+      padding: 8px;
+      border-color: rgba(251, 146, 60, 0.92);
+      background: linear-gradient(180deg, rgba(249, 115, 22, 0.16) 0%, rgba(234, 88, 12, 0.08) 50%, rgba(251, 191, 36, 0.18) 100%);
+      box-shadow: 0 0 18px rgba(249, 115, 22, 0.42), inset 0 0 14px rgba(251, 146, 60, 0.16);
+    }
+    #speedOptionsFireWrap.streak-fire-active::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      border-radius: 24px;
+      border: 2px solid rgba(253, 224, 71, 0.72);
+      pointer-events: none;
+      will-change: opacity;
+      animation: fireRimPulse 0.95s ease-in-out infinite alternate;
+    }
+    #speedOptionsFireWrap.streak-fire-paused::before {
+      animation: none !important;
+      opacity: 0 !important;
+    }
+    #speedOptionsFireWrap.streak-fire-active #speedOptionsList .option-btn {
+      border-color: rgba(251, 146, 60, 0.78);
+    }
+    #speedOptionsFireWrap.streak-fire-active #speedOptionsList .option-btn.option-correct {
+      border-color: #34d399;
+    }
+    #speedOptionsFireWrap.streak-fire-active #speedOptionsList .option-btn.option-wrong {
+      border-color: #fb7185;
+    }
+    @keyframes fireRimPulse {
+      0% { opacity: 0.25; }
+      100% { opacity: 0.95; }
+    }
   </style>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,800;0,900;1,800;1,900&display=swap" rel="stylesheet">
 </head>
@@ -363,8 +409,10 @@
             </div>
           </div>
 
-          <div id="speedOptionsList" class="space-y-2.5 pt-1">
-            <!-- Populated dynamically -->
+          <div id="speedOptionsFireWrap" class="pt-1">
+            <div id="speedOptionsList" class="space-y-2.5">
+              <!-- Populated dynamically -->
+            </div>
           </div>
         </div>
       </section>
@@ -1007,6 +1055,21 @@
     <span id="toastText">Mensaje</span>
   </div>
 
+  <!-- MODAL: GUÍA RÁPIDA (PRIMERA VEZ EN EL DISPOSITIVO) -->
+  <div id="firstTimeTipModal" class="hidden fixed inset-0 z-[70] flex items-center justify-center p-4 bg-[#020a18]/75 backdrop-blur-md">
+    <div class="italia-card rounded-3xl max-w-sm w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-pop border-2 border-amber-400/70 text-center">
+      <div class="space-y-1.5">
+        <span id="firstTimeTipBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 text-xs font-black uppercase tracking-wider">Tip</span>
+        <h3 id="firstTimeTipTitle" class="text-xl font-black text-white uppercase">Título</h3>
+        <p class="text-[11px] text-emerald-100/70">El reloj está en pausa</p>
+      </div>
+      <div id="firstTimeTipBody" class="text-left space-y-2.5 text-sm text-slate-100/95 leading-snug"></div>
+      <button id="firstTimeTipBtn" type="button" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#07120c] font-black uppercase text-sm transition shadow-lg">
+        ¡Entendido!
+      </button>
+    </div>
+  </div>
+
   <!-- MODAL: HISTORIAL DE PARTIDA (ADMIN) -->
   <div id="adminHistoryModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
     <div class="italia-card rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-pop border border-amber-400/40 max-h-[88vh] flex flex-col">
@@ -1534,6 +1597,47 @@
       return false;
     }
 
+
+    const SIM_STOPWORDS = new Set([
+      'que', 'cual', 'cuales', 'quien', 'quienes', 'donde', 'cuando', 'como', 'cuanto',
+      'cuantos', 'cuantas', 'por', 'para', 'con', 'sin', 'del', 'las', 'los', 'una',
+      'uno', 'unos', 'unas', 'este', 'esta', 'estos', 'estas', 'ese', 'esa', 'fue',
+      'son', 'era', 'mas', 'menos', 'muy', 'sobre', 'entre', 'desde', 'hasta', 'contra',
+      'todo', 'toda', 'todos', 'todas', 'otro', 'otra', 'mismo', 'misma', 'hizo', 'gano',
+      'jugo', 'disputo', 'marco', 'anoto', 'convirtio', 'llama', 'llamo', 'conoce',
+      'equipo', 'club', 'seleccion', 'pais', 'ciudad', 'estadio', 'partido', 'final',
+      'copa', 'mundial', 'futbol', 'torneo', 'historia', 'primer', 'primero', 'primera',
+      'unico', 'unica', 'mayor', 'mejor', 'ano', 'anos', 'goles', 'gol'
+    ]);
+
+    function getQuestionTokens(qText) {
+      return new Set(
+        normalizeLeakText(qText)
+          .split(/[^a-z0-9]+/)
+          .filter(t => t.length >= 3 && !SIM_STOPWORDS.has(t))
+      );
+    }
+
+    function isTooSimilarQuestion(qText, existingList) {
+      if (!Array.isArray(existingList) || existingList.length === 0) return false;
+      const aTokens = getQuestionTokens(qText);
+      if (aTokens.size < 2) return false;
+      for (const prev of existingList) {
+        const bTokens = getQuestionTokens(prev);
+        if (bTokens.size < 2) continue;
+        let overlap = 0;
+        for (const t of aTokens) {
+          if (bTokens.has(t)) overlap += 1;
+        }
+        if (overlap === 0) continue;
+        const union = aTokens.size + bTokens.size - overlap;
+        const minSize = Math.min(aTokens.size, bTokens.size);
+        if (overlap / union >= 0.58) return true;
+        if (minSize >= 3 && overlap / minSize >= 0.8) return true;
+      }
+      return false;
+    }
+
     function getAllQuestions() {
       const cleanAi = state.aiQuestions.filter(q => !answerLeaksInQuestion(q.q, q.answer));
       return [...BASE_QUESTIONS, ...cleanAi];
@@ -1593,7 +1697,8 @@
       }
       speedMiniGameActive = false;
       speedMiniGameQueue = [];
-      ['penaltyMiniGameModal', 'jueguitoMiniGameModal', 'offsideMiniGameModal'].forEach(id => {
+      setFireFxPaused(false);
+      ['penaltyMiniGameModal', 'jueguitoMiniGameModal', 'offsideMiniGameModal', 'firstTimeTipModal'].forEach(id => {
         const el = document.getElementById(id);
         if (el) el.classList.add('hidden');
       });
@@ -1716,6 +1821,88 @@
       return 0;
     }
 
+    const SEEN_TIPS_KEY = 'fdm_seen_tips_v1';
+    const FIRST_TIME_TIPS = {
+      comodines: {
+        badge: '🎮 Tus comodines',
+        title: '1 uso por partida',
+        btn: '¡Arrancar!',
+        body: `
+          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">📺</span><span><strong class="text-sky-300">50/50 VAR:</strong> tacha 2 opciones incorrectas.</span></div>
+          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">🔄</span><span><strong class="text-amber-300">Cambio:</strong> pasá a otra pregunta sin perder la racha.</span></div>
+          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">🔁</span><span><strong class="text-violet-300">2x chance:</strong> tenés 2 intentos en esa pregunta.</span></div>
+        `
+      },
+      penalty: {
+        badge: '⚽ Nuevo minijuego',
+        title: '¡Pateá el Penal!',
+        btn: '¡Patear!',
+        body: `
+          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">🥅</span><span>Elegí el palo donde <strong class="text-white">no esté el arquero</strong> (Izquierda, Centro o Derecha).</span></div>
+          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">⏱</span><span>Cada gol suma <strong class="text-emerald-300">+2'' extra</strong>. Si te toca <strong class="text-amber-300">Penal de Oro</strong>, suma <strong class="text-amber-300">+3''</strong>.</span></div>
+        `
+      },
+      jueguito: {
+        badge: '⚡ Nuevo minijuego',
+        title: '¡Hacé Jueguito!',
+        btn: '¡Jugar!',
+        body: `
+          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">👆</span><span>Tocá la pelota lo más rápido que puedas antes de que se vacíe la barra.</span></div>
+          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">⏱</span><span>Si llegás al objetivo, sumás <strong class="text-emerald-300">+2'' extra</strong> al reloj.</span></div>
+        `
+      },
+      offside: {
+        badge: '🚩 Última chance',
+        title: 'Línea de Offside',
+        btn: '¡Tirar línea!',
+        body: `
+          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">🟢</span><span>Cuando el reloj llega a 0, frená al delantero <strong class="text-emerald-300">dentro de la zona verde</strong> (antes de la línea azul del defensor).</span></div>
+          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">⏱</span><span>Si lo dejás habilitado, ganás <strong class="text-emerald-300">+8'' extra</strong> para seguir jugando.</span></div>
+        `
+      }
+    };
+
+    function getSeenTips() {
+      try {
+        const raw = localStorage.getItem(SEEN_TIPS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function markTipSeen(key) {
+      try {
+        const tips = getSeenTips();
+        tips[key] = true;
+        localStorage.setItem(SEEN_TIPS_KEY, JSON.stringify(tips));
+      } catch (e) {}
+    }
+
+    function maybeShowFirstTimeTip(tipKey, onContinue) {
+      const cfg = FIRST_TIME_TIPS[tipKey];
+      const modal = document.getElementById('firstTimeTipModal');
+      if (!cfg || !modal || getSeenTips()[tipKey]) {
+        onContinue();
+        return;
+      }
+      stopSpeedTimer();
+      setFireFxPaused(true);
+      document.getElementById('firstTimeTipBadge').textContent = cfg.badge;
+      document.getElementById('firstTimeTipTitle').textContent = cfg.title;
+      document.getElementById('firstTimeTipBody').innerHTML = cfg.body;
+      const btn = document.getElementById('firstTimeTipBtn');
+      btn.textContent = cfg.btn;
+      modal.classList.remove('hidden');
+      btn.onclick = () => {
+        markTipSeen(tipKey);
+        modal.classList.add('hidden');
+        if (!speedMiniGameActive) setFireFxPaused(false);
+        playTone('click');
+        onContinue();
+      };
+    }
+
     function startSpeedChallenge() {
       const nameInput = document.getElementById('playerNameInput').value.trim();
       speedActivePlayer = nameInput || state.playerName || 'Invitado';
@@ -1763,6 +1950,8 @@
       document.getElementById('speedScoreVal').textContent = '0';
       const sBadgeInit = document.getElementById('speedStreakBadge');
       if (sBadgeInit) sBadgeInit.classList.add('hidden');
+      const fireWrapInit = document.getElementById('speedOptionsFireWrap');
+      if (fireWrapInit) fireWrapInit.classList.remove('streak-fire-active');
       const varBtn = document.getElementById('speedVarBtn');
       if (varBtn) {
         varBtn.disabled = false;
@@ -1782,7 +1971,9 @@
       showView('speedPlayView');
       playTone('whistle');
       loadNextSpeedQuestion();
-      startSpeedCountdown();
+      maybeShowFirstTimeTip('comodines', () => {
+        startSpeedCountdown();
+      });
     }
 
     function updateTimerUI() {
@@ -1826,8 +2017,7 @@
         fresh = pool;
       }
 
-      const freshAi = fresh.filter(q => q.isAi);
-      const candidates = freshAi.length > 0 ? freshAi : fresh;
+      const candidates = fresh;
       const picked = candidates[Math.floor(Math.random() * candidates.length)];
 
       if (!Array.isArray(state.seenIds)) state.seenIds = [];
@@ -1840,13 +2030,18 @@
 
     function updateStreakBadge() {
       const el = document.getElementById('speedStreakBadge');
-      if (!el) return;
-      if (speedStreak >= 2) {
-        const extra = speedStreak >= 5 ? " · +1''" : "";
-        el.textContent = `🔥 Racha ×${speedStreak}${extra}`;
-        el.classList.remove('hidden');
-      } else {
-        el.classList.add('hidden');
+      if (el) {
+        if (speedStreak >= 2) {
+          const extra = speedStreak >= 5 ? " · +1''" : "";
+          el.textContent = `🔥 Racha ×${speedStreak}${extra}`;
+          el.classList.remove('hidden');
+        } else {
+          el.classList.add('hidden');
+        }
+      }
+      const fireWrap = document.getElementById('speedOptionsFireWrap');
+      if (fireWrap) {
+        fireWrap.classList.toggle('streak-fire-active', speedStreak >= 5);
       }
     }
 
@@ -2018,15 +2213,22 @@
       }, 520);
     }
 
+    function setFireFxPaused(paused) {
+      const fw = document.getElementById('speedOptionsFireWrap');
+      if (fw) fw.classList.toggle('streak-fire-paused', Boolean(paused));
+    }
+
     function runNextQueuedMiniGame() {
       if (speedMiniGameQueue.length === 0) {
         speedMiniGameActive = false;
+        setFireFxPaused(false);
         if (speedTimeLeft > 0) {
           loadNextSpeedQuestion();
           startSpeedCountdown();
         }
         return;
       }
+      setFireFxPaused(true);
       const next = speedMiniGameQueue.shift();
       if (next === 'jueguito') launchJueguitoMiniGame();
       else if (next === 'penalty') launchPenaltyMiniGame();
@@ -2035,6 +2237,10 @@
     function launchPenaltyMiniGame() {
       speedMiniGameActive = true;
       stopSpeedTimer();
+      if (!getSeenTips().penalty) {
+        maybeShowFirstTimeTip('penalty', () => launchPenaltyMiniGame());
+        return;
+      }
 
       const modal = document.getElementById('penaltyMiniGameModal');
       const card = document.getElementById('penaltyModalCard');
@@ -2139,6 +2345,10 @@
     function launchJueguitoMiniGame() {
       speedMiniGameActive = true;
       stopSpeedTimer();
+      if (!getSeenTips().jueguito) {
+        maybeShowFirstTimeTip('jueguito', () => launchJueguitoMiniGame());
+        return;
+      }
 
       const modal = document.getElementById('jueguitoMiniGameModal');
       const bar = document.getElementById('jueguitoBar');
@@ -2218,7 +2428,12 @@
 
     function launchOffsideMiniGame() {
       speedMiniGameActive = true;
+      setFireFxPaused(true);
       stopSpeedTimer();
+      if (!getSeenTips().offside) {
+        maybeShowFirstTimeTip('offside', () => launchOffsideMiniGame());
+        return;
+      }
 
       const modal = document.getElementById('offsideMiniGameModal');
       const zone = document.getElementById('offsideZone');
@@ -2718,8 +2933,7 @@
       const customBlock = customNote ? `\nInstrucciones adicionales del usuario (respetalas): ${customNote}` : '';
       const catExisting = getAllQuestions()
         .filter(q => q.cat === catObj.id)
-        .map(q => q.q.trim())
-        .slice(-40);
+        .map(q => q.q.trim());
       const avoidSample = catExisting.length > 0
         ? catExisting.join(' | ')
         : [...existingSet].slice(-25).join(' | ');
@@ -2765,6 +2979,8 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
         if (answerLeaksInQuestion(item.q, item.answer)) return;
         const norm = item.q.trim().toLowerCase();
         if (existingSet.has(norm) || seenBatch.has(norm)) return;
+        const batchQs = candidates.map(c => c.q);
+        if (isTooSimilarQuestion(item.q, catExisting) || isTooSimilarQuestion(item.q, batchQs)) return;
         seenBatch.add(norm);
         candidates.push(item);
       });
