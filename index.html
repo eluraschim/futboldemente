@@ -2378,6 +2378,8 @@
           setTimeout(() => {
             modal.classList.add('hidden');
             speedMiniGameActive = false;
+            setFireFxPaused(false);
+            if (speedLocked) loadNextSpeedQuestion();
             startSpeedCountdown();
           }, 1050);
         } else {
