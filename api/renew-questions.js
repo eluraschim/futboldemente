@@ -151,7 +151,8 @@ Devolvé SOLO un JSON array válido (sin markdown ni texto extra) donde cada obj
 - "exp": explicación breve (1 oración)
 - "level": 1 (clásica) o 2 (difícil)
 Evitá preguntas ambiguas, polémicas, muy recientes sin certeza o que admitan más de una respuesta correcta.
-NUNCA incluyas la respuesta correcta (ni el nombre del estadio, club, jugador o marcador) dentro del texto de la pregunta "q".${avoidBlock}`;
+NUNCA incluyas la respuesta correcta (ni el nombre del estadio, club, jugador o marcador) dentro del texto de la pregunta "q".
+Sé conciso: "q" debe tener máximo 100 caracteres (1-2 líneas) y cada opción máximo 35 caracteres (1-4 palabras).${avoidBlock}`;
 
       const items = await callGemini(apiKey, genPrompt, 0.9);
       if (!Array.isArray(items)) continue;
@@ -172,6 +173,8 @@ NUNCA incluyas la respuesta correcta (ni el nombre del estadio, club, jugador o 
         }
         const uniqueOpts = new Set(item.options.map((o) => String(o).trim().toLowerCase()));
         if (uniqueOpts.size !== 4) continue;
+        if (item.q.trim().length > 105) continue;
+        if (item.options.some((o) => String(o).trim().length > 38)) continue;
         if (answerLeaksInQuestion(item.q, item.answer)) continue;
 
         const norm = item.q.trim().toLowerCase();
