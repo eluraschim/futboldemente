@@ -1046,7 +1046,7 @@
         <li class="flex gap-2.5"><span class="text-sky-300 font-black">📺</span><span><strong class="text-white">50/50 VAR:</strong> tachá 2 opciones incorrectas (1 uso por partida).</span></li>
         <li class="flex gap-2.5"><span class="text-amber-300 font-black">🔄</span><span><strong class="text-white">Cambio:</strong> pasá a otra pregunta sin perder la racha (1 uso por partida).</span></li>
         <li class="flex gap-2.5"><span class="text-violet-300 font-black">🔁</span><span><strong class="text-white">Doble chance:</strong> tenés 2 intentos en esa pregunta sin cortar la racha (1 uso por partida).</span></li>
-        <li class="flex gap-2.5"><span class="text-amber-300 font-black">⚽</span><span><strong class="text-white">Penal (cada 7 preguntas):</strong> elegí el palo donde no esté el arquero (+2 pts, +2''). ¡1 de cada 4 es <strong class="text-amber-300">Penal de Oro</strong> (+3 pts, +3'')!</span></li>
+        <li class="flex gap-2.5"><span class="text-amber-300 font-black">⚽</span><span><strong class="text-white">Penal (cada 7 preguntas):</strong> elegí el palo donde no esté el arquero para sumar <strong class="text-white">+2''</strong>. ¡1 de cada 4 es <strong class="text-amber-300">Penal de Oro</strong> (<strong class="text-white">+3''</strong>)!</span></li>
         <li class="flex gap-2.5"><span class="text-emerald-300 font-black">⚡</span><span><strong class="text-white">Jueguito (cada 10 correctas):</strong> tocá la pelota rápido antes de que se vacíe la barra (+2'').</span></li>
         <li class="flex gap-2.5"><span class="text-rose-300 font-black">🚩</span><span><strong class="text-white">Línea de Offside (última chance):</strong> cuando el reloj llega a 0, frená al delantero en la zona verde para ganar <strong class="text-white">+8''</strong> extra.</span></li>
       </ul>
@@ -1062,7 +1062,7 @@
       <div>
         <span id="penaltyBadgeText" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 text-xs font-black uppercase tracking-wider">⚽ Minijuego · Penal</span>
         <h3 class="text-2xl font-black text-white uppercase mt-2">¡Elegí el palo!</h3>
-        <p class="text-xs text-emerald-100/80 mt-1">Pateá donde no esté el arquero para sumar <strong class="text-white">+2 pts</strong> y <strong class="text-white">+2''</strong>.</p>
+        <p class="text-xs text-emerald-100/80 mt-1">Pateá donde no esté el arquero para sumar <strong class="text-white">+2''</strong> extra.</p>
       </div>
       <!-- Goal area -->
       <div class="relative w-full h-36 rounded-2xl overflow-hidden border-t-[6px] border-x-[6px] border-white bg-[#0a2919] shadow-inner select-none" style="background-image: linear-gradient(to right, rgba(255,255,255,0.08) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.08) 1px, transparent 1px); background-size: 18px 18px;">
@@ -2046,7 +2046,6 @@
       const zoneBtns = modal.querySelectorAll('[data-pzone], [data-pzone-btn]');
 
       const isGoldenPenalty = Math.random() < 0.25;
-      const penPts = isGoldenPenalty ? 3 : 2;
       const penSec = isGoldenPenalty ? 3 : 2;
 
       if (card) {
@@ -2055,13 +2054,13 @@
           : 'italia-card rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl text-center space-y-4 animate-pop border-2 border-amber-400/70';
       }
       if (badge) {
-        badge.textContent = isGoldenPenalty ? '👑 Penal de Oro · ×3' : '⚽ Minijuego · Penal';
+        badge.textContent = isGoldenPenalty ? "👑 Penal de Oro · +3''" : '⚽ Minijuego · Penal';
         badge.className = isGoldenPenalty
           ? 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-yellow-300 text-[#07120c] text-xs font-black uppercase tracking-wider shadow'
           : 'inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 text-xs font-black uppercase tracking-wider';
       }
       if (subtitle) {
-        subtitle.innerHTML = `Pateá donde no esté el arquero para sumar <strong class="text-white">+${penPts} pts</strong> y <strong class="text-white">+${penSec}''</strong>.`;
+        subtitle.innerHTML = `Pateá donde no esté el arquero para sumar <strong class="text-white">+${penSec}''</strong> extra.`;
       }
       ball.textContent = isGoldenPenalty ? '🟡' : '⚽';
 
@@ -2111,20 +2110,16 @@
         const isGoal = targetIdx !== keeperIdx;
         setTimeout(() => {
           if (isGoal) {
-            speedCorrect += penPts;
             speedTimeLeft = Math.min(60, speedTimeLeft + penSec);
-            speedLastCorrectSec = Number(((Date.now() - speedStartMs) / 1000).toFixed(1));
-            document.getElementById('speedScoreVal').textContent = String(speedCorrect);
-            checkLiveMilestones();
             updateTimerUI();
             playTone('correct');
             resText.textContent = isGoldenPenalty
-              ? `👑 ¡GOLAZO DE ORO! +${penPts} pts · +${penSec}''`
-              : `⚽ ¡GOLAZO! +${penPts} pts · +${penSec}''`;
+              ? `👑 ¡GOLAZO DE ORO! +${penSec}''`
+              : `⚽ ¡GOLAZO! +${penSec}''`;
             resText.className = 'text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl bg-emerald-500/25 border border-emerald-400 text-emerald-200';
           } else {
             playTone('wrong');
-            resText.textContent = "🧤 ¡La atajó el arquero! 0 pts";
+            resText.textContent = "🧤 ¡La atajó el arquero!";
             resText.className = 'text-sm font-black uppercase tracking-wide py-2 px-3 rounded-xl bg-rose-500/25 border border-rose-400 text-rose-200';
           }
           resText.classList.remove('hidden');
