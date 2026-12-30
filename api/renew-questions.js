@@ -56,6 +56,47 @@ function answerLeaksInQuestion(qText, answerText) {
   return false;
 }
 
+
+const SIM_STOPWORDS = new Set([
+  'que', 'cual', 'cuales', 'quien', 'quienes', 'donde', 'cuando', 'como', 'cuanto',
+  'cuantos', 'cuantas', 'por', 'para', 'con', 'sin', 'del', 'las', 'los', 'una',
+  'uno', 'unos', 'unas', 'este', 'esta', 'estos', 'estas', 'ese', 'esa', 'fue',
+  'son', 'era', 'mas', 'menos', 'muy', 'sobre', 'entre', 'desde', 'hasta', 'contra',
+  'todo', 'toda', 'todos', 'todas', 'otro', 'otra', 'mismo', 'misma', 'hizo', 'gano',
+  'jugo', 'disputo', 'marco', 'anoto', 'convirtio', 'llama', 'llamo', 'conoce',
+  'equipo', 'club', 'seleccion', 'pais', 'ciudad', 'estadio', 'partido', 'final',
+  'copa', 'mundial', 'futbol', 'torneo', 'historia', 'primer', 'primero', 'primera',
+  'unico', 'unica', 'mayor', 'mejor', 'ano', 'anos', 'goles', 'gol'
+]);
+
+function getQuestionTokens(qText) {
+  return new Set(
+    normalizeLeakText(qText)
+      .split(/[^a-z0-9]+/)
+      .filter(t => t.length >= 3 && !SIM_STOPWORDS.has(t))
+  );
+}
+
+function isTooSimilarQuestion(qText, existingList) {
+  if (!Array.isArray(existingList) || existingList.length === 0) return false;
+  const aTokens = getQuestionTokens(qText);
+  if (aTokens.size < 2) return false;
+  for (const prev of existingList) {
+    const bTokens = getQuestionTokens(prev);
+    if (bTokens.size < 2) continue;
+    let overlap = 0;
+    for (const t of aTokens) {
+      if (bTokens.has(t)) overlap += 1;
+    }
+    if (overlap === 0) continue;
+    const union = aTokens.size + bTokens.size - overlap;
+    const minSize = Math.min(aTokens.size, bTokens.size);
+    if (overlap / union >= 0.58) return true;
+    if (minSize >= 3 && overlap / minSize >= 0.8) return true;
+  }
+  return false;
+}
+
 function getDb() {
   if (!admin.apps.length) {
     const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
@@ -135,9 +176,9 @@ export default async function handler(req, res) {
     let rejected = 0;
 
     for (const cat of CATEGORIES) {
-      // Muestra de hasta 40 preguntas existentes de esta misma categoría para que Gemini las evite antes de generar
+      // Lista completa de preguntas existentes de esta misma categoría para que Gemini las evite antes de generar
       const catList = existingByCat.get(cat.id) || [];
-      const avoidSample = catList.slice(-40).join(' | ');
+      const avoidSample = catList.join(' | ');
       const avoidBlock = avoidSample
         ? `\nNO repitas ni parafrasees estas preguntas ya existentes en la categoría: ${avoidSample}`
         : '';
@@ -179,6 +220,8 @@ Sé conciso: "q" debe tener máximo 100 caracteres (1-2 líneas) y cada opción 
 
         const norm = item.q.trim().toLowerCase();
         if (existingSet.has(norm) || seenBatch.has(norm)) continue;
+        const batchQs = candidates.map((c) => c.q);
+        if (isTooSimilarQuestion(item.q, catList) || isTooSimilarQuestion(item.q, batchQs)) continue;
 
         seenBatch.add(norm);
         candidates.push(item);
