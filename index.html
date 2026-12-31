@@ -1061,7 +1061,7 @@
       <div class="space-y-1.5">
         <span id="firstTimeTipBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-400/20 border border-amber-400/60 text-amber-300 text-xs font-black uppercase tracking-wider">Tip</span>
         <h3 id="firstTimeTipTitle" class="text-xl font-black text-white uppercase">Título</h3>
-        <p class="text-[11px] text-emerald-100/70">El reloj está en pausa</p>
+        <p id="firstTimeTipSub" class="text-[11px] text-emerald-100/70">El reloj está en pausa</p>
       </div>
       <div id="firstTimeTipBody" class="text-left space-y-2.5 text-sm text-slate-100/95 leading-snug"></div>
       <button id="firstTimeTipBtn" type="button" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#07120c] font-black uppercase text-sm transition shadow-lg">
@@ -1445,6 +1445,7 @@
     let speedDoubleUsed = false;
     let speedDoubleActive = false;
     let speedOffsideUsed = false;
+    let speedFinished = false;
     let speedMiniGameActive = false;
     let speedMiniGameQueue = [];
     let speedPenaltyCount = 0;
@@ -1819,6 +1820,16 @@
           <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">⏱</span><span>Cada gol suma <strong class="text-emerald-300">+2'' extra</strong>. Si te toca <strong class="text-amber-300">Penal de Oro</strong>, suma <strong class="text-amber-300">+3''</strong>.</span></div>
         `
       },
+      review: {
+        badge: '📋 Revisá y reportá',
+        title: 'Tus preguntas de la partida',
+        sub: 'Solo te lo mostramos esta vez',
+        btn: 'Ver dónde está',
+        body: `
+          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">👇</span><span>Abajo de todo tenés el botón <strong class="text-amber-300">Revisar preguntas</strong> para ver todas las que te tocaron y cuál era la correcta.</span></div>
+          <div class="flex items-start gap-2.5"><span class="text-base leading-none mt-0.5">🚩</span><span>Si encontrás alguna <strong class="text-rose-300">equivocada o desactualizada</strong>, tocá <strong class="text-white">Reportar</strong> ahí mismo para ayudarnos a corregirla.</span></div>
+        `
+      },
       offside: {
         badge: '🚩 Última chance',
         title: 'Línea de Offside',
@@ -1858,6 +1869,8 @@
       setFireFxPaused(true);
       document.getElementById('firstTimeTipBadge').textContent = cfg.badge;
       document.getElementById('firstTimeTipTitle').textContent = cfg.title;
+      const tipSubEl = document.getElementById('firstTimeTipSub');
+      if (tipSubEl) tipSubEl.textContent = cfg.sub || 'El reloj está en pausa';
       document.getElementById('firstTimeTipBody').innerHTML = cfg.body;
       const btn = document.getElementById('firstTimeTipBtn');
       btn.textContent = cfg.btn;
@@ -1895,6 +1908,7 @@
       speedDoubleUsed = false;
       speedDoubleActive = false;
       speedOffsideUsed = false;
+      speedFinished = false;
       speedPenaltyCount = 0;
       speedMilestoneBestShown = false;
       speedMilestoneTop3Shown = false;
@@ -2239,7 +2253,9 @@
       let resolved = false;
 
       keeper.style.left = `${zoneCenters[keeperIdx]}%`;
-      ball.className = 'absolute bottom-0 left-1/2 -ml-4 text-3xl leading-none pointer-events-none transition-all duration-300 ease-out z-30 opacity-0 scale-125';
+      ball.className = 'absolute bottom-0 left-1/2 -ml-4 text-3xl leading-none pointer-events-none transition-all duration-300 ease-out z-30 opacity-100 scale-100';
+      ball.style.opacity = '1';
+      ball.style.transform = 'scale(1)';
       ball.style.left = '50%';
       ball.style.bottom = '0px';
       resText.classList.add('hidden');
@@ -2504,6 +2520,8 @@
     }
 
     function finishSpeedChallenge() {
+      if (speedFinished) return;
+      speedFinished = true;
       stopSpeedTimer();
       stopAllMiniGames();
       playTone('whistle');
@@ -2587,6 +2605,30 @@
 
       if (speedCorrect >= 8 && typeof window.confetti === 'function') {
         window.confetti({ particleCount: 70, spread: 70, origin: { y: 0.65 } });
+      }
+
+      if (speedHistory.length > 0 && !getSeenTips().review) {
+        setTimeout(() => {
+          maybeShowFirstTimeTip('review', () => {
+            const wrap = document.getElementById('resultReviewWrap');
+            const toggleBtn = document.getElementById('toggleReviewBtn');
+            const list = document.getElementById('resultReviewList');
+            const chev = document.getElementById('toggleReviewChevron');
+            if (wrap) {
+              wrap.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (list && list.classList.contains('hidden')) {
+              list.classList.remove('hidden');
+              if (chev) chev.classList.add('rotate-180');
+            }
+            if (toggleBtn) {
+              toggleBtn.classList.add('ring-2', 'ring-amber-400', 'bg-amber-400/15', 'border-amber-400/80');
+              setTimeout(() => {
+                toggleBtn.classList.remove('ring-2', 'ring-amber-400', 'bg-amber-400/15', 'border-amber-400/80');
+              }, 3500);
+            }
+          });
+        }, 550);
       }
     }
 
