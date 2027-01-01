@@ -16,7 +16,7 @@
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Lexend:wght@400;500;600;700;800&display=swap');
 
     :root {
       color-scheme: dark;
@@ -36,7 +36,8 @@
     }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Lexend', 'Inter', system-ui, -apple-system, sans-serif;
+      color: #f1f5f9;
       background-color: #040b09;
       min-height: 100vh;
     }
@@ -266,6 +267,10 @@
             <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
             Reglas
           </button>
+          <button id="openStatsHeaderBtn" type="button" title="Mis estadísticas por categoría" class="hidden px-2.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/30 border border-sky-400/50 text-sky-200 text-xs font-extrabold transition flex items-center gap-1 shrink-0 whitespace-nowrap">
+            <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Stats</span>
+          </button>
         </div>
 
         <button id="googleAuthBtn" type="button" class="px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-[#07120c] text-xs font-extrabold transition flex items-center gap-1.5 shadow shrink-0">
@@ -392,7 +397,7 @@
               </button>
             </div>
 
-            <h2 id="speedQuestionText" class="text-xl sm:text-2xl font-black text-white leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
+            <h2 id="speedQuestionText" class="text-xl sm:text-2xl font-bold text-slate-100 leading-snug drop-shadow-[0_2px_10px_rgba(0,0,0,0.85)]">
               Cargando pregunta...
             </h2>
 
@@ -471,6 +476,10 @@
                 Ver ranking
               </button>
             </div>
+            <button id="openStatsResultBtn" type="button" class="hidden w-full py-2.5 px-4 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/45 text-sky-200 font-extrabold text-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+              Mis estadísticas por categoría
+            </button>
           </div>
 
           <!-- Collapsible Review of Answered Questions -->
@@ -627,7 +636,7 @@
         <div class="italia-card rounded-3xl p-5 sm:p-8 shadow-2xl space-y-6 relative overflow-hidden">
           <div class="space-y-2">
             <div id="questionMeta" class="text-xs font-bold uppercase tracking-wider text-emerald-100/75">Nivel 1</div>
-            <h2 id="questionText" class="text-xl sm:text-2xl font-extrabold text-white leading-snug">
+            <h2 id="questionText" class="text-xl sm:text-2xl font-bold text-slate-100 leading-snug">
               Cargando pregunta...
             </h2>
           </div>
@@ -892,6 +901,15 @@
         <div id="adminCurrentRankingList" class="bg-[#060f0a] border border-white/15 rounded-2xl p-3 space-y-2 max-h-44 overflow-y-auto text-xs"></div>
       </div>
 
+      <!-- Top 10 preguntas con más errores -->
+      <div class="pt-3 border-t border-white/10 space-y-2.5">
+        <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+          <i data-lucide="alert-triangle" class="w-3.5 h-3.5"></i>
+          Top 10 con más errores
+        </div>
+        <div id="adminHardestQuestionsList" class="bg-[#060f0a] border border-white/15 rounded-2xl p-3 space-y-2 max-h-52 overflow-y-auto text-xs"></div>
+      </div>
+
       <!-- Banco de Preguntas Completo -->
       <div class="pt-3 border-t border-white/10 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
@@ -1066,6 +1084,26 @@
       <div id="firstTimeTipBody" class="text-left space-y-2.5 text-sm text-slate-100/95 leading-snug"></div>
       <button id="firstTimeTipBtn" type="button" class="w-full py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-[#07120c] font-black uppercase text-sm transition shadow-lg">
         ¡Entendido!
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: MIS ESTADÍSTICAS POR CATEGORÍA -->
+  <div id="userStatsModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
+    <div class="italia-card rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-pop border border-sky-400/50 max-h-[88vh] flex flex-col">
+      <div class="flex items-start justify-between gap-3 shrink-0">
+        <div>
+          <h3 class="text-lg font-black text-white uppercase">Mis estadísticas</h3>
+          <p id="userStatsSummary" class="text-xs text-emerald-100/75 mt-0.5">Rendimiento por categoría</p>
+        </div>
+        <button id="closeUserStatsBtn" type="button" class="p-1.5 rounded-lg text-slate-300 hover:text-white hover:bg-white/10 transition shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="userStatsHighlights" class="grid grid-cols-2 gap-2 shrink-0"></div>
+      <div id="userStatsList" class="space-y-3 overflow-y-auto pr-1 flex-1 min-h-0"></div>
+      <button id="userStatsDoneBtn" type="button" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition shrink-0">
+        Cerrar
       </button>
     </div>
   </div>
@@ -1392,6 +1430,7 @@
     const state = {
       aiQuestions: Array.isArray(saved.aiQuestions) ? saved.aiQuestions : [],
       seenIds: Array.isArray(saved.seenIds) ? saved.seenIds : [],
+      catStats: (saved.catStats && typeof saved.catStats === 'object') ? saved.catStats : {},
       allScores: migratedScores,
       playerName: typeof saved.playerName === 'string' ? saved.playerName : '',
       answeredSinceAi: Number(saved.answeredSinceAi) || 0,
@@ -1412,6 +1451,7 @@
       safeSave({
         aiQuestions: state.aiQuestions,
         seenIds: state.seenIds,
+        catStats: state.catStats,
         allScores: state.allScores,
         playerName: state.playerName,
         answeredSinceAi: state.answeredSinceAi,
@@ -2053,7 +2093,7 @@
       const list = document.getElementById('speedOptionsList');
       list.innerHTML = speedOptions.map((opt, idx) => `
         <button type="button" data-sidx="${idx}"
-          class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-[#060f0a]/90 hover:bg-[#143323] border border-white/15 hover:border-amber-400/60 text-white font-semibold text-sm sm:text-base flex items-center gap-3 focus:outline-none">
+          class="option-btn w-full text-left p-3.5 sm:p-4 rounded-2xl bg-[#060f0a]/90 hover:bg-[#143323] border border-white/15 hover:border-amber-400/60 text-slate-100 font-semibold text-sm sm:text-base flex items-center gap-3 focus:outline-none">
           <span class="w-8 h-8 rounded-xl bg-white/10 text-amber-300 font-black text-xs flex items-center justify-center shrink-0">${letters[idx]}</span>
           <span class="flex-1 leading-snug">${opt}</span>
         </button>
@@ -2119,6 +2159,14 @@
         correct: speedQuestion.answer,
         isCorrect
       });
+      if (speedQuestion && speedQuestion.cat) {
+        if (!state.catStats || typeof state.catStats !== 'object') state.catStats = {};
+        const prevCs = state.catStats[speedQuestion.cat] || { ok: 0, total: 0 };
+        state.catStats[speedQuestion.cat] = {
+          ok: Number(prevCs.ok || 0) + (isCorrect ? 1 : 0),
+          total: Number(prevCs.total || 0) + 1
+        };
+      }
       const deltaPill = document.getElementById('speedDeltaPill');
       if (isCorrect) {
         speedStreak += 1;
@@ -2549,6 +2597,10 @@
       if (window.fbBridge && typeof window.fbBridge.saveScore === 'function') {
         window.fbBridge.saveScore(record);
       }
+      if (window.fbBridge && typeof window.fbBridge.saveUserProfile === 'function') {
+        window.fbBridge.saveUserProfile();
+      }
+      if (typeof syncStatsButtonsVisibility === 'function') syncStatsButtonsVisibility();
 
       document.getElementById('resultPlayerName').textContent = speedActivePlayer;
       document.getElementById('resultScore').textContent = String(speedCorrect);
@@ -3454,6 +3506,125 @@ ${JSON.stringify(verifyInput)}`;
           showToast('Puntaje eliminado');
         });
       });
+      renderAdminHardestQuestions();
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function renderAdminHardestQuestions() {
+      const container = document.getElementById('adminHardestQuestionsList');
+      if (!container) return;
+      const map = new Map();
+      state.allScores.forEach(s => {
+        if (!Array.isArray(s.history)) return;
+        s.history.forEach(h => {
+          const qText = String(h.q || '').trim();
+          if (!qText) return;
+          const key = qText.toLowerCase();
+          const cur = map.get(key) || { q: qText, ans: String(h.ans || ''), total: 0, wrong: 0 };
+          cur.total += 1;
+          if (!h.ok) cur.wrong += 1;
+          if (!cur.ans && h.ans) cur.ans = String(h.ans);
+          map.set(key, cur);
+        });
+      });
+      const ranked = Array.from(map.values())
+        .filter(item => item.total >= 2 && item.wrong > 0)
+        .map(item => ({ ...item, pct: Math.round((item.wrong / item.total) * 100) }))
+        .sort((a, b) => (b.pct - a.pct) || (b.wrong - a.wrong) || (b.total - a.total))
+        .slice(0, 10);
+
+      if (ranked.length === 0) {
+        container.innerHTML = `<div class="text-center text-emerald-100/60 py-2">Todavía no hay suficientes partidas con historial (mín. 2 apariciones).</div>`;
+        return;
+      }
+      container.innerHTML = ranked.map((item, i) => `
+        <div class="pb-1.5 border-b border-white/10 last:border-0 last:pb-0 space-y-0.5">
+          <div class="flex items-start justify-between gap-2">
+            <span class="font-bold text-slate-100 leading-snug">${i + 1}. ${escapeHtml(item.q)}</span>
+            <span class="shrink-0 px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-200 font-black text-[10px]">${item.pct}%</span>
+          </div>
+          <div class="text-[11px] text-emerald-100/70">${item.wrong}/${item.total} erradas${item.ans ? ` · Rta: <span class="text-emerald-200">${escapeHtml(item.ans)}</span>` : ''}</div>
+        </div>
+      `).join('');
+    }
+
+    function syncStatsButtonsVisibility() {
+      const loggedIn = Boolean(window.fbBridge && typeof window.fbBridge.isLoggedIn === 'function' && window.fbBridge.isLoggedIn());
+      ['openStatsHeaderBtn', 'openStatsResultBtn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !loggedIn);
+      });
+    }
+
+    function openUserStatsModal() {
+      const modal = document.getElementById('userStatsModal');
+      const summaryEl = document.getElementById('userStatsSummary');
+      const highlightsEl = document.getElementById('userStatsHighlights');
+      const listEl = document.getElementById('userStatsList');
+      if (!modal || !summaryEl || !highlightsEl || !listEl) return;
+
+      const stats = (state.catStats && typeof state.catStats === 'object') ? state.catStats : {};
+      let grandOk = 0;
+      let grandTotal = 0;
+      const rows = CATEGORIES.map(cat => {
+        const entry = stats[cat.id] || { ok: 0, total: 0 };
+        const ok = Number(entry.ok || 0);
+        const total = Number(entry.total || 0);
+        grandOk += ok;
+        grandTotal += total;
+        const pct = total > 0 ? Math.round((ok / total) * 100) : null;
+        return { cat, ok, total, pct };
+      });
+
+      summaryEl.textContent = grandTotal > 0
+        ? `${grandOk}/${grandTotal} aciertos totales (${Math.round((grandOk / grandTotal) * 100)}%)`
+        : 'Jugá una partida para empezar a sumar estadísticas.';
+
+      const qualified = rows.filter(r => r.total >= 2 && r.pct !== null);
+      if (qualified.length >= 2) {
+        const sorted = [...qualified].sort((a, b) => (b.pct - a.pct) || (b.total - a.total));
+        const best = sorted[0];
+        const worst = sorted[sorted.length - 1];
+        highlightsEl.innerHTML = `
+          <div class="rounded-xl p-2.5 bg-emerald-500/15 border border-emerald-400/35 text-left">
+            <div class="text-[10px] font-bold uppercase text-emerald-300">💪 Tu fuerte</div>
+            <div class="text-xs font-black text-white truncate mt-0.5">${best.cat.name}</div>
+            <div class="text-[11px] text-emerald-200 font-bold">${best.pct}% (${best.ok}/${best.total})</div>
+          </div>
+          <div class="rounded-xl p-2.5 bg-amber-500/15 border border-amber-400/35 text-left">
+            <div class="text-[10px] font-bold uppercase text-amber-300">🎯 A reforzar</div>
+            <div class="text-xs font-black text-white truncate mt-0.5">${worst.cat.name}</div>
+            <div class="text-[11px] text-amber-200 font-bold">${worst.pct}% (${worst.ok}/${worst.total})</div>
+          </div>
+        `;
+      } else {
+        highlightsEl.innerHTML = '';
+      }
+
+      listEl.innerHTML = rows.map(r => {
+        const barPct = r.pct !== null ? r.pct : 0;
+        const barColor = r.pct === null ? 'bg-white/15' : r.pct >= 70 ? 'bg-emerald-400' : r.pct >= 45 ? 'bg-amber-400' : 'bg-rose-400';
+        return `
+          <div class="space-y-1">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="flex items-center gap-1.5 font-bold text-slate-100 truncate">
+                <span class="w-2 h-2 rounded-full ${r.cat.dot} shrink-0"></span>
+                ${r.cat.name}
+              </span>
+              <span class="shrink-0 font-black tabular-nums ${r.pct === null ? 'text-slate-400' : 'text-white'}">
+                ${r.pct !== null ? `${r.pct}%` : '—'} <span class="text-[11px] font-semibold text-emerald-100/65">(${r.ok}/${r.total})</span>
+              </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width:${barPct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      modal.classList.remove('hidden');
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
       }
@@ -4068,6 +4239,20 @@ ${JSON.stringify(verifyInput)}`;
         if (e.target === adminHistoryModalEl) adminHistoryModalEl.classList.add('hidden');
       });
     }
+    const userStatsModalEl = document.getElementById('userStatsModal');
+    ['openStatsHeaderBtn', 'openStatsResultBtn'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b) b.addEventListener('click', openUserStatsModal);
+    });
+    ['closeUserStatsBtn', 'userStatsDoneBtn'].forEach(id => {
+      const b = document.getElementById(id);
+      if (b && userStatsModalEl) b.addEventListener('click', () => userStatsModalEl.classList.add('hidden'));
+    });
+    if (userStatsModalEl) {
+      userStatsModalEl.addEventListener('click', (e) => {
+        if (e.target === userStatsModalEl) userStatsModalEl.classList.add('hidden');
+      });
+    }
 
     const toggleReviewBtnEl = document.getElementById('toggleReviewBtn');
     if (toggleReviewBtnEl) {
@@ -4638,6 +4823,8 @@ ${JSON.stringify(verifyInput)}`;
           }
           persist();
           syncHeaderUI();
+          if (typeof syncStatsButtonsVisibility === 'function') syncStatsButtonsVisibility();
+          loadUserProfileFromCloud(user);
         } else {
           adminUnlocked = false;
           document.getElementById('aiModal').classList.add('hidden');
@@ -4648,7 +4835,44 @@ ${JSON.stringify(verifyInput)}`;
             persist();
             syncHeaderUI();
           }
+          if (typeof syncStatsButtonsVisibility === 'function') syncStatsButtonsVisibility();
         }
+      }
+
+      async function loadUserProfileFromCloud(user) {
+        if (!user || !user.uid) return;
+        try {
+          const snap = await getDoc(doc(db, 'users', user.uid));
+          if (!snap.exists()) return;
+          const data = snap.data() || {};
+          if (Array.isArray(data.seenIds)) {
+            const mergedSeen = new Set([...(Array.isArray(state.seenIds) ? state.seenIds : []), ...data.seenIds]);
+            state.seenIds = Array.from(mergedSeen);
+          }
+          if (data.catStats && typeof data.catStats === 'object') {
+            if (!state.catStats || typeof state.catStats !== 'object') state.catStats = {};
+            Object.entries(data.catStats).forEach(([catId, val]) => {
+              const local = state.catStats[catId] || { ok: 0, total: 0 };
+              const cloudOk = Number(val?.ok || 0);
+              const cloudTot = Number(val?.total || 0);
+              if (cloudTot >= Number(local.total || 0)) {
+                state.catStats[catId] = { ok: Math.max(cloudOk, Number(local.ok || 0)), total: cloudTot };
+              }
+            });
+          }
+          persist();
+        } catch (err) {}
+      }
+
+      async function saveUserProfileToCloud() {
+        if (!currentUser || !currentUser.uid) return;
+        try {
+          await setDoc(doc(db, 'users', currentUser.uid), {
+            catStats: state.catStats || {},
+            seenIds: Array.isArray(state.seenIds) ? state.seenIds.slice(-450) : [],
+            updatedAt: Date.now()
+          }, { merge: true });
+        } catch (err) {}
       }
 
       async function loadScoresFromCloud() {
@@ -4686,6 +4910,8 @@ ${JSON.stringify(verifyInput)}`;
       });
 
       window.fbBridge = {
+        isLoggedIn: () => Boolean(currentUser),
+        saveUserProfile: saveUserProfileToCloud,
         isAdmin: () => isEmailAdmin(currentUser),
         getUserEmail: () => (currentUser && currentUser.email ? currentUser.email : ''),
         signInGoogle: async () => {
