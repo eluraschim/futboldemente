@@ -1662,8 +1662,25 @@
       return false;
     }
 
+
+    function hasOutdatedRecordClaim(qText, answerText) {
+      const nq = normalizeLeakText(qText);
+      const na = normalizeLeakText(answerText);
+      if (!nq || !na) return false;
+      const isWc = /mundial|copa del mundo/.test(nq);
+      // Lothar Matthäus ya NO tiene el récord de presencias/partidos en Mundiales (lo superó Messi en Qatar 2022)
+      if (isWc && /partid|presenci|encuentr/.test(nq) && /mas|mayor|record|historic/.test(nq) && /matth|matheaus|mateus/.test(na)) {
+        return true;
+      }
+      // Miroslav Klose ya NO es el máximo goleador histórico tras el Mundial 2026 (Mbappé)
+      if (isWc && /goleador/.test(nq) && /maxim|record|historic/.test(nq) && /klose/.test(na) && !/2022|2018|2014/.test(nq)) {
+        return true;
+      }
+      return false;
+    }
+
     function getAllQuestions() {
-      const cleanAi = state.aiQuestions.filter(q => !answerLeaksInQuestion(q.q, q.answer));
+      const cleanAi = state.aiQuestions.filter(q => !answerLeaksInQuestion(q.q, q.answer) && !hasOutdatedRecordClaim(q.q, q.answer));
       return [...BASE_QUESTIONS, ...cleanAi];
     }
 
@@ -2930,6 +2947,7 @@ Reglas:
 - Exactamente 4 opciones distintas y 1 sola correcta.
 - NUNCA incluyas la respuesta (ni el nombre del estadio, club, jugador o marcador correcto) dentro del texto de la pregunta "q".
 - Sé conciso: "q" debe tener máximo 100 caracteres (1-2 líneas) y cada opción máximo 35 caracteres (1-4 palabras).
+- Datos actualizados obligatorios: Lionel Messi (NO Lothar Matthäus) tiene el récord histórico de partidos/presencias en Mundiales (26 en 2022, antes de 2026). Kylian Mbappé (NO Miroslav Klose) es el máximo goleador histórico de los Mundiales masculinos tras 2026.
 - "answer" debe coincidir exactamente texto por texto con una opción en "options".
 - Incluí "exp" (1 oración breve) y "level" (1 o 2).
 Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
@@ -2961,6 +2979,7 @@ Respondé ÚNICAMENTE con un array JSON válido (sin markdown):
         if (item.q.trim().length > 105) return;
         if (item.options.some(o => String(o).trim().length > 38)) return;
         if (answerLeaksInQuestion(item.q, item.answer)) return;
+        if (hasOutdatedRecordClaim(item.q, item.answer)) return;
         const norm = item.q.trim().toLowerCase();
         if (existingSet.has(norm) || seenBatch.has(norm)) return;
         const batchQs = candidates.map(c => c.q);
@@ -2986,6 +3005,7 @@ Revisá cada pregunta y determiná si:
 2. "answer" es indiscutiblemente la ÚNICA opción correcta entre las 4 opciones.
 3. No hay ambigüedades, errores de año/club/selección ni contradicciones en "exp".
 4. El texto de la pregunta "q" NO regala ni contiene la respuesta correcta (ni el nombre del estadio, equipo o marcador correcto).
+5. NO usa récords desactualizados: Messi superó a Matthäus en presencias en Mundiales y Mbappé superó a Klose como máximo goleador histórico tras 2026.
 Si tenés la mínima duda, RECHAZALA.
 
 Respondé ÚNICAMENTE con un objeto JSON válido (sin markdown):
