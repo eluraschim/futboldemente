@@ -1101,7 +1101,13 @@
         </button>
       </div>
       <div id="userStatsHighlights" class="grid grid-cols-2 gap-2 shrink-0"></div>
-      <div id="userStatsList" class="space-y-3 overflow-y-auto pr-1 flex-1 min-h-0"></div>
+      <div class="overflow-y-auto pr-1 flex-1 min-h-0 space-y-4">
+        <div id="userStatsList" class="space-y-3"></div>
+        <div class="pt-3 border-t border-white/10 space-y-2">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">Mis partidas</div>
+          <div id="userMatchesList" class="space-y-1.5 text-xs"></div>
+        </div>
+      </div>
       <button id="userStatsDoneBtn" type="button" class="w-full py-2.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm transition shrink-0">
         Cerrar
       </button>
@@ -1109,7 +1115,7 @@
   </div>
 
   <!-- MODAL: HISTORIAL DE PARTIDA (ADMIN) -->
-  <div id="adminHistoryModal" class="hidden fixed inset-0 z-[60] flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
+  <div id="adminHistoryModal" class="hidden fixed inset-0 z-[65] flex items-center justify-center p-4 bg-[#020a18]/85 backdrop-blur-sm">
     <div class="italia-card rounded-3xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4 animate-pop border border-amber-400/40 max-h-[88vh] flex flex-col">
       <div class="flex items-start justify-between gap-3 shrink-0">
         <div class="min-w-0">
@@ -2583,6 +2589,8 @@
         monthKey: getMonthKey(nowTs),
         yearKey: getYearKey(nowTs),
         ts: nowTs,
+        uid: (window.fbBridge && typeof window.fbBridge.getUserUid === 'function' ? window.fbBridge.getUserUid() : '') || null,
+        email: (window.fbBridge && typeof window.fbBridge.getUserEmail === 'function' ? window.fbBridge.getUserEmail() : '') || null,
         history: speedHistory.slice(0, 60).map(h => ({
           q: String(h.qObj?.q || '').slice(0, 180),
           sel: String(h.selected || '').slice(0, 90),
@@ -3624,6 +3632,45 @@ ${JSON.stringify(verifyInput)}`;
         `;
       }).join('');
 
+      const matchesEl = document.getElementById('userMatchesList');
+      if (matchesEl) {
+        const myUid = window.fbBridge && typeof window.fbBridge.getUserUid === 'function' ? window.fbBridge.getUserUid() : '';
+        const myEmail = window.fbBridge && typeof window.fbBridge.getUserEmail === 'function' ? window.fbBridge.getUserEmail().toLowerCase() : '';
+        const myMatches = state.allScores
+          .filter(s => {
+            if (myUid && s.uid && s.uid === myUid) return true;
+            if (myEmail && s.email && String(s.email).toLowerCase() === myEmail) return true;
+            return false;
+          })
+          .sort((a, b) => Number(b.ts || 0) - Number(a.ts || 0))
+          .slice(0, 20);
+
+        if (myMatches.length === 0) {
+          matchesEl.innerHTML = `<div class="text-center text-emerald-100/60 py-2">Todavía no hay partidas registradas con tu cuenta.</div>`;
+        } else {
+          matchesEl.innerHTML = myMatches.map((m, idx) => {
+            const t = m.correct > 0 ? `${Number(m.lastCorrectTime || 0).toFixed(1)}s` : '—';
+            const dateStr = m.ts ? new Date(m.ts).toLocaleDateString('es-AR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+            const hasHist = Array.isArray(m.history) && m.history.length > 0;
+            return `
+              <div class="flex items-center justify-between gap-2 rounded-xl bg-white/5 border border-white/10 px-3 py-2">
+                <div class="min-w-0">
+                  <div class="font-bold text-slate-100">${m.correct} ac. · ${m.wrong} err. · ${t}</div>
+                  <div class="text-[10px] text-emerald-100/65">${dateStr || 'Partida guardada'}${hasHist ? '' : ' · sin detalle'}</div>
+                </div>
+                ${hasHist ? `<button type="button" data-my-match="${idx}" class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 border border-sky-400/40 text-sky-200 text-[11px] font-bold transition shrink-0">Ver</button>` : ''}
+              </div>
+            `;
+          }).join('');
+          matchesEl.querySelectorAll('[data-my-match]').forEach(btn => {
+            btn.addEventListener('click', () => {
+              const i = Number(btn.getAttribute('data-my-match'));
+              if (myMatches[i]) openAdminHistoryModal(myMatches[i]);
+            });
+          });
+        }
+      }
+
       modal.classList.remove('hidden');
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
@@ -3657,13 +3704,31 @@ ${JSON.stringify(verifyInput)}`;
                 ${badge}
                 <div class="font-bold text-white leading-snug">${i + 1}. ${escapeHtml(h.q || '')}</div>
               </div>
-              <div class="pl-6 space-y-0.5 text-[11px]">
-                <div class="${ok ? 'text-emerald-200' : 'text-rose-200'}">Respondió: <strong class="font-semibold">${escapeHtml(h.sel || '—')}</strong></div>
-                ${!ok && h.ans ? `<div class="text-emerald-200/90">Correcta: <strong class="font-semibold">${escapeHtml(h.ans)}</strong></div>` : ''}
+              <div class="pl-6 flex items-end justify-between gap-2">
+                <div class="space-y-0.5 text-[11px] min-w-0">
+                  <div class="${ok ? 'text-emerald-200' : 'text-rose-200'}">Respondió: <strong class="font-semibold">${escapeHtml(h.sel || '—')}</strong></div>
+                  ${!ok && h.ans ? `<div class="text-emerald-200/90">Correcta: <strong class="font-semibold">${escapeHtml(h.ans)}</strong></div>` : ''}
+                </div>
+                <button type="button" data-hist-report="${i}" class="shrink-0 px-2 py-1 rounded-lg bg-white/5 hover:bg-rose-500/25 border border-white/15 hover:border-rose-400/50 text-slate-300 hover:text-rose-200 text-[10px] font-bold transition" title="Reportar pregunta equivocada o desactualizada">
+                  🚩 Reportar
+                </button>
               </div>
             </div>
           `;
         }).join('');
+        listEl.querySelectorAll('[data-hist-report]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-hist-report'));
+            const h = items[idx];
+            if (!h || !h.q) return;
+            const normQ = String(h.q).trim().toLowerCase();
+            const found = getAllQuestions().find(q => String(q.q || '').trim().toLowerCase() === normQ);
+            submitQuestionReport(found || { q: h.q, answer: h.ans || '' });
+            btn.disabled = true;
+            btn.textContent = '✓ Reportada';
+            btn.classList.add('opacity-50', 'cursor-not-allowed');
+          });
+        });
       }
       modal.classList.remove('hidden');
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
@@ -4891,6 +4956,8 @@ ${JSON.stringify(verifyInput)}`;
                 monthKey: String(data.monthKey || getMonthKey(data.ts || Date.now())),
                 yearKey: String(data.yearKey || getYearKey(data.ts || Date.now())),
                 ts: Number(data.ts || Date.now()),
+                uid: data.uid || null,
+                email: data.email || null,
                 history: Array.isArray(data.history) ? data.history : []
               });
             }
@@ -4913,6 +4980,7 @@ ${JSON.stringify(verifyInput)}`;
         isLoggedIn: () => Boolean(currentUser),
         saveUserProfile: saveUserProfileToCloud,
         isAdmin: () => isEmailAdmin(currentUser),
+        getUserUid: () => (currentUser && currentUser.uid ? currentUser.uid : ''),
         getUserEmail: () => (currentUser && currentUser.email ? currentUser.email : ''),
         signInGoogle: async () => {
           const msg = document.getElementById('authStatusMsg');
